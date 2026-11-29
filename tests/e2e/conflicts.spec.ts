@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+import { openSection } from './helpers';
+
+test('[CFG-04] [CFG-05] [SEC-03] two tabs avoid lost edits and show hostile names as text', async ({ page, context }) => {
+  await page.goto('/');
+  await openSection(page, 'Queue setup');
+  const hostile = '<img onerror=alert(1)> =1+1';
+  await page.getByLabel('Queue name').fill(hostile);
+  await page.getByRole('button', { name: 'Save queue' }).click();
+  await expect(page.getByRole('heading', { name: hostile, exact: true })).toBeVisible();
+  await expect(page.locator('img[onerror]')).toHaveCount(0);
+  const key = await page.getByLabel('Queue configuration').inputValue();
+  const second = await context.newPage();
+  await second.goto('/');
+  await openSection(second, 'Queue setup');
+  await second.getByLabel('Queue configuration').selectOption(key);
+  await expect(second.getByLabel('Queue name')).toHaveValue(hostile);
+  await openSection(page, 'Queue setup');
+  await page.getByLabel('Queue name').fill('First tab change');
+  await page.getByRole('button', { name: 'Save queue' }).click();
+  await expect(page.getByRole('heading', { name: 'First tab change' })).toBeVisible();
+  await second.getByLabel('Queue name').fill('Second tab draft');
+  await second.getByRole('button', { name: 'Save queue' }).click();
+  await expect(second.getByRole('alert')).toContainText('A newer revision exists');
+  await expect(second.getByLabel('Queue name')).toHaveValue('Second tab draft');
+  await second.getByRole('button', { name: 'Reload saved version' }).click();
+  await expect(second.getByLabel('Queue name')).toHaveValue('First tab change');
+  await second.getByRole('button', { name: 'Delete queue' }).click();
+  await second.getByRole('button', { name: 'Keep it' }).click();
+  await expect(second.getByLabel('Queue name')).toHaveValue('First tab change');
+  await second.getByRole('button', { name: 'Delete queue' }).click();
+  await second.getByRole('button', { name: 'Confirm deletion' }).click();
+  await expect(second.getByLabel('Queue configuration')).toHaveValue('');
+});

@@ -1,0 +1,155 @@
+"""Bounded in-process queue workers. Recovery replays the verified clip from frame zero."""
+
+import logging
+import threading
+import time
+from contextlib import closing
+
+from queue_analytics.catalog import Catalog, CatalogError, ClipEntry
+from queue_analytics.service.config import QueueConfig, StartRun
+from queue_analytics.settings import Settings
+from queue_analytics.store.repo import ConflictError, LimitError, Progress, Repository
+from queue_analytics.vision.decode import DecodeError, iter_frames
+from queue_analytics.vision.pipeline import Pipeline, detector_for, preview
+from queue_analytics.vision.yolox import ModelError, verify_model
+
+_log = logging.getLogger(__name__)
+_MAX_PICTURES = 16
+
+
+class Runners:
+    def __init__(self, repo: Repository, catalog: Catalog, settings: Settings) -> None:
+        self.repo, self.catalog, self.settings = repo, catalog, settings
+        self._lock = threading.RLock()
+        self._workers: dict[str, tuple[threading.Thread, threading.Event]] = {}
+        self._pictures: dict[str, bytes] = {}
+        self._closing = threading.Event()
+
+    def _admit(self) -> None:
+        if self._closing.is_set() or len(self._workers) >= self.settings.max_concurrent_sessions:
+            raise LimitError("active run limit reached")
+
+    def _check(self, config: QueueConfig, clip: ClipEntry) -> None:
+        if not clip.available:
+            raise FileNotFoundError("sample is unavailable")
+        if config.detector == "yolox":
+            verify_model(self.settings.model_path)
+
+    def start(self, request: StartRun) -> str:
+        with self._lock:
+            self._admit()
+            queue = self.repo.queue(request.queueId)
+            config = QueueConfig.model_validate_json(queue["payload"])
+            if config.sourceId != request.clipId:
+                raise ConflictError("clip does not match queue configuration")
+            clip = self.catalog.get(config.sourceId)
+            self._check(config, clip)
+            run = self.repo.create_run(queue, clip.sha256, request.speed, limit=self.settings.max_sessions)
+            self._launch(run, config, clip, speed=request.speed)
+            return run
+
+    def resume(self, run: str) -> None:
+        with self._lock:
+            self._admit()
+            row = self.repo.run(run)
+            config = QueueConfig.model_validate_json(row["config"])
+            clip = self.catalog.get(config.sourceId)
+            if clip.sha256 != row["clip_hash"]:
+                raise ConflictError("sample changed since this run started")
+            self._check(config, clip)
+            self.repo.resume(run)
+            self._launch(run, config, clip, speed=row["speed"])
+
+    def _launch(self, run: str, config: QueueConfig, clip: ClipEntry, *, speed: float) -> None:
+        cancel = threading.Event()
+        thread = threading.Thread(
+            target=self._run, args=(run, config, clip), kwargs={"speed": speed, "cancel": cancel}, daemon=True
+        )
+        self._workers[run] = (thread, cancel)
+        try:
+            thread.start()
+        except RuntimeError:
+            self._workers.pop(run)
+            self.repo.finish(run, "FAILED", error="worker_unavailable")
+            raise
+
+    def stop(self, run: str) -> None:
+        self.repo.run(run)
+        with self._lock:
+            found = self._workers.get(run)
+            if found is not None:
+                found[1].set()
+
+    def picture(self, run: str) -> bytes | None:
+        with self._lock:
+            return self._pictures.get(run)
+
+    def _set_picture(self, run: str, picture: bytes) -> None:
+        with self._lock:
+            self._pictures.pop(run, None)
+            self._pictures[run] = picture
+            if len(self._pictures) > _MAX_PICTURES:
+                self._pictures.pop(next(iter(self._pictures)))
+
+    def shutdown(self) -> None:
+        self._closing.set()
+        with self._lock:
+            workers = tuple(self._workers.values())
+        for _, cancel in workers:
+            cancel.set()
+        for thread, _ in workers:
+            thread.join(timeout=5)
+
+    def _run(self, run: str, config: QueueConfig, clip: ClipEntry, *, speed: float, cancel: threading.Event) -> None:
+        try:
+            self._process(run, config, clip, speed=speed, cancel=cancel)
+        except (FileNotFoundError, CatalogError, DecodeError, ModelError, LimitError) as error:
+            self.repo.finish(run, "FAILED", error=_failure(error))
+        except Exception as error:
+            _log.error("queue run failed: %s", type(error).__name__)
+            self.repo.finish(run, "FAILED", error="worker_unavailable")
+        finally:
+            with self._lock:
+                self._workers.pop(run, None)
+
+    def _process(
+        self, run: str, config: QueueConfig, clip: ClipEntry, *, speed: float, cancel: threading.Event
+    ) -> None:
+        self.catalog.verify(clip, max_bytes=self.settings.video_limits.max_bytes)
+        setup = Pipeline(
+            detector_for(config.detector, self.settings.model_path, config.confidence),
+            config.rules(),
+            confidence=config.confidence,
+        )
+        start = time.monotonic()
+        seen = False
+        with closing(iter_frames(clip.video_path, self.settings.video_limits)) as frames:
+            for frame in frames:
+                if cancel.wait(max(0, start + frame.media_seconds / speed - time.monotonic())):
+                    break
+                seen = True
+                result = setup.accept(frame)
+                self.repo.checkpoint(
+                    run,
+                    Progress(frame.index, frame.media_seconds, result.reading),
+                    self.settings.max_events_per_session,
+                )
+                if frame.index % 3 == 0:
+                    self._set_picture(run, preview(frame, setup.engine.rules, result.tracks))
+        if not seen and not cancel.is_set():
+            raise DecodeError("no video frames decoded")
+        if self._closing.is_set():
+            self.repo.finish(run, "INTERRUPTED")
+        else:
+            status = "STOPPED" if cancel.is_set() else "COMPLETED"
+            self.repo.finish(run, status, events=setup.engine.finish(), limit=self.settings.max_events_per_session)
+
+
+def _failure(error: Exception) -> str:
+    return {
+        FileNotFoundError: "source_unavailable",
+        CatalogError: "sample_modified",
+        DecodeError: "invalid_media",
+        ModelError: "model_unavailable",
+        LimitError: "limit_reached",
+    }.get(type(error), "worker_unavailable")

@@ -1,0 +1,18 @@
+{
+    "mode":  "mobile lab",
+    "url":  "http://127.0.0.1:8023/",
+    "lighthouse":  "13.6.0",
+    "browser":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "performance":  1,
+    "accessibility":  1,
+    "bestPractices":  0.96,
+    "lcpMs":  765.0311999999999,
+    "cls":  0.02607959502607666,
+    "tbtMs":  1.5,
+    "consoleScore":  1,
+    "headingOrder":  1,
+    "issueTypes":  [
+                       "Content security policy"
+                   ],
+    "captureUtc":  "2026-11-18T14:40:34.204Z"
+}

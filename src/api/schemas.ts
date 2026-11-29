@@ -1,0 +1,60 @@
+import { z } from 'zod';
+
+export const errorBodySchema = z.object({ error: z.object({
+  code: z.string(), message: z.string(), correlationId: z.string(),
+}) });
+const point = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+export const detectorSchema = z.enum(['frozen', 'exposure_frozen', 'motion', 'reference', 'yolox']);
+export const queuePayload = z.object({
+  sourceId: z.string(), name: z.string(), timezone: z.string(), detector: detectorSchema,
+  confidence: z.number(), roiPolygon: z.array(point).min(3).max(16),
+  exitLine: z.object({ a: point, b: point, serviceSide: z.enum(['left', 'right']) }),
+});
+export const queueSchema = queuePayload.extend({ id: z.string(), version: z.number().int().positive() });
+export type QueuePayload = z.infer<typeof queuePayload>;
+export type Queue = z.infer<typeof queueSchema>;
+export type Point = z.infer<typeof point>;
+export const clipSchema = z.object({
+  id: z.string(), available: z.boolean(), width: z.number().positive(), height: z.number().positive(), fps: z.number(),
+  frames: z.number(), split: z.string(),
+});
+export type Clip = z.infer<typeof clipSchema>;
+const freshness = z.enum(['live', 'stale', 'unknown', 'final']);
+export type Freshness = z.infer<typeof freshness>;
+export const runSchema = z.object({
+  id: z.string(), queueId: z.string(), configVersion: z.number(), createdAt: z.string(), name: z.string(),
+  clipId: z.string(), timezone: z.string(), detector: detectorSchema, algorithmVersion: z.string().optional(),
+  status: z.enum(['RUNNING', 'INTERRUPTED', 'STOPPED', 'COMPLETED', 'FAILED']),
+});
+export const summarySchema = runSchema.extend({
+  freshness, estimated: z.literal(true), hasData: z.boolean(), asOf: z.string().nullable(),
+  observedQueueLength: z.number().nullable(), joinCount: z.number(), confidence: z.number().nullable(),
+  mediaSeconds: z.number().nullable(), unusableFrames: z.number(), errorCode: z.string().nullable(),
+  departCount: z.object({ reachedService: z.number(), leftUnserved: z.number(), lost: z.number() }),
+  dwellSecondsP50: z.number().nullable(), dwellSecondsP90: z.number().nullable(), sampleCount: z.number(),
+});
+export type Summary = z.infer<typeof summarySchema>;
+export const timelineSchema = z.object({
+  mediaSeconds: z.number(), observedQueueLength: z.number().nullable(), confidence: z.number().nullable(),
+  joinCount: z.number(), reachedTill: z.number(), leftUnserved: z.number(), lost: z.number(),
+});
+export type Timeline = z.infer<typeof timelineSchema>;
+export const evaluationSchema = z.object({
+  environment: z.object({ cpu: z.string(), logicalCores: z.number(), opencv: z.string() }),
+  scenes: z.array(z.object({ scene: z.string(), detector: detectorSchema, split: z.string(),
+    experiment: z.string().optional(),
+    lengthMae: z.number().nullable(), p95Ms: z.number(), usableSamples: z.number(), sampledSeconds: z.number() })),
+});
+
+export const outcomeSchema = z.enum(['ENTERED_QUEUE', 'REACHED_SERVICE', 'LEFT_UNSERVED', 'LOST']);
+export const observedEventSchema = z.object({
+  mediaSeconds: z.number(), outcome: outcomeSchema, dwellSeconds: z.number().nullable(),
+});
+export const annotationInput = observedEventSchema.pick({ mediaSeconds: true, outcome: true }).extend({
+  reason: z.string(),
+});
+export const annotationSchema = annotationInput.extend({
+  id: z.string(), version: z.number(), actor: z.string(), createdAt: z.string(),
+});
+export type AnnotationItem = z.infer<typeof annotationSchema>;
+export type AnnotationInput = z.infer<typeof annotationInput>;

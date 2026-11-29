@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "clips": [
+    {
+      "id": "orderly",
+      "title": "orderly",
+      "file": "orderly.mp4",
+      "truth": "orderly.truth.json",
+      "sha256": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 180,
+      "seed": 101,
+      "conditions": [
+        "orderly"
+      ],
+      "split": "tuning",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "stationary",
+      "title": "stationary",
+      "file": "stationary.mp4",
+      "truth": "stationary.truth.json",
+      "sha256": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 564,
+      "seed": 138,
+      "conditions": [
+        "stationary"
+      ],
+      "split": "tuning",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "side_exit",
+      "title": "side_exit",
+      "file": "side_exit.mp4",
+      "truth": "side_exit.truth.json",
+      "sha256": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 160,
+      "seed": 221,
+      "conditions": [
+        "side exit"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "walk_past",
+      "title": "walk_past",
+      "file": "walk_past.mp4",
+      "truth": "walk_past.truth.json",
+      "sha256": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 150,
+      "seed": 246,
+      "conditions": [
+        "brief edge brush"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "dense",
+      "title": "dense",
+      "file": "dense.mp4",
+      "truth": "dense.truth.json",
+      "sha256": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 192,
+      "seed": 304,
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "dim_blur",
+      "title": "dim_blur",
+      "file": "dim_blur.mp4",
+      "truth": "dim_blur.truth.json",
+      "sha256": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "width": 320,
+      "height": 180,
+      "fps": 12,
+      "frames": 180,
+      "seed": 423,
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "noise",
+      "title": "noise",
+      "file": "noise.mp4",
+      "truth": "noise.truth.json",
+      "sha256": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 180,
+      "seed": 540,
+      "conditions": [
+        "sensor noise"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "covered",
+      "title": "covered",
+      "file": "covered.mp4",
+      "truth": "covered.truth.json",
+      "sha256": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 180,
+      "seed": 603,
+      "conditions": [
+        "camera obstruction"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "empty",
+      "title": "empty",
+      "file": "empty.mp4",
+      "truth": "empty.truth.json",
+      "sha256": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 96,
+      "seed": 740,
+      "conditions": [
+        "empty"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "clip_boundary",
+      "title": "clip_boundary",
+      "file": "clip_boundary.mp4",
+      "truth": "clip_boundary.truth.json",
+      "sha256": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 120,
+      "seed": 808,
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "split": "held-out",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "development_exposure",
+      "title": "development_exposure",
+      "file": "development_exposure.mp4",
+      "truth": "development_exposure.truth.json",
+      "sha256": "f2f0184d437e5719f82675a0abbda80eb4092bb82849b60288efdda08aa80216",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 252,
+      "seed": 2711,
+      "conditions": [
+        "gradual exposure drift",
+        "stationary pair",
+        "disappears before till"
+      ],
+      "split": "development",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    }
+  ]
+}

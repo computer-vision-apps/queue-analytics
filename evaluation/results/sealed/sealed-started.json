@@ -1,0 +1,15 @@
+{
+  "frozenAt": "2026-11-18T14:06:42.577555+00:00",
+  "sources": {
+    "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+    "domain/engine.py": "384d32dc41fcab77c41f45b4c9a6a6ceaadd1f6adcae0a508ef3ae7ef9bba618",
+    "domain/region.py": "cebc0503420d16d644baa6784b12ef729335409e8944f08f728206d9e6853e72",
+    "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+    "vision/tracker.py": "bd181b5667e0b77ec2611881626bd78d04b73c81290b1ba6a687acda45873a03",
+    "vision/reference.py": "231999edaba06320b4a3c52a61bc3f81fb9122e682a0a67203a77341dd8d45a5",
+    "vision/pipeline.py": "b933938b4f80daf65bcad985ff3a00e739acbb5e037561eef373085656fe60aa",
+    "vision/yolox.py": "3e9f32e3b10bfd382200837511e56c88363624602da25cbf26ae432c3b177068",
+    "vision/decode.py": "4ea1ac92452dc897ea69f844794409bf9cc0c7321b8bce3fa907606899397ac7",
+    "vision/types.py": "b961e3546d93756b7fb2ee6b31f29c72da485528176def1b34f07e0b3b53b1ad"
+  }
+}

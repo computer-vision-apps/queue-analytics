@@ -1,0 +1,4083 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/engine.py": "384d32dc41fcab77c41f45b4c9a6a6ceaadd1f6adcae0a508ef3ae7ef9bba618",
+      "domain/region.py": "98b8f0c181e32d06fe2dc640059f4f59bafc7058a500191007c714f0efb8ccae",
+      "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+      "vision/tracker.py": "bd181b5667e0b77ec2611881626bd78d04b73c81290b1ba6a687acda45873a03",
+      "vision/reference.py": "231999edaba06320b4a3c52a61bc3f81fb9122e682a0a67203a77341dd8d45a5",
+      "vision/pipeline.py": "c83cabbc7d1774049f4453e579473bf640a8d1bda746d2fe22e418fb9bbf636b",
+      "vision/yolox.py": "3e9f32e3b10bfd382200837511e56c88363624602da25cbf26ae432c3b177068"
+    },
+    "date": "2026-11-18T07:19:17+00:00",
+    "command": "python -m queue_analytics.evaluation.experiments",
+    "revision": "no-commits+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "manifestHash": "c41233b2f77a2617aace6bb794390d538cc36813d55744a674801c0527600b06",
+  "scenes": [
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 2.905,
+      "p95Ms": 3.652,
+      "stationary": [],
+      "precisionAtIou30": 0.9798657718120806,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 146,
+      "detectorExtra": 3,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 2,
+      "dwellAbsoluteErrors": [
+        0.08333333333333348,
+        0.0
+      ],
+      "dwellErrorP50": 0.04166666666666674,
+      "dwellErrorP90": 0.07500000000000014
+    },
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 6.008,
+      "p95Ms": 6.568,
+      "stationary": [],
+      "precisionAtIou30": 0.9798657718120806,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 146,
+      "detectorExtra": 3,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 2,
+      "dwellAbsoluteErrors": [
+        0.08333333333333348,
+        0.0
+      ],
+      "dwellErrorP50": 0.04166666666666674,
+      "dwellErrorP90": 0.07500000000000014
+    },
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 3.022,
+      "p95Ms": 3.596,
+      "stationary": [],
+      "precisionAtIou30": 0.9798657718120806,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 146,
+      "detectorExtra": 3,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 2,
+      "dwellAbsoluteErrors": [
+        0.08333333333333348,
+        0.0
+      ],
+      "dwellErrorP50": 0.04166666666666674,
+      "dwellErrorP90": 0.07500000000000014
+    },
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 2.881,
+      "p95Ms": 3.724,
+      "stationary": [],
+      "precisionAtIou30": 0.9798657718120806,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 146,
+      "detectorExtra": 3,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 2,
+      "dwellAbsoluteErrors": [
+        4.440892098500626e-16,
+        0.08333333333333393
+      ],
+      "dwellErrorP50": 0.041666666666667185,
+      "dwellErrorP90": 0.07500000000000058
+    },
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.1429,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 2.901,
+      "p95Ms": 3.738,
+      "stationary": [],
+      "precisionAtIou30": 0.9798657718120806,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 146,
+      "detectorExtra": 3,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 2,
+      "dwellAbsoluteErrors": [
+        4.440892098500626e-16,
+        0.08333333333333304
+      ],
+      "dwellErrorP50": 0.04166666666666674,
+      "dwellErrorP90": 0.07499999999999978
+    },
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LEFT_UNSERVED": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.1429,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 3.049,
+      "p95Ms": 3.617,
+      "stationary": [],
+      "precisionAtIou30": 0.9798657718120806,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 146,
+      "detectorExtra": 3,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LEFT_UNSERVED": 1,
+        "matched.REACHED_SERVICE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.08333333333333304
+      ],
+      "dwellErrorP50": 0.08333333333333304,
+      "dwellErrorP90": 0.08333333333333304
+    },
+    {
+      "scene": "orderly",
+      "split": "tuning",
+      "conditions": [
+        "orderly"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "fbe39f571adab765f74e0bee55b050a34bec8773db47225b5fe0a307cad2acfb",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 3
+      },
+      "lengthMae": 0.5,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 2.944,
+      "p95Ms": 3.649,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.2328767123287671,
+      "detectorMatched": 34,
+      "detectorExtra": 0,
+      "detectorMissed": 112,
+      "idSwitches": 4,
+      "trackFragments": 21,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 3,
+        "missed.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 4,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 1.2174,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 2.904,
+      "p95Ms": 3.649,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 2
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        }
+      ],
+      "precisionAtIou30": 0.7894736842105263,
+      "recallAtIou30": 0.34989858012170383,
+      "detectorMatched": 345,
+      "detectorExtra": 92,
+      "detectorMissed": 641,
+      "idSwitches": 4,
+      "trackFragments": 4,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 4,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.7391,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 6.199,
+      "p95Ms": 9.148,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        }
+      ],
+      "precisionAtIou30": 0.9912280701754386,
+      "recallAtIou30": 0.5730223123732252,
+      "detectorMatched": 565,
+      "detectorExtra": 5,
+      "detectorMissed": 421,
+      "idSwitches": 2,
+      "trackFragments": 4,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.0833333333333357
+      ],
+      "dwellErrorP50": 0.0833333333333357,
+      "dwellErrorP90": 0.0833333333333357
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.7391,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 3.065,
+      "p95Ms": 4.766,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        }
+      ],
+      "precisionAtIou30": 0.9929947460595446,
+      "recallAtIou30": 0.5750507099391481,
+      "detectorMatched": 567,
+      "detectorExtra": 4,
+      "detectorMissed": 419,
+      "idSwitches": 2,
+      "trackFragments": 3,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        1.9166666666666643
+      ],
+      "dwellErrorP50": 1.9166666666666643,
+      "dwellErrorP90": 1.9166666666666643
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.7391,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 2.94,
+      "p95Ms": 3.649,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        }
+      ],
+      "precisionAtIou30": 0.9929947460595446,
+      "recallAtIou30": 0.5750507099391481,
+      "detectorMatched": 567,
+      "detectorExtra": 4,
+      "detectorMissed": 419,
+      "idSwitches": 2,
+      "trackFragments": 3,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        1.9166666666666643
+      ],
+      "dwellErrorP50": 1.9166666666666643,
+      "dwellErrorP90": 1.9166666666666643
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.7826,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 2.915,
+      "p95Ms": 3.724,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        }
+      ],
+      "precisionAtIou30": 0.9929947460595446,
+      "recallAtIou30": 0.5750507099391481,
+      "detectorMatched": 567,
+      "detectorExtra": 4,
+      "detectorMissed": 419,
+      "idSwitches": 2,
+      "trackFragments": 3,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        2.0
+      ],
+      "dwellErrorP50": 2.0,
+      "dwellErrorP90": 2.0
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 1.6304,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 3.013,
+      "p95Ms": 4.006,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        }
+      ],
+      "precisionAtIou30": 0.9929947460595446,
+      "recallAtIou30": 0.5750507099391481,
+      "detectorMatched": 567,
+      "detectorExtra": 4,
+      "detectorMissed": 419,
+      "idSwitches": 2,
+      "trackFragments": 3,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "extra.ENTERED_QUEUE": 1,
+        "extra.LEFT_UNSERVED": 1,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 2,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 1.6522,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 3.105,
+      "p95Ms": 3.982,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 0
+        }
+      ],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.04056795131845842,
+      "detectorMatched": 40,
+      "detectorExtra": 0,
+      "detectorMissed": 946,
+      "idSwitches": 5,
+      "trackFragments": 18,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 2,
+        "matched.REACHED_SERVICE": 1,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 3.089,
+      "p95Ms": 3.978,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 109,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0.0769,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 6.46,
+      "p95Ms": 9.799,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 109,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 3.388,
+      "p95Ms": 4.13,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 109,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 3.244,
+      "p95Ms": 3.974,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 109,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0.0769,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 3.249,
+      "p95Ms": 4.116,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 109,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0.0769,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 2.89,
+      "p95Ms": 3.445,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 109,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "side_exit",
+      "split": "held-out",
+      "conditions": [
+        "side exit"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "105f659848232b9b033ce9fca0f141205dd54b42a670968e23539272cfd36d74",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "lengthMae": 0.2308,
+      "usableSamples": 13,
+      "sampledSeconds": 14,
+      "p50Ms": 2.961,
+      "p95Ms": 4.262,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.27522935779816515,
+      "detectorMatched": 30,
+      "detectorExtra": 0,
+      "detectorMissed": 79,
+      "idSwitches": 2,
+      "trackFragments": 19,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 3.107,
+      "p95Ms": 3.889,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 37,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 5.863,
+      "p95Ms": 6.478,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 37,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 2.89,
+      "p95Ms": 3.547,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 37,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 2.781,
+      "p95Ms": 3.314,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 37,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 2.916,
+      "p95Ms": 3.435,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 37,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 2.823,
+      "p95Ms": 3.745,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 37,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "walk_past",
+      "split": "held-out",
+      "conditions": [
+        "brief edge brush"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "50242c8120e117711c1856a391695065e0f74993b540b0a060dfc85984566f3a",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LEFT_UNSERVED": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 12,
+      "sampledSeconds": 13,
+      "p50Ms": 3.081,
+      "p95Ms": 3.75,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.32432432432432434,
+      "detectorMatched": 12,
+      "detectorExtra": 0,
+      "detectorMissed": 25,
+      "idSwitches": 0,
+      "trackFragments": 7,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.LEFT_UNSERVED": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.6667,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 3.114,
+      "p95Ms": 3.809,
+      "stationary": [],
+      "precisionAtIou30": 0.9857142857142858,
+      "recallAtIou30": 0.6,
+      "detectorMatched": 207,
+      "detectorExtra": 3,
+      "detectorMissed": 138,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        1.833333333333333
+      ],
+      "dwellErrorP50": 1.833333333333333,
+      "dwellErrorP90": 1.833333333333333
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.6,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 5.93,
+      "p95Ms": 6.964,
+      "stationary": [],
+      "precisionAtIou30": 0.9857142857142858,
+      "recallAtIou30": 0.6,
+      "detectorMatched": 207,
+      "detectorExtra": 3,
+      "detectorMissed": 138,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.16666666666666607
+      ],
+      "dwellErrorP50": 0.16666666666666607,
+      "dwellErrorP90": 0.16666666666666607
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.6667,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 2.896,
+      "p95Ms": 3.959,
+      "stationary": [],
+      "precisionAtIou30": 0.9857142857142858,
+      "recallAtIou30": 0.6,
+      "detectorMatched": 207,
+      "detectorExtra": 3,
+      "detectorMissed": 138,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        1.833333333333333
+      ],
+      "dwellErrorP50": 1.833333333333333,
+      "dwellErrorP90": 1.833333333333333
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.6,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 2.94,
+      "p95Ms": 3.622,
+      "stationary": [],
+      "precisionAtIou30": 0.9857142857142858,
+      "recallAtIou30": 0.6,
+      "detectorMatched": 207,
+      "detectorExtra": 3,
+      "detectorMissed": 138,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        1.7500000000000009
+      ],
+      "dwellErrorP50": 1.7500000000000009,
+      "dwellErrorP90": 1.7500000000000009
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.7333,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 2.904,
+      "p95Ms": 3.34,
+      "stationary": [],
+      "precisionAtIou30": 0.9857142857142858,
+      "recallAtIou30": 0.6,
+      "detectorMatched": 207,
+      "detectorExtra": 3,
+      "detectorMissed": 138,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        1.916666666666667
+      ],
+      "dwellErrorP50": 1.916666666666667,
+      "dwellErrorP90": 1.916666666666667
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "LEFT_UNSERVED": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.7333,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 2.906,
+      "p95Ms": 3.482,
+      "stationary": [],
+      "precisionAtIou30": 0.9857142857142858,
+      "recallAtIou30": 0.6,
+      "detectorMatched": 207,
+      "detectorExtra": 3,
+      "detectorMissed": 138,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 1,
+        "extra.LEFT_UNSERVED": 1,
+        "matched.REACHED_SERVICE": 1,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "dense",
+      "split": "held-out",
+      "conditions": [
+        "overlap",
+        "side by side"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "a1e55a6ef4efb233755c2fa95f714c4267b666cad2aa2f812d8dbcf32d42c5b7",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "REACHED_SERVICE": 3
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 2,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 1.2,
+      "usableSamples": 15,
+      "sampledSeconds": 16,
+      "p50Ms": 2.889,
+      "p95Ms": 3.525,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.30144927536231886,
+      "detectorMatched": 104,
+      "detectorExtra": 0,
+      "detectorMissed": 241,
+      "idSwitches": 3,
+      "trackFragments": 18,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 2,
+        "matched.REACHED_SERVICE": 2,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0714,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.126,
+      "p95Ms": 1.375,
+      "stationary": [],
+      "precisionAtIou30": 0.896551724137931,
+      "recallAtIou30": 0.9043478260869565,
+      "detectorMatched": 104,
+      "detectorExtra": 12,
+      "detectorMissed": 11,
+      "idSwitches": 0,
+      "trackFragments": 5,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.7499999999999991
+      ],
+      "dwellErrorP50": 0.7499999999999991,
+      "dwellErrorP90": 0.7499999999999991
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0714,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.402,
+      "p95Ms": 1.605,
+      "stationary": [],
+      "precisionAtIou30": 0.2894736842105263,
+      "recallAtIou30": 0.28695652173913044,
+      "detectorMatched": 33,
+      "detectorExtra": 81,
+      "detectorMissed": 82,
+      "idSwitches": 0,
+      "trackFragments": 13,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.583333333333333
+      ],
+      "dwellErrorP50": 0.583333333333333,
+      "dwellErrorP90": 0.583333333333333
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0714,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.063,
+      "p95Ms": 1.232,
+      "stationary": [],
+      "precisionAtIou30": 0.8448275862068966,
+      "recallAtIou30": 0.8521739130434782,
+      "detectorMatched": 98,
+      "detectorExtra": 18,
+      "detectorMissed": 17,
+      "idSwitches": 0,
+      "trackFragments": 10,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.7499999999999991
+      ],
+      "dwellErrorP50": 0.7499999999999991,
+      "dwellErrorP90": 0.7499999999999991
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.125,
+      "p95Ms": 1.798,
+      "stationary": [],
+      "precisionAtIou30": 0.8448275862068966,
+      "recallAtIou30": 0.8521739130434782,
+      "detectorMatched": 98,
+      "detectorExtra": 18,
+      "detectorMissed": 17,
+      "idSwitches": 0,
+      "trackFragments": 10,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.0
+      ],
+      "dwellErrorP50": 0.0,
+      "dwellErrorP90": 0.0
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0714,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.079,
+      "p95Ms": 1.27,
+      "stationary": [],
+      "precisionAtIou30": 0.8448275862068966,
+      "recallAtIou30": 0.8521739130434782,
+      "detectorMatched": 98,
+      "detectorExtra": 18,
+      "detectorMissed": 17,
+      "idSwitches": 0,
+      "trackFragments": 10,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.7499999999999991
+      ],
+      "dwellErrorP50": 0.7499999999999991,
+      "dwellErrorP90": 0.7499999999999991
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0.5714,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.086,
+      "p95Ms": 1.359,
+      "stationary": [],
+      "precisionAtIou30": 0.8448275862068966,
+      "recallAtIou30": 0.8521739130434782,
+      "detectorMatched": 98,
+      "detectorExtra": 18,
+      "detectorMissed": 17,
+      "idSwitches": 0,
+      "trackFragments": 10,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "dim_blur",
+      "split": "held-out",
+      "conditions": [
+        "dim",
+        "low resolution"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "24279af2436b4f0a495fd83cfd28ad3fe1fe6c8a53379ce83fefeef739032016",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0714,
+      "usableSamples": 14,
+      "sampledSeconds": 15,
+      "p50Ms": 1.053,
+      "p95Ms": 1.252,
+      "stationary": [],
+      "precisionAtIou30": 0.8448275862068966,
+      "recallAtIou30": 0.8521739130434782,
+      "detectorMatched": 98,
+      "detectorExtra": 18,
+      "detectorMissed": 17,
+      "idSwitches": 0,
+      "trackFragments": 10,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.7499999999999991
+      ],
+      "dwellErrorP50": 0.7499999999999991,
+      "dwellErrorP90": 0.7499999999999991
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0.5833,
+      "usableSamples": 12,
+      "sampledSeconds": 15,
+      "p50Ms": 4.528,
+      "p95Ms": 5.63,
+      "stationary": [],
+      "precisionAtIou30": 0.0,
+      "recallAtIou30": 0.0,
+      "detectorMatched": 0,
+      "detectorExtra": 163,
+      "detectorMissed": 110,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 1,
+      "sampledSeconds": 15,
+      "p50Ms": 5.822,
+      "p95Ms": 6.314,
+      "stationary": [],
+      "precisionAtIou30": 0.0,
+      "recallAtIou30": 0.0,
+      "detectorMatched": 0,
+      "detectorExtra": 159,
+      "detectorMissed": 106,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 15,
+      "p50Ms": 3.374,
+      "p95Ms": 4.556,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 15,
+      "p50Ms": 3.513,
+      "p95Ms": 4.722,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 15,
+      "p50Ms": 3.284,
+      "p95Ms": 4.281,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 15,
+      "p50Ms": 3.44,
+      "p95Ms": 4.414,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "noise",
+      "split": "held-out",
+      "conditions": [
+        "sensor noise"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "95209129fb1f831b4144288d8d35189b8cd400ecb8035a914cea802b2fda347f",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {},
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 15,
+      "p50Ms": 3.347,
+      "p95Ms": 4.237,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 2.81,
+      "p95Ms": 3.381,
+      "stationary": [],
+      "precisionAtIou30": 0.9875,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 79,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 1,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 5.843,
+      "p95Ms": 6.698,
+      "stationary": [],
+      "precisionAtIou30": 0.9875,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 79,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 1,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 2.746,
+      "p95Ms": 3.309,
+      "stationary": [],
+      "precisionAtIou30": 0.9875,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 79,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 1,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 2.863,
+      "p95Ms": 3.326,
+      "stationary": [],
+      "precisionAtIou30": 0.9875,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 79,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 1,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0909,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 2.852,
+      "p95Ms": 3.401,
+      "stationary": [],
+      "precisionAtIou30": 0.9875,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 79,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 1,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0909,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 2.77,
+      "p95Ms": 3.313,
+      "stationary": [],
+      "precisionAtIou30": 0.9875,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 79,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 1,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "covered",
+      "split": "held-out",
+      "conditions": [
+        "camera obstruction"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "8aa9a284183f721c1c0e549816a076fee69cddea2532dc556257cca50c8a3905",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.0909,
+      "usableSamples": 11,
+      "sampledSeconds": 15,
+      "p50Ms": 2.798,
+      "p95Ms": 3.347,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.4810126582278481,
+      "detectorMatched": 38,
+      "detectorExtra": 0,
+      "detectorMissed": 41,
+      "idSwitches": 1,
+      "trackFragments": 14,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 2.912,
+      "p95Ms": 3.962,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 5.814,
+      "p95Ms": 6.091,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 2.825,
+      "p95Ms": 3.332,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 2.865,
+      "p95Ms": 3.339,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 2.827,
+      "p95Ms": 3.245,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 3.086,
+      "p95Ms": 3.817,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "empty",
+      "split": "held-out",
+      "conditions": [
+        "empty"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "1f2c4f39b427fe26bba029a9602775ebda89c530ed706440a17559039c975faa",
+      "expectedEvents": {},
+      "countedEvents": {},
+      "lengthMae": 0,
+      "usableSamples": 7,
+      "sampledSeconds": 8,
+      "p50Ms": 3.108,
+      "p95Ms": 3.683,
+      "stationary": [],
+      "precisionAtIou30": null,
+      "recallAtIou30": null,
+      "detectorMatched": 0,
+      "detectorExtra": 0,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {},
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "motion",
+      "experiment": "motion",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 3
+      },
+      "lengthMae": 0.3333,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 3.072,
+      "p95Ms": 3.711,
+      "stationary": [],
+      "precisionAtIou30": 0.9693877551020408,
+      "recallAtIou30": 0.8636363636363636,
+      "detectorMatched": 95,
+      "detectorExtra": 3,
+      "detectorMissed": 15,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "extra.LOST": 2,
+        "matched.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "reference",
+      "experiment": "reference",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 2
+      },
+      "lengthMae": 0.2222,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 6.853,
+      "p95Ms": 12.554,
+      "stationary": [],
+      "precisionAtIou30": 0.979381443298969,
+      "recallAtIou30": 0.7983193277310925,
+      "detectorMatched": 95,
+      "detectorExtra": 2,
+      "detectorMissed": 24,
+      "idSwitches": 2,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.LOST": 1,
+        "extra.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 3
+      },
+      "lengthMae": 0.3333,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 2.922,
+      "p95Ms": 3.944,
+      "stationary": [],
+      "precisionAtIou30": 0.9693877551020408,
+      "recallAtIou30": 0.8636363636363636,
+      "detectorMatched": 95,
+      "detectorExtra": 3,
+      "detectorMissed": 15,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "extra.LOST": 2,
+        "matched.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "frozen",
+      "experiment": "raw membership",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 3
+      },
+      "lengthMae": 0.4444,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 2.921,
+      "p95Ms": 3.381,
+      "stationary": [],
+      "precisionAtIou30": 0.9693877551020408,
+      "recallAtIou30": 0.8636363636363636,
+      "detectorMatched": 95,
+      "detectorExtra": 3,
+      "detectorMissed": 15,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "extra.LOST": 2,
+        "matched.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shifted 3%",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 3
+      },
+      "lengthMae": 0.3333,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 2.905,
+      "p95Ms": 3.462,
+      "stationary": [],
+      "precisionAtIou30": 0.9693877551020408,
+      "recallAtIou30": 0.8636363636363636,
+      "detectorMatched": 95,
+      "detectorExtra": 3,
+      "detectorMissed": 15,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "extra.LOST": 2,
+        "matched.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "frozen",
+      "experiment": "ROI shrunk 10%",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 3
+      },
+      "lengthMae": 0.3333,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 3.127,
+      "p95Ms": 3.766,
+      "stationary": [],
+      "precisionAtIou30": 0.9693877551020408,
+      "recallAtIou30": 0.8636363636363636,
+      "detectorMatched": 95,
+      "detectorExtra": 3,
+      "detectorMissed": 15,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "extra.LOST": 2,
+        "matched.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "clip_boundary",
+      "split": "held-out",
+      "conditions": [
+        "initial occupancy",
+        "incomplete"
+      ],
+      "detector": "frozen",
+      "experiment": "score at least .75",
+      "clipHash": "e22e71c9583f80d051e6f5a53c4e066d44fdd5d2aedf2ed1438e9a3db4ec8d79",
+      "expectedEvents": {
+        "LOST": 1
+      },
+      "countedEvents": {
+        "LOST": 1
+      },
+      "lengthMae": 0.3333,
+      "usableSamples": 9,
+      "sampledSeconds": 10,
+      "p50Ms": 2.948,
+      "p95Ms": 3.641,
+      "stationary": [],
+      "precisionAtIou30": 1.0,
+      "recallAtIou30": 0.6363636363636364,
+      "detectorMatched": 70,
+      "detectorExtra": 0,
+      "detectorMissed": 40,
+      "idSwitches": 0,
+      "trackFragments": 11,
+      "outcomes": {
+        "matched.LOST": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    }
+  ],
+  "noSealedRun": true
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "clips": [
+    {
+      "id": "sealed_staggered",
+      "title": "sealed_staggered",
+      "file": "sealed_staggered.mp4",
+      "truth": "sealed_staggered.truth.json",
+      "sha256": "a43e43b3a8966a336e0bbbc2d6c5f2a2a804ed09a6d07f5203733852fa8f7d71",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 228,
+      "seed": 18051,
+      "conditions": [
+        "staggered shuffles",
+        "side exit"
+      ],
+      "split": "sealed",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "sealed_exposure",
+      "title": "sealed_exposure",
+      "file": "sealed_exposure.mp4",
+      "truth": "sealed_exposure.truth.json",
+      "sha256": "4df24c376a73a1f6f237ff340e68db71f30b7c8a5e2c33023bf3093d9a2db4ff",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 198,
+      "seed": 18079,
+      "conditions": [
+        "exposure drift",
+        "sensor noise"
+      ],
+      "split": "sealed",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    },
+    {
+      "id": "sealed_interrupted",
+      "title": "sealed_interrupted",
+      "file": "sealed_interrupted.mp4",
+      "truth": "sealed_interrupted.truth.json",
+      "sha256": "6051846871298ef07c121008230aafaca6ebf2ec86be17c4848c46903a5c3373",
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "frames": 216,
+      "seed": 18109,
+      "conditions": [
+        "overlap",
+        "covered at till"
+      ],
+      "split": "sealed",
+      "license": "authored synthetic, local evaluation",
+      "annotation": "generated-from-script v1",
+      "subjects": "faceless drawn actors",
+      "expectedIn": 0,
+      "expectedOut": 0
+    }
+  ]
+}

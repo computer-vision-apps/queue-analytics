@@ -1,0 +1,386 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/engine.py": "384d32dc41fcab77c41f45b4c9a6a6ceaadd1f6adcae0a508ef3ae7ef9bba618",
+      "domain/region.py": "cebc0503420d16d644baa6784b12ef729335409e8944f08f728206d9e6853e72",
+      "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+      "vision/exposure.py": "dd943b4266f96ab68a739cea9a16a34652167bbbb207b5f11866afafbfa72b1a",
+      "vision/tracker.py": "bd181b5667e0b77ec2611881626bd78d04b73c81290b1ba6a687acda45873a03",
+      "vision/reference.py": "231999edaba06320b4a3c52a61bc3f81fb9122e682a0a67203a77341dd8d45a5",
+      "vision/pipeline.py": "afd0015a03cdbce7c251065e35951df6175e0ecb913ea73306ffd7e565da22b4",
+      "vision/yolox.py": "3e9f32e3b10bfd382200837511e56c88363624602da25cbf26ae432c3b177068"
+    },
+    "date": "2026-11-27T19:06:37+00:00",
+    "command": "python -m queue_analytics.evaluation.experiments",
+    "revision": "no-commits+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "manifestHash": "b563acef50689a57a868c5fdce37c7e333d61ddce942a4efc3fd19d998054e83",
+  "scenes": [
+    {
+      "scene": "development_exposure",
+      "split": "development",
+      "conditions": [
+        "gradual exposure drift",
+        "stationary pair",
+        "disappears before till"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "f2f0184d437e5719f82675a0abbda80eb4092bb82849b60288efdda08aa80216",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 2
+      },
+      "lengthMae": 0,
+      "usableSamples": 16,
+      "sampledSeconds": 21,
+      "observations": [
+        {
+          "seconds": 0,
+          "expected": 0,
+          "estimated": null,
+          "unavailableReason": "calibrating"
+        },
+        {
+          "seconds": 1,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 2,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 3,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 4,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 5,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 6,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 7,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 8,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 9,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 10,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 11,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 12,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 13,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 14,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 15,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 16,
+          "expected": 1,
+          "estimated": null,
+          "unavailableReason": "global_change"
+        },
+        {
+          "seconds": 17,
+          "expected": 0,
+          "estimated": null,
+          "unavailableReason": "global_change"
+        },
+        {
+          "seconds": 18,
+          "expected": 0,
+          "estimated": null,
+          "unavailableReason": "global_change"
+        },
+        {
+          "seconds": 19,
+          "expected": 0,
+          "estimated": null,
+          "unavailableReason": "global_change"
+        },
+        {
+          "seconds": 20,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        }
+      ],
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "p50Ms": 3.926,
+      "p95Ms": 4.518,
+      "stationary": [],
+      "precisionAtIou30": 0.8742138364779874,
+      "recallAtIou30": 0.9893238434163701,
+      "detectorMatched": 278,
+      "detectorExtra": 40,
+      "detectorMissed": 3,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.LOST": 1,
+        "extra.LOST": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "development_exposure",
+      "split": "development",
+      "conditions": [
+        "gradual exposure drift",
+        "stationary pair",
+        "disappears before till"
+      ],
+      "detector": "exposure_frozen",
+      "experiment": "exposure_frozen",
+      "clipHash": "f2f0184d437e5719f82675a0abbda80eb4092bb82849b60288efdda08aa80216",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0,
+      "usableSamples": 20,
+      "sampledSeconds": 21,
+      "observations": [
+        {
+          "seconds": 0,
+          "expected": 0,
+          "estimated": null,
+          "unavailableReason": "calibrating"
+        },
+        {
+          "seconds": 1,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 2,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 3,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 4,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 5,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 6,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 7,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 8,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 9,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 10,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 11,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 12,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 13,
+          "expected": 2,
+          "estimated": 2,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 14,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 15,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 16,
+          "expected": 1,
+          "estimated": 1,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 17,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 18,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 19,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        },
+        {
+          "seconds": 20,
+          "expected": 0,
+          "estimated": 0,
+          "unavailableReason": null
+        }
+      ],
+      "observedDwell": {
+        "samples": 1,
+        "p50Seconds": 14.583333333333334,
+        "p90Seconds": 14.583333333333334
+      },
+      "p50Ms": 5.137,
+      "p95Ms": 5.84,
+      "stationary": [],
+      "precisionAtIou30": 0.9967741935483871,
+      "recallAtIou30": 1.0,
+      "detectorMatched": 309,
+      "detectorExtra": 1,
+      "detectorMissed": 0,
+      "idSwitches": 0,
+      "trackFragments": 0,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "matched.LOST": 1,
+        "matched.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        0.0
+      ],
+      "dwellErrorP50": 0.0,
+      "dwellErrorP90": 0.0
+    }
+  ],
+  "noSealedRun": true
+}

@@ -1,0 +1,149 @@
+"""The IoU tracker keeps short-lived IDs stable across frames and across brief detection gaps."""
+
+import pytest
+
+from queue_analytics.vision.tracker import IouTracker, TrackerConfig, iou
+from queue_analytics.vision.types import Box, Detection
+
+
+def det(x1: float, y1: float, width: float = 40, height: float = 100, confidence: float = 0.9) -> Detection:
+    return Detection(Box(x1, y1, x1 + width, y1 + height), confidence)
+
+
+CONFIG = TrackerConfig(iou_threshold=0.2, max_age=3, min_hits=2, distance_gate=0.0)
+
+
+def test_iou_of_identical_boxes_is_one() -> None:
+    box = Box(0, 0, 10, 10)
+    assert iou(box, box) == pytest.approx(1.0)
+
+
+def test_iou_of_disjoint_boxes_is_zero() -> None:
+    assert iou(Box(0, 0, 10, 10), Box(20, 20, 30, 30)) == pytest.approx(0.0)
+
+
+def test_iou_of_half_overlapping_boxes() -> None:
+    assert iou(Box(0, 0, 10, 10), Box(5, 0, 15, 10)) == pytest.approx(50 / 150)
+
+
+def test_iou_of_a_zero_area_box_is_zero() -> None:
+    assert iou(Box(0, 0, 0, 0), Box(0, 0, 0, 0)) == pytest.approx(0.0)
+
+
+def test_track_is_not_reported_until_it_has_min_hits() -> None:
+    tracker = IouTracker(CONFIG)
+    assert tracker.update([det(0, 0)]) == []
+    assert len(tracker.update([det(2, 0)])) == 1
+
+
+def test_a_moving_detection_keeps_its_id() -> None:
+    tracker = IouTracker(CONFIG)
+    ids = set()
+    for step in range(8):
+        for track in tracker.update([det(step * 6, 0)]):
+            ids.add(track.track_id)
+    assert ids == {1}
+
+
+def test_two_separate_people_get_different_ids() -> None:
+    tracker = IouTracker(CONFIG)
+    tracker.update([det(0, 0), det(300, 0)])
+    tracks = tracker.update([det(2, 0), det(302, 0)])
+    assert sorted(track.track_id for track in tracks) == [1, 2]
+
+
+def test_id_survives_a_gap_shorter_than_max_age() -> None:
+    tracker = IouTracker(CONFIG)
+    tracker.update([det(0, 0)])
+    (before,) = tracker.update([det(4, 0)])
+    tracker.update([])
+    tracker.update([])
+    (after,) = tracker.update([det(16, 0)])
+    assert after.track_id == before.track_id
+
+
+def test_track_is_dropped_after_max_age() -> None:
+    tracker = IouTracker(CONFIG)
+    tracker.update([det(0, 0)])
+    tracker.update([det(2, 0)])
+    for _ in range(5):
+        tracker.update([])
+    tracker.update([det(2, 0)])
+    (track,) = tracker.update([det(2, 0)])
+    assert track.track_id == 2
+
+
+def test_unmatched_tracks_are_not_reported_in_a_gap_frame() -> None:
+    tracker = IouTracker(CONFIG)
+    tracker.update([det(0, 0)])
+    tracker.update([det(2, 0)])
+    assert tracker.update([]) == []
+
+
+def test_velocity_prediction_follows_fast_motion_that_plain_iou_would_lose() -> None:
+    tracker = IouTracker(CONFIG)
+    ids = []
+    # After the first slow step each jump overlaps by under the IoU threshold unless velocity is predicted.
+    for x in [0, 15, 45, 75, 105, 135]:
+        for track in tracker.update([det(x, 0)]):
+            ids.append(track.track_id)
+    assert set(ids) == {1}
+
+
+def test_distance_gate_recovers_a_match_with_no_overlap() -> None:
+    config = TrackerConfig(iou_threshold=0.2, max_age=3, min_hits=1, distance_gate=2.0)
+    tracker = IouTracker(config)
+    (first,) = tracker.update([det(0, 0)])
+    (second,) = tracker.update([det(60, 0)])
+    assert second.track_id == first.track_id
+
+
+def test_distance_gate_off_starts_a_new_track_for_no_overlap() -> None:
+    config = TrackerConfig(iou_threshold=0.2, max_age=3, min_hits=1, distance_gate=0.0)
+    tracker = IouTracker(config)
+    tracker.update([det(0, 0)])
+    (second,) = tracker.update([det(200, 0)])
+    assert second.track_id == 2
+
+
+def test_reset_invalidates_ids_but_does_not_reuse_them() -> None:
+    tracker = IouTracker(CONFIG)
+    tracker.update([det(0, 0)])
+    tracker.reset()
+    tracker.update([det(0, 0)])
+    (track,) = tracker.update([det(2, 0)])
+    assert track.track_id == 2
+
+
+def test_seeding_the_id_counter_only_moves_it_forward() -> None:
+    tracker = IouTracker(CONFIG)
+    tracker.seed_next_id(50)
+    tracker.seed_next_id(10)
+    tracker.update([det(0, 0)])
+    (track,) = tracker.update([det(2, 0)])
+    assert track.track_id == 50
+    assert tracker.next_id == 51
+
+
+def test_tracker_is_deterministic() -> None:
+    frames = [[det(i * 5, 0), det(300 - i * 5, 0)] for i in range(10)]
+
+    def ids() -> list[list[int]]:
+        tracker = IouTracker(CONFIG)
+        return [[t.track_id for t in tracker.update(frame)] for frame in frames]
+
+    assert ids() == ids()
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"iou_threshold": 1.5, "max_age": 3, "min_hits": 2, "distance_gate": 0.0},
+        {"iou_threshold": 0.2, "max_age": -1, "min_hits": 2, "distance_gate": 0.0},
+        {"iou_threshold": 0.2, "max_age": 3, "min_hits": 0, "distance_gate": 0.0},
+        {"iou_threshold": 0.2, "max_age": 3, "min_hits": 2, "distance_gate": -1.0},
+    ],
+)
+def test_invalid_config_is_rejected(kwargs: dict[str, float]) -> None:
+    with pytest.raises(ValueError, match="invalid"):
+        TrackerConfig(**kwargs)  # type: ignore[arg-type]

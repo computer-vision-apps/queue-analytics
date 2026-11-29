@@ -1,0 +1,69 @@
+import { vi } from 'vitest';
+import type { Queue, Summary } from '../api/schemas';
+import bundled from '../../public/queue-analytics.model.json';
+
+export const queue: Queue = {
+  id: 'queue-1', version: 1, name: 'Lane one', sourceId: 'orderly', timezone: 'UTC',
+  roiPolygon: [{ x: .24, y: .53 }, { x: .80, y: .53 }, { x: .80, y: .92 }, { x: .24, y: .92 }],
+  exitLine: { a: { x: .80, y: .52 }, b: { x: .80, y: .93 }, serviceSide: 'left' },
+  detector: 'frozen', confidence: .30,
+};
+export const run = {
+  id: 'run-1', queueId: queue.id, status: 'COMPLETED', configVersion: 1, createdAt: '2026-11-18T10:00:00Z',
+  clipId: 'orderly', timezone: 'UTC', name: 'Lane one', detector: 'frozen',
+} as const;
+export const summary: Summary = {
+  ...run, freshness: 'final', asOf: '2026-11-18T10:00:05Z', hasData: true, estimated: true, confidence: .7,
+  mediaSeconds: 8.3, unusableFrames: 0, errorCode: null, observedQueueLength: 1, joinCount: 2,
+  departCount: { reachedService: 1, leftUnserved: 0, lost: 1 },
+  dwellSecondsP50: 6, dwellSecondsP90: 6, sampleCount: 1,
+};
+export const json = (data: unknown, status = 200): Response => new Response(JSON.stringify(data), {
+  status, headers: { 'content-type': 'application/json' },
+});
+export const error = (code: string, status = 500): Response =>
+  json({ error: { code, correlationId: 'ref-42', message: 'server detail' } }, status);
+
+export interface Options {
+  readonly readings?: Summary;
+  readonly noQueues?: boolean;
+  readonly overrides?: Record<string, (init: RequestInit | undefined) => Response>;
+}
+
+export function stubApp({ readings = summary, noQueues = false, overrides = {} }: Options = {}) {
+  const synthetic = [{ id: 'orderly', available: true, width: 640, height: 360, fps: 12, frames: 180, split: 'tuning' }];
+  const responses: Record<string, () => Response> = {
+    GET: () => error('not_found', 404),
+    'GET /queue-analytics.model.json': () => json(bundled),
+    'GET /api/v1/catalog': () => json(synthetic),
+    'GET /api/v1/queues': () => json(noQueues ? [] : [queue]),
+    'GET /api/v1/queues/queue-1': () => json(queue),
+    'GET /api/v1/queue-runs': () => json([run]),
+    'GET /api/v1/queue-runs/run-1/summary': () => json(readings),
+    'GET /api/v1/queue-runs/run-1/timeline': () => json([
+      { mediaSeconds: 0, observedQueueLength: null, confidence: null, joinCount: 0, reachedTill: 0, leftUnserved: 0, lost: 0 },
+      { mediaSeconds: 1, observedQueueLength: 1, confidence: .8, joinCount: 1, reachedTill: 0, leftUnserved: 0, lost: 0 },
+    ]),
+    'GET /api/v1/queue-runs/run-1/evaluation': () => json({ events: [] }),
+    'GET /api/v1/queue-runs/run-1/annotations': () => json([]),
+    'GET /api/v1/queue-runs/run-1/events': () => json({ items: [], next: null }),
+    'GET /api/v1/evaluation/results': () => json({
+      environment: { cpu: 'Synthetic CPU', logicalCores: 8, opencv: '4.14.0' },
+      scenes: [{ scene: 'orderly', detector: 'frozen', split: 'tuning', lengthMae: .2, p95Ms: 2.5,
+        usableSamples: 7, sampledSeconds: 8 }],
+    }),
+    'POST /api/v1/queues': () => json(queue, 201),
+    'POST /api/v1/queue-runs': () => json(run, 202),
+    'PATCH /api/v1/queues/queue-1': () => json({ ...queue, version: 2 }),
+    'DELETE /api/v1/queues/queue-1': () => new Response(null, { status: 204 }),
+    'DELETE /api/v1/queue-runs/run-1': () => new Response(null, { status: 204 }),
+  };
+  const fetch = vi.fn((input: string | URL, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    const request = [init?.method ?? 'GET', url.pathname].join(' ');
+    const handler = overrides[request];
+    return Promise.resolve(handler ? handler(init) : (responses[request] ?? responses.GET)?.() ?? error('not_found'));
+  });
+  vi.stubGlobal('fetch', fetch);
+  return fetch;
+}

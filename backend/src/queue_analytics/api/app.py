@@ -1,0 +1,51 @@
+"""Assemble the guarded loopback app and its isolated local runtime."""
+
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from queue_analytics.api.errors import register_handlers
+from queue_analytics.api.guard import GuardMiddleware
+from queue_analytics.api.routes import routes
+from queue_analytics.catalog import Catalog
+from queue_analytics.service.runner import Runners
+from queue_analytics.settings import Settings
+from queue_analytics.store.db import Database
+from queue_analytics.store.read import ReadModel
+from queue_analytics.store.repo import Repository
+
+
+def create_app(settings: Settings) -> FastAPI:
+    database = Database(settings.data_dir / "queue-analytics.db")
+    repository = Repository(database)
+    catalog = Catalog.load(settings.samples_dir)
+    workers = Runners(repository, catalog, settings)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        database.migrate()
+        repository.recover(settings.retention_days)
+        try:
+            yield
+        finally:
+            workers.shutdown()
+
+    app = FastAPI(
+        title="Smart Checkout Queue Analytics",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url="/api/v1/openapi.json",
+        lifespan=lifespan,
+    )
+    register_handlers(app)
+    app.include_router(routes(workers, ReadModel(database)))
+    allowed_hosts = frozenset({f"{host}:{settings.port}" for host in ("127.0.0.1", "localhost", "[::1]")})
+    app.add_middleware(
+        GuardMiddleware, allowed_hosts=allowed_hosts, allowed_origins=frozenset(settings.allowed_origins)
+    )
+    if settings.static_dir is not None:
+        app.mount("/", StaticFiles(directory=settings.static_dir, html=True))
+    return app

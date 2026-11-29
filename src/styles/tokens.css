@@ -1,0 +1,79 @@
+/* Semantic design tokens. Components use these names only, never raw colours. */
+:root {
+  color-scheme: light dark;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius: 8px;
+  --target: 2.75rem; /* 44px minimum interactive size */
+
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eaeff5;
+  --border: #b9c3d1;
+  --text: #17202c;
+  --text-muted: #435064;
+  --accent: #1a56b8;
+  --accent-hover: #124494;
+  --on-accent: #ffffff;
+  --focus: #0b57d0;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --success: #17653a;
+  --success-bg: #e6f4ea;
+  --info-bg: #e8f0fe;
+  --marker: #e8590c;
+  --canvas-a: #dfe4ea;
+  --canvas-b: #eef1f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #11151b;
+    --surface: #1a2029;
+    --surface-2: #232b36;
+    --border: #4a5666;
+    --text: #e9eef5;
+    --text-muted: #b2bdcc;
+    --accent: #8db9ff;
+    --accent-hover: #b0cfff;
+    --on-accent: #0b1422;
+    --focus: #9cc2ff;
+    --danger: #ffb4ab;
+    --danger-bg: #3b1a17;
+    --success: #8fd9a8;
+    --success-bg: #14301f;
+    --info-bg: #17263f;
+    --marker: #ffa94d;
+    --canvas-a: #2a323d;
+    --canvas-b: #222a34;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #11151b;
+  --surface: #1a2029;
+  --surface-2: #232b36;
+  --border: #4a5666;
+  --text: #e9eef5;
+  --text-muted: #b2bdcc;
+  --accent: #8db9ff;
+  --accent-hover: #b0cfff;
+  --on-accent: #0b1422;
+  --focus: #9cc2ff;
+  --danger: #ffb4ab;
+  --danger-bg: #3b1a17;
+  --success: #8fd9a8;
+  --success-bg: #14301f;
+  --info-bg: #17263f;
+  --marker: #ffa94d;
+  --canvas-a: #2a323d;
+  --canvas-b: #222a34;
+}

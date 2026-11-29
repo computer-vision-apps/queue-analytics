@@ -1,0 +1,247 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/engine.py": "384d32dc41fcab77c41f45b4c9a6a6ceaadd1f6adcae0a508ef3ae7ef9bba618",
+      "domain/region.py": "98b8f0c181e32d06fe2dc640059f4f59bafc7058a500191007c714f0efb8ccae",
+      "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+      "vision/tracker.py": "bd181b5667e0b77ec2611881626bd78d04b73c81290b1ba6a687acda45873a03",
+      "vision/reference.py": "231999edaba06320b4a3c52a61bc3f81fb9122e682a0a67203a77341dd8d45a5",
+      "vision/pipeline.py": "c83cabbc7d1774049f4453e579473bf640a8d1bda746d2fe22e418fb9bbf636b",
+      "vision/yolox.py": "3e9f32e3b10bfd382200837511e56c88363624602da25cbf26ae432c3b177068"
+    },
+    "date": "2026-11-18T06:43:20+00:00",
+    "command": "python -m queue_analytics.evaluation.experiments",
+    "revision": "no-commits+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "manifestHash": "c41233b2f77a2617aace6bb794390d538cc36813d55744a674801c0527600b06",
+  "scenes": [
+    {
+      "scene": "stationary",
+      "split": "tuning",
+      "conditions": [
+        "stationary"
+      ],
+      "detector": "motion",
+      "clipHash": "e2c1b2473afe9809fd8a651d5c7ead8a654a969409bc870e96ab916bd3f35084",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 2,
+        "LOST": 4,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 1.2174,
+      "usableSamples": 46,
+      "sampledSeconds": 47,
+      "p50Ms": 2.989,
+      "p95Ms": 4.45,
+      "stationary": [
+        {
+          "seconds": 8.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 9.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 10.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 11.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 12.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 13.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 14.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 15.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 16.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 17.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 18.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 19.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 20.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 21.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 22.0,
+          "expected": 2,
+          "detectedBoxes": 1,
+          "estimated": 1
+        },
+        {
+          "seconds": 23.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 2
+        },
+        {
+          "seconds": 24.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 25.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 26.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 27.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 28.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 29.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 30.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 31.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 32.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 33.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 34.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 35.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 36.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 37.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        },
+        {
+          "seconds": 38.0,
+          "expected": 2,
+          "detectedBoxes": 0,
+          "estimated": 0
+        }
+      ],
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 4,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": []
+    }
+  ],
+  "noSealedRun": true
+}

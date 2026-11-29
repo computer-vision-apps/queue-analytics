@@ -1,0 +1,43 @@
+# dependencies and build output
+node_modules/
+dist/
+.venv/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# caches, coverage and test output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vite/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+playwright-report/
+test-results/
+
+# runtime data and generated media (regenerate with `npm run samples`)
+.tmp/
+.tmp-*
+data/
+*.log
+samples/*.mp4
+models/*.onnx
+models/*.part
+
+# secrets and machine configuration (this app reads real environment variables only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+evaluation/results/sealed/samples/*.mp4

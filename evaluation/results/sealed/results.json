@@ -1,0 +1,179 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/engine.py": "384d32dc41fcab77c41f45b4c9a6a6ceaadd1f6adcae0a508ef3ae7ef9bba618",
+      "domain/region.py": "cebc0503420d16d644baa6784b12ef729335409e8944f08f728206d9e6853e72",
+      "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+      "vision/tracker.py": "bd181b5667e0b77ec2611881626bd78d04b73c81290b1ba6a687acda45873a03",
+      "vision/reference.py": "231999edaba06320b4a3c52a61bc3f81fb9122e682a0a67203a77341dd8d45a5",
+      "vision/pipeline.py": "b933938b4f80daf65bcad985ff3a00e739acbb5e037561eef373085656fe60aa",
+      "vision/yolox.py": "3e9f32e3b10bfd382200837511e56c88363624602da25cbf26ae432c3b177068"
+    },
+    "date": "2026-11-18T14:07:36+00:00",
+    "command": "python -m queue_analytics.evaluation.sealed",
+    "revision": "no-commits+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "freeze": {
+    "frozenAt": "2026-11-18T14:06:42.577555+00:00",
+    "sources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/engine.py": "384d32dc41fcab77c41f45b4c9a6a6ceaadd1f6adcae0a508ef3ae7ef9bba618",
+      "domain/region.py": "cebc0503420d16d644baa6784b12ef729335409e8944f08f728206d9e6853e72",
+      "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+      "vision/tracker.py": "bd181b5667e0b77ec2611881626bd78d04b73c81290b1ba6a687acda45873a03",
+      "vision/reference.py": "231999edaba06320b4a3c52a61bc3f81fb9122e682a0a67203a77341dd8d45a5",
+      "vision/pipeline.py": "b933938b4f80daf65bcad985ff3a00e739acbb5e037561eef373085656fe60aa",
+      "vision/yolox.py": "3e9f32e3b10bfd382200837511e56c88363624602da25cbf26ae432c3b177068",
+      "vision/decode.py": "4ea1ac92452dc897ea69f844794409bf9cc0c7321b8bce3fa907606899397ac7",
+      "vision/types.py": "b961e3546d93756b7fb2ee6b31f29c72da485528176def1b34f07e0b3b53b1ad"
+    }
+  },
+  "manifestHash": "0addb5f83a297350925c1d2b003850b0422c654be0f58ca055e572653233b3be",
+  "scenes": [
+    {
+      "scene": "sealed_staggered",
+      "split": "sealed",
+      "conditions": [
+        "staggered shuffles",
+        "side exit"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "a43e43b3a8966a336e0bbbc2d6c5f2a2a804ed09a6d07f5203733852fa8f7d71",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 3,
+        "LEFT_UNSERVED": 1,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 3,
+        "LOST": 1,
+        "LEFT_UNSERVED": 1,
+        "REACHED_SERVICE": 2
+      },
+      "lengthMae": 0.4444,
+      "usableSamples": 18,
+      "sampledSeconds": 19,
+      "p50Ms": 3.629,
+      "p95Ms": 4.383,
+      "stationary": [],
+      "precisionAtIou30": 0.9945205479452055,
+      "recallAtIou30": 0.7707006369426752,
+      "detectorMatched": 363,
+      "detectorExtra": 2,
+      "detectorMissed": 108,
+      "idSwitches": 2,
+      "trackFragments": 1,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 3,
+        "extra.LOST": 1,
+        "matched.LEFT_UNSERVED": 1,
+        "matched.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 1,
+      "dwellAbsoluteErrors": [
+        2.0833333333333357
+      ],
+      "dwellErrorP50": 2.0833333333333357,
+      "dwellErrorP90": 2.0833333333333357
+    },
+    {
+      "scene": "sealed_exposure",
+      "split": "sealed",
+      "conditions": [
+        "exposure drift",
+        "sensor noise"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "4df24c376a73a1f6f237ff340e68db71f30b7c8a5e2c33023bf3093d9a2db4ff",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "REACHED_SERVICE": 2,
+        "LEFT_UNSERVED": 1,
+        "ENTERED_QUEUE": 2,
+        "LOST": 4
+      },
+      "lengthMae": 1.125,
+      "usableSamples": 8,
+      "sampledSeconds": 17,
+      "p50Ms": 4.251,
+      "p95Ms": 7.119,
+      "stationary": [],
+      "precisionAtIou30": 0.044534412955465584,
+      "recallAtIou30": 0.11458333333333333,
+      "detectorMatched": 11,
+      "detectorExtra": 236,
+      "detectorMissed": 85,
+      "idSwitches": 1,
+      "trackFragments": 2,
+      "outcomes": {
+        "extra.REACHED_SERVICE": 2,
+        "extra.LEFT_UNSERVED": 1,
+        "matched.ENTERED_QUEUE": 2,
+        "extra.LOST": 4,
+        "missed.REACHED_SERVICE": 2
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    },
+    {
+      "scene": "sealed_interrupted",
+      "split": "sealed",
+      "conditions": [
+        "overlap",
+        "covered at till"
+      ],
+      "detector": "frozen",
+      "experiment": "frozen",
+      "clipHash": "6051846871298ef07c121008230aafaca6ebf2ec86be17c4848c46903a5c3373",
+      "expectedEvents": {
+        "ENTERED_QUEUE": 2,
+        "REACHED_SERVICE": 2
+      },
+      "countedEvents": {
+        "ENTERED_QUEUE": 1,
+        "LOST": 1,
+        "REACHED_SERVICE": 1
+      },
+      "lengthMae": 0.4,
+      "usableSamples": 15,
+      "sampledSeconds": 18,
+      "p50Ms": 2.75,
+      "p95Ms": 3.339,
+      "stationary": [],
+      "precisionAtIou30": 0.9726027397260274,
+      "recallAtIou30": 0.6513761467889908,
+      "detectorMatched": 142,
+      "detectorExtra": 4,
+      "detectorMissed": 76,
+      "idSwitches": 2,
+      "trackFragments": 2,
+      "outcomes": {
+        "matched.ENTERED_QUEUE": 1,
+        "extra.LOST": 1,
+        "matched.REACHED_SERVICE": 1,
+        "missed.ENTERED_QUEUE": 1,
+        "missed.REACHED_SERVICE": 1
+      },
+      "dwellMatched": 0,
+      "dwellAbsoluteErrors": [],
+      "dwellErrorP50": null,
+      "dwellErrorP90": null
+    }
+  ]
+}
