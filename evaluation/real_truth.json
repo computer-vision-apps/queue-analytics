@@ -1,0 +1,1199 @@
+{
+  "frozenAt": "2026-11-29T23:04:00Z",
+  "splitPolicy": "Split by location and clip source before tuning any detector or tracker parameter.",
+  "clips": [
+    {
+      "id": "MOT17-09-FRCNN",
+      "source": "mot17",
+      "file": "MOT17-09-FRCNN-raw.mp4",
+      "sha256": "44472faa5643b173fa9b0d4837d3018cd1f5c4a3f13ab4bc9f865cf552022f9d",
+      "split": "train",
+      "conditions": [
+        "static_camera",
+        "storefront",
+        "passers_by"
+      ],
+      "startSeconds": 0.0,
+      "endSeconds": 17.5,
+      "polygon": [
+        [
+          0.05,
+          0.48
+        ],
+        [
+          0.52,
+          0.48
+        ],
+        [
+          0.52,
+          0.88
+        ],
+        [
+          0.05,
+          0.88
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.52,
+          0.45
+        ],
+        "b": [
+          0.52,
+          0.9
+        ],
+        "serviceSide": "left"
+      },
+      "truthSource": "MOT17 human-annotated trajectories through QueueEngine",
+      "lengthsBySecond": {
+        "0": 0,
+        "1": 2,
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "5": 3,
+        "6": 4,
+        "7": 5,
+        "8": 4,
+        "9": 2,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 1,
+        "14": 2,
+        "15": 1,
+        "16": 1,
+        "17": 2
+      },
+      "events": [
+        {
+          "seconds": 0.9,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 1.633,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 2.633,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 2.867,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 2.0
+        },
+        {
+          "seconds": 4.867,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 5.033,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 5.633,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 6.1,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 6.667,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 1.833
+        },
+        {
+          "seconds": 6.7,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 7.0,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 7.167,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 2.167
+        },
+        {
+          "seconds": 7.7,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 7.9,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 7.9,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 0.933
+        },
+        {
+          "seconds": 8.133,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 8.667,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 0.8
+        },
+        {
+          "seconds": 9.1,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 9.2,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 12.633,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 13.5,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 14.2,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 1.6
+        },
+        {
+          "seconds": 14.5,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 14.933,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 16.8,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 17.467,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 17.467,
+          "outcome": "LOST",
+          "dwell": null
+        }
+      ]
+    },
+    {
+      "id": "MOT17-02-FRCNN",
+      "source": "mot17",
+      "file": "MOT17-02-FRCNN-raw.mp4",
+      "sha256": "d560bc50e1942d5c7335c937c8ac513aa87bb41ea51ae21fa02f661151d5a066",
+      "split": "test",
+      "conditions": [
+        "static_camera",
+        "square_storefront",
+        "moderate_crowd"
+      ],
+      "startSeconds": 0.0,
+      "endSeconds": 20.0,
+      "polygon": [
+        [
+          0.14,
+          0.48
+        ],
+        [
+          0.45,
+          0.48
+        ],
+        [
+          0.45,
+          0.85
+        ],
+        [
+          0.14,
+          0.85
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.45,
+          0.46
+        ],
+        "b": [
+          0.45,
+          0.86
+        ],
+        "serviceSide": "left"
+      },
+      "truthSource": "MOT17 human-annotated trajectories through QueueEngine",
+      "lengthsBySecond": {
+        "0": 0,
+        "1": 7,
+        "2": 6,
+        "3": 7,
+        "4": 9,
+        "5": 9,
+        "6": 8,
+        "7": 5,
+        "8": 8,
+        "9": 7,
+        "10": 6,
+        "11": 4,
+        "12": 4,
+        "13": 8,
+        "14": 6,
+        "15": 8,
+        "16": 12,
+        "17": 8,
+        "18": 9,
+        "19": 9
+      },
+      "events": [
+        {
+          "seconds": 0.8,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 1.333,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 2.6,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 2.733,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 4.467,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 4.567,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 5.233,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 5.367,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 6.233,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 6.267,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 6.333,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 6.567,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 8.933,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 9.167,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 10.667,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 10.933,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 11.167,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 11.933,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 11.933,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 12.267,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 12.433,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 12.467,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 12.8,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 13.233,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 13.333,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 13.4,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 13.5,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 13.533,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 13.633,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 14.533,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 15.6,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 3.367
+        },
+        {
+          "seconds": 16.233,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 5.1
+        },
+        {
+          "seconds": 16.5,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 3.733
+        },
+        {
+          "seconds": 16.733,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 16.933,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 18.1,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 4.5
+        },
+        {
+          "seconds": 19.933,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 19.967,
+          "outcome": "LOST",
+          "dwell": null
+        }
+      ]
+    },
+    {
+      "id": "MOT17-04-FRCNN",
+      "source": "mot17",
+      "file": "MOT17-04-FRCNN-raw.mp4",
+      "sha256": "ab0d2fc03bce5e112abe9a173de7a2d70b39875c0af3eca49d6160c6e317e495",
+      "split": "test",
+      "conditions": [
+        "static_camera",
+        "elevated_overhead",
+        "dense_crowd"
+      ],
+      "startSeconds": 0.0,
+      "endSeconds": 35.0,
+      "polygon": [
+        [
+          0.05,
+          0.12
+        ],
+        [
+          0.36,
+          0.12
+        ],
+        [
+          0.36,
+          0.48
+        ],
+        [
+          0.05,
+          0.48
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.05,
+          0.48
+        ],
+        "b": [
+          0.36,
+          0.48
+        ],
+        "serviceSide": "right"
+      },
+      "truthSource": "MOT17 human-annotated trajectories through QueueEngine",
+      "lengthsBySecond": {
+        "0": 0,
+        "1": 13,
+        "2": 14,
+        "3": 13,
+        "4": 14,
+        "5": 16,
+        "6": 14,
+        "7": 14,
+        "8": 14,
+        "9": 13,
+        "10": 13,
+        "11": 13,
+        "12": 11,
+        "13": 14,
+        "14": 15,
+        "15": 15,
+        "16": 16,
+        "17": 18,
+        "18": 19,
+        "19": 19,
+        "20": 18,
+        "21": 17,
+        "22": 18,
+        "23": 19,
+        "24": 18,
+        "25": 18,
+        "26": 17,
+        "27": 18,
+        "28": 19,
+        "29": 19,
+        "30": 18,
+        "31": 17,
+        "32": 18,
+        "33": 18,
+        "34": 20
+      },
+      "events": [
+        {
+          "seconds": 0.9,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 2.2,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 3.533,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 3.667,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 4.033,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 4.367,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 5.433,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 5.567,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 6.767,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 7.2,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        },
+        {
+          "seconds": 7.633,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 8.733,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 11.233,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 11.7,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 12.033,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 12.8,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 15.033,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 15.2,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 15.4,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 16.967,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 17.833,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 19.5,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 20.367,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 21.3,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 21.7,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 14.1
+        },
+        {
+          "seconds": 21.7,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 23.267,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 25.467,
+          "outcome": "LEFT_UNSERVED",
+          "dwell": null
+        },
+        {
+          "seconds": 29.633,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 14.633
+        },
+        {
+          "seconds": 29.8,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 29.867,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 14.7
+        },
+        {
+          "seconds": 30.2,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 31.867,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 33.267,
+          "outcome": "ENTERED_QUEUE",
+          "dwell": null
+        },
+        {
+          "seconds": 34.767,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 13.1
+        },
+        {
+          "seconds": 34.833,
+          "outcome": "REACHED_SERVICE",
+          "dwell": 13.567
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        },
+        {
+          "seconds": 34.967,
+          "outcome": "LOST",
+          "dwell": null
+        }
+      ]
+    },
+    {
+      "id": "caracas_bank_queue",
+      "source": "real_clips",
+      "file": "caracas_bank_queue.webm",
+      "sha256": "a07e642c6da8d1532fe5f4c127fe5af0947e407974d28fcb19f4446378376441",
+      "split": "train",
+      "conditions": [
+        "bank_queue",
+        "passers_by",
+        "lower_third_banner",
+        "slow_pan"
+      ],
+      "startSeconds": 22.0,
+      "endSeconds": 29.5,
+      "polygon": [
+        [
+          0.08,
+          0.45
+        ],
+        [
+          0.9,
+          0.45
+        ],
+        [
+          0.9,
+          0.72
+        ],
+        [
+          0.08,
+          0.72
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.22,
+          0.44
+        ],
+        "b": [
+          0.22,
+          0.73
+        ],
+        "serviceSide": "right"
+      },
+      "truthSource": "Visual frame-by-frame inspection of 1s grid",
+      "lengthsBySecond": {
+        "22": 15,
+        "23": 14,
+        "24": 15,
+        "25": 15,
+        "26": 15,
+        "27": 14,
+        "28": 14,
+        "29": 14
+      },
+      "events": []
+    },
+    {
+      "id": "guatire_store_line",
+      "source": "real_clips",
+      "file": "guatire_store_line.webm",
+      "sha256": "66a1ca33016afec42929908472a07921c170abce73fd2f41204ffa6e8298e91e",
+      "split": "train",
+      "conditions": [
+        "store_line",
+        "panning_camera",
+        "foreground_occlusion"
+      ],
+      "startSeconds": 30.0,
+      "endSeconds": 35.5,
+      "polygon": [
+        [
+          0.05,
+          0.45
+        ],
+        [
+          0.95,
+          0.45
+        ],
+        [
+          0.95,
+          0.94
+        ],
+        [
+          0.05,
+          0.94
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.18,
+          0.44
+        ],
+        "b": [
+          0.18,
+          0.95
+        ],
+        "serviceSide": "right"
+      },
+      "truthSource": "Visual frame-by-frame inspection of 1s grid",
+      "lengthsBySecond": {
+        "30": 11,
+        "31": 10,
+        "32": 9,
+        "33": 12,
+        "34": 10,
+        "35": 9
+      },
+      "events": []
+    },
+    {
+      "id": "nawaka_food_line",
+      "source": "real_clips",
+      "file": "nawaka_food_line.webm",
+      "sha256": "0d88e7ac50406acb5c215f9addfbb86d6f767b970b5089a75edb6e4141c4cd44",
+      "split": "train",
+      "conditions": [
+        "outdoor_food_line",
+        "walking_camera",
+        "carts_and_umbrellas"
+      ],
+      "startSeconds": 51.0,
+      "endSeconds": 58.5,
+      "polygon": [
+        [
+          0.02,
+          0.44
+        ],
+        [
+          0.52,
+          0.44
+        ],
+        [
+          0.52,
+          0.9
+        ],
+        [
+          0.02,
+          0.9
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.02,
+          0.86
+        ],
+        "b": [
+          0.52,
+          0.86
+        ],
+        "serviceSide": "left"
+      },
+      "truthSource": "Visual frame-by-frame inspection of 1s grid",
+      "lengthsBySecond": {
+        "51": 8,
+        "52": 9,
+        "53": 10,
+        "54": 9,
+        "55": 10,
+        "56": 9,
+        "57": 9,
+        "58": 10
+      },
+      "events": []
+    },
+    {
+      "id": "flying_tiger_queue",
+      "source": "real_clips",
+      "file": "flying_tiger_queue.webm",
+      "sha256": "4db0393601335641ea601edc1c72b2654e7cdbdb25d240b30726f3a39a818a0f",
+      "split": "test",
+      "conditions": [
+        "static_shot",
+        "retail_store_queue",
+        "foreground_passerby",
+        "overlap"
+      ],
+      "startSeconds": 21.0,
+      "endSeconds": 25.5,
+      "polygon": [
+        [
+          0.26,
+          0.4
+        ],
+        [
+          0.96,
+          0.4
+        ],
+        [
+          0.96,
+          0.92
+        ],
+        [
+          0.26,
+          0.92
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.88,
+          0.39
+        ],
+        "b": [
+          0.88,
+          0.93
+        ],
+        "serviceSide": "left"
+      },
+      "truthSource": "Visual frame-by-frame inspection of 1s grid",
+      "lengthsBySecond": {
+        "21": 12,
+        "22": 12,
+        "23": 11,
+        "24": 11,
+        "25": 11
+      },
+      "events": [
+        {
+          "seconds": 22.0,
+          "outcome": "REACHED_SERVICE",
+          "dwell": null
+        }
+      ]
+    },
+    {
+      "id": "tarragona_queue",
+      "source": "real_clips",
+      "file": "tarragona_queue.webm",
+      "sha256": "c383afea712c5470b4326ffa8c64821a702d99b3e9e3a8095f26774c633309c5",
+      "split": "test",
+      "conditions": [
+        "dense_doorway_queue",
+        "moving_camera",
+        "lighting_transition"
+      ],
+      "startSeconds": 26.0,
+      "endSeconds": 32.5,
+      "polygon": [
+        [
+          0.15,
+          0.46
+        ],
+        [
+          0.85,
+          0.46
+        ],
+        [
+          0.85,
+          0.96
+        ],
+        [
+          0.15,
+          0.96
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.25,
+          0.5
+        ],
+        "b": [
+          0.8,
+          0.5
+        ],
+        "serviceSide": "right"
+      },
+      "truthSource": "Visual frame-by-frame inspection of 1s grid",
+      "lengthsBySecond": {
+        "26": 7,
+        "27": 8,
+        "28": 9,
+        "29": 9,
+        "30": 10,
+        "31": 8,
+        "32": 7
+      },
+      "events": []
+    },
+    {
+      "id": "minsk_queue_1",
+      "source": "real_clips",
+      "file": "minsk_queue_1.webm",
+      "sha256": "ef51658e7bc3435d5017c9ed6acf8627b1066db9d6483b2a47e28f618a17f755",
+      "split": "test",
+      "conditions": [
+        "distant_crowd",
+        "pole_occlusion",
+        "small_subjects"
+      ],
+      "startSeconds": 0.0,
+      "endSeconds": 11.5,
+      "polygon": [
+        [
+          0.0,
+          0.32
+        ],
+        [
+          0.55,
+          0.32
+        ],
+        [
+          0.55,
+          0.52
+        ],
+        [
+          0.0,
+          0.52
+        ]
+      ],
+      "exitLine": {
+        "a": [
+          0.52,
+          0.3
+        ],
+        "b": [
+          0.52,
+          0.54
+        ],
+        "serviceSide": "left"
+      },
+      "truthSource": "Visual frame-by-frame inspection of 1s grid",
+      "lengthsBySecond": {
+        "0": 18,
+        "1": 18,
+        "2": 18,
+        "3": 18,
+        "4": 18,
+        "5": 18,
+        "6": 18,
+        "7": 18,
+        "8": 18,
+        "9": 18,
+        "10": 18,
+        "11": 18
+      },
+      "events": []
+    }
+  ]
+}

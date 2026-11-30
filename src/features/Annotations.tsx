@@ -5,10 +5,10 @@ import { StatusMessage } from '../components/StatusMessage';
 import { useContent } from '../content/context';
 import { errorText } from '../lib/errorText';
 import { useResource } from '../lib/useResource';
+import { GroundTruthLengths } from './GroundTruthLengths';
 import { ResourceState } from './ResourceState';
 
-const editKey = (edit: AnnotationItem | undefined, reset: number): string =>
-  [edit?.id, edit?.version, reset].join(':');
+type DraftEvent = { readonly seconds: number; readonly outcome: 'ENTERED_QUEUE' | 'LEFT_UNSERVED' | 'REACHED_SERVICE' };
 
 export function Annotations({ id }: { readonly id: string }): ReactNode {
   const { t, has } = useContent();
@@ -18,7 +18,14 @@ export function Annotations({ id }: { readonly id: string }): ReactNode {
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<AnnotationItem>();
+  const [draft, setDraft] = useState<DraftEvent>();
+  const [draftKey, setDraftKey] = useState(0);
   const [reset, setReset] = useState(0);
+  const pickEvent = (seconds: number, outcome: DraftEvent['outcome']): void => {
+    setEdit(undefined);
+    setDraft({ seconds, outcome });
+    setDraftKey((k) => k + 1);
+  };
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -31,6 +38,7 @@ export function Annotations({ id }: { readonly id: string }): ReactNode {
     void api.annotate(id, payload, edit).then(() => {
       resource.reload();
       setEdit(undefined);
+      setDraft(undefined);
       setReset((value) => value + 1);
     }, (failure: unknown) => setProblem(errorText(t, has, failure))).finally(() => setBusy(false));
   };
@@ -42,23 +50,35 @@ export function Annotations({ id }: { readonly id: string }): ReactNode {
       <EventList title={t('eval.truth')} events={comparison.data?.events} />
       <EventList title={t('eval.counter')} events={observations.data?.items} />
     </div>
-    <form onSubmit={submit} key={editKey(edit, reset)}>
-      <div className="form-grid">
-        <label>{t('history.clipTime')}<input type="number" name="time" min="0" max="1800" step=".01"
-          defaultValue={edit?.mediaSeconds} required /></label>
-        <label>{t('adjust.outcome')}<select name="outcome" defaultValue={edit?.outcome}>
-          {outcomeSchema.options.map((outcome) => <option key={outcome} value={outcome}>
-            {t(`events.${outcome}`)}</option>)}
-        </select></label>
-        <label>{t('adjust.reason')}<textarea name="reason" maxLength={300} required defaultValue={edit?.reason} /></label>
-      </div>
-      <button className="primary" type="submit" disabled={busy}>{t(edit ? 'adjust.revise' : 'adjust.save')}</button>
-      {edit ? <button type="button" onClick={() => setEdit(undefined)}>{t('common.cancel')}</button> : null}
-      {problem ? <StatusMessage kind="error">{problem}</StatusMessage> : null}
-    </form>
+    <AnnotationForm key={[edit?.id, edit?.version, draftKey, reset].join(':')}
+      edit={edit} draft={draft} busy={busy} problem={problem} onSubmit={submit} onCancel={() => setEdit(undefined)} />
     <ResourceState resource={resource} />
     <AnnotationHistory items={resource.data} onEdit={setEdit} />
+    <GroundTruthLengths id={id} onPickEvent={pickEvent} />
   </section>;
+}
+
+function AnnotationForm({ edit, draft, busy, problem, onSubmit, onCancel }: {
+  readonly edit?: AnnotationItem; readonly draft?: DraftEvent; readonly busy: boolean;
+  readonly problem: string; readonly onSubmit: (e: FormEvent<HTMLFormElement>) => void; readonly onCancel: () => void;
+}): ReactNode {
+  const { t } = useContent();
+  const initialTime = edit ? edit.mediaSeconds : draft?.seconds;
+  const initialOutcome = edit ? edit.outcome : draft?.outcome;
+  return <form onSubmit={onSubmit}>
+    <div className="form-grid">
+      <label>{t('history.clipTime')}<input type="number" name="time" min="0" max="1800" step=".01"
+        defaultValue={initialTime} required /></label>
+      <label>{t('adjust.outcome')}<select name="outcome" defaultValue={initialOutcome}>
+        {outcomeSchema.options.map((outcome) => <option key={outcome} value={outcome}>
+          {t(`events.${outcome}`)}</option>)}
+      </select></label>
+      <label>{t('adjust.reason')}<textarea name="reason" maxLength={300} required defaultValue={edit?.reason} /></label>
+    </div>
+    <button className="primary" type="submit" disabled={busy}>{t(edit ? 'adjust.revise' : 'adjust.save')}</button>
+    {edit ? <button type="button" onClick={onCancel}>{t('common.cancel')}</button> : null}
+    {problem ? <StatusMessage kind="error">{problem}</StatusMessage> : null}
+  </form>;
 }
 
 function EventList({ title, events }: {
@@ -73,7 +93,6 @@ function EventList({ title, events }: {
       { seconds: formatNumber(Math.round(event.mediaSeconds * 100) / 100), outcome: t(`events.${event.outcome}`) })}</li>)}</ol>
   </div>;
 }
-
 
 function AnnotationHistory({ items, onEdit }: {
   readonly items?: readonly AnnotationItem[]; readonly onEdit: (item: AnnotationItem) => void;

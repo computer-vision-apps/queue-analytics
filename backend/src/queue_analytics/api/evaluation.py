@@ -1,4 +1,4 @@
-"""Published synthetic measurements and append-only local annotation revisions."""
+"""Published measurements and append-only annotation revisions for real and synthetic clips."""
 
 import json
 import sqlite3
@@ -8,15 +8,25 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Header, Response
+from fastapi import Path as ApiPath
+from pydantic import Field
 
 from queue_analytics.api.errors import ApiError
 from queue_analytics.api.present import stamp
-from queue_analytics.service.config import Annotation, QueueConfig, ResourceId
+from queue_analytics.service.config import Annotation, Payload, QueueConfig, ResourceId
 from queue_analytics.service.runner import Runners
 from queue_analytics.store.repo import found
 
 _MAX_JSON = 1_000_000
 _MAX_ANNOTATIONS = 500
+_MAX_LENGTH_ANNOTATIONS = 10_800  # 3 hours at 1 per second
+
+
+class GroundTruthLength(Payload):
+    """Human-observed queue length at a specific second of the clip."""
+
+    second: int = Field(ge=0, le=10800, description="Clip time in whole seconds")
+    length: int = Field(ge=0, le=500, description="Observed number of people in the queue")
 
 
 def _read(path: Path) -> Any:
@@ -57,6 +67,7 @@ def _annotation_context(workers: Runners, run: str, payload: Annotation) -> None
 def evaluation_routes(workers: Runners) -> APIRouter:
     router = APIRouter()
     router.include_router(_annotation_routes(workers))
+    router.include_router(_ground_truth_routes(workers))
 
     @router.get("/evaluation/results")
     def results() -> Any:
@@ -86,6 +97,81 @@ def evaluation_routes(workers: Runners) -> APIRouter:
                 for x in data["events"]
             ],
         }
+
+    return router
+
+
+def _ground_truth_routes(workers: Runners) -> APIRouter:
+    """Per-second queue-length ground truth for real clips — used by the evaluation page."""
+    router = APIRouter()
+    database = workers.repo.db
+
+    @router.get("/queue-runs/{run}/ground-truth")
+    def list_lengths(run: ResourceId) -> list[dict[str, Any]]:
+        workers.repo.run(run)
+        with database.connect() as db:
+            rows = db.execute(
+                "SELECT second, length, annotator, created FROM ground_truth_lengths "
+                "WHERE run_id=? ORDER BY second LIMIT ?",
+                (run, _MAX_LENGTH_ANNOTATIONS),
+            ).fetchall()
+        return [
+            {
+                "second": r["second"],
+                "length": r["length"],
+                "annotator": r["annotator"],
+                "createdAt": stamp(r["created"]),
+            }
+            for r in rows
+        ]
+
+    @router.put("/queue-runs/{run}/ground-truth/{second}", status_code=201)
+    def set_length(
+        run: ResourceId,
+        second: Annotated[int, ApiPath(ge=0, le=10800)],
+        payload: GroundTruthLength,
+        response: Response,
+    ) -> dict[str, Any]:
+        if second != payload.second:
+            raise ApiError(422, "validation_failed", "path second must match body second")
+        record = workers.repo.run(run)
+        if record["status"] == "RUNNING":
+            raise ApiError(409, "conflict", "wait until the run stops")
+        with database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            existing = db.execute(
+                "SELECT 1 FROM ground_truth_lengths WHERE run_id=? AND second=?",
+                (run, payload.second),
+            ).fetchone()
+            count = db.execute("SELECT count(*) FROM ground_truth_lengths WHERE run_id=?", (run,)).fetchone()[0]
+            if existing is None and count >= _MAX_LENGTH_ANNOTATIONS:
+                raise ApiError(429, "limit_reached", "ground-truth annotation capacity reached")
+            db.execute(
+                """INSERT INTO ground_truth_lengths(id, run_id, second, length, created)
+                VALUES(?,?,?,?,?)
+                ON CONFLICT(run_id, second) DO UPDATE SET length=excluded.length, created=excluded.created""",
+                (uuid.uuid4().hex, run, payload.second, payload.length, time.time()),
+            )
+            row = db.execute(
+                "SELECT second, length, annotator, created FROM ground_truth_lengths WHERE run_id=? AND second=?",
+                (run, payload.second),
+            ).fetchone()
+        response.status_code = 200 if existing is not None else 201
+        return {
+            "second": row["second"],
+            "length": row["length"],
+            "annotator": row["annotator"],
+            "createdAt": stamp(row["created"]),
+        }
+
+    @router.delete("/queue-runs/{run}/ground-truth/{second}", status_code=204)
+    def delete_length(run: ResourceId, second: Annotated[int, ApiPath(ge=0, le=10800)]) -> Response:
+        record = workers.repo.run(run)
+        if record["status"] == "RUNNING":
+            raise ApiError(409, "conflict", "wait until the run stops")
+        with database.connect() as db:
+            db.execute("DELETE FROM ground_truth_lengths WHERE run_id=? AND second=?", (run, second))
+        return Response(status_code=204)
 
     return router
 

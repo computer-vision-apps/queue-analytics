@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { annotationSchema, observedEventSchema, clipSchema, evaluationSchema, queueSchema, runSchema, summarySchema, timelineSchema } from './schemas';
+import { annotationSchema, groundTruthLengthSchema, observedEventSchema, clipSchema, evaluationSchema, queueSchema, runSchema, summarySchema, timelineSchema } from './schemas';
 import { createTransport } from './transport';
 import type { AnnotationItem, AnnotationInput, QueuePayload } from './schemas';
 
@@ -49,6 +49,14 @@ export function createApi(fetchImpl: typeof fetch = (input, init) => fetch(input
         body, method: 'PATCH', headers: { 'If-Match': JSON.stringify(String(prior.version)) },
       }) : http.read(annotationSchema, path, { body, method: 'POST' });
     },
+    groundTruth: (id: string, signal: AbortSignal) =>
+      http.read(z.array(groundTruthLengthSchema), runPath(id) + '/ground-truth', { signal }),
+    setGroundTruth: (id: string, second: number, length: number) =>
+      http.read(groundTruthLengthSchema, `${runPath(id)}/ground-truth/${second}`, {
+        method: 'PUT', body: { second, length },
+      }),
+    deleteGroundTruth: (id: string, second: number) =>
+      http.send(`${runPath(id)}/ground-truth/${second}`, { method: 'DELETE' }),
     evaluation: (signal: AbortSignal) => http.read(evaluationSchema, `${root}/evaluation/results`, { signal }),
   };
 }

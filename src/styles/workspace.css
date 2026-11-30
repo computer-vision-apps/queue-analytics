@@ -97,3 +97,5 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: start; padding: .55rem .5rem; border-block-end: 1px solid var(--edge); }
 .confirm, .status-message { padding: .5rem; border-inline-start: 3px solid var(--accent); }
 .danger { font-weight: 750; text-decoration: underline; }
+.truth-panel { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge); }
+.review-video { display: block; width: 100%; max-height: 24rem; margin-block: .75rem; background: #183033; }

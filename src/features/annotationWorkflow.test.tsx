@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from '../App';
@@ -98,4 +98,80 @@ it('[EVA-02] explains rejected corrections and allows retry', async () => {
   await user.click(within(editor).getByRole('button', { name: 'Save annotation' }));
   expect(await within(editor).findByRole('alert')).toHaveTextContent('Check the submitted values');
   expect(within(editor).getByLabelText('Reason')).toHaveValue('Test annotation');
+});
+
+it('[EVA-02] records and removes per-second queue length truth and steps clip time', async () => {
+  history.replaceState(null, '', '/?run=run-1');
+  let counts = [{ second: 2, length: 4, annotator: 'local operator', createdAt: '2026-11-29T12:00:00Z' }];
+  let failSave = true;
+  const createObj = vi.fn(() => 'blob:local-preview');
+  const revokeObj = vi.fn();
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObj });
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObj });
+  const mock = stubApp({ overrides: {
+    'GET /api/v1/queue-runs/run-1/ground-truth': () => json(counts),
+    'PUT /api/v1/queue-runs/run-1/ground-truth/3': () => {
+      if (failSave) { failSave = false; return error('conflict', 409); }
+      const next = { second: 3, length: 5, annotator: 'local operator', createdAt: '2026-11-29T12:01:00Z' };
+      counts = [...counts, next];
+      return json(next, 201);
+    },
+    'DELETE /api/v1/queue-runs/run-1/ground-truth/2': () => {
+      counts = counts.filter((c) => c.second !== 2);
+      return new Response(null, { status: 204 });
+    },
+  } });
+  const user = userEvent.setup();
+  renderWithContent(<App />);
+  await user.click(screen.getByRole('button', { name: 'Evaluation' }));
+  expect(await screen.findByText('2 s · 4 people')).toBeVisible();
+
+  const fileInput = screen.getByLabelText(/Local video for review/);
+  await user.upload(fileInput, new File(['video'], 'clip.mp4', { type: 'video/mp4' }));
+  expect(createObj).toHaveBeenCalledTimes(1);
+
+  const video = document.querySelector('video');
+  expect(video).not.toBeNull();
+  if (video) {
+    Object.defineProperty(video, 'currentTime', { writable: true, value: 4.4 });
+    fireEvent.timeUpdate(video);
+  }
+  expect(screen.getByLabelText('Clip second')).toHaveValue(4);
+  await user.click(screen.getByRole('button', { name: 'Back 1 s' }));
+  expect(screen.getByLabelText('Clip second')).toHaveValue(3);
+
+  const lengthInput = screen.getByLabelText('Observed queue length');
+  await user.clear(lengthInput);
+  await user.type(lengthInput, '5');
+  await user.click(screen.getByRole('button', { name: 'Save second count' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('current run or queue state');
+
+  await user.click(screen.getByRole('button', { name: 'Save second count' }));
+  expect(await screen.findByText('3 s · 5 people')).toBeVisible();
+
+  await user.click(screen.getByRole('button', { name: 'Remove count at 2 s' }));
+  expect(mock).toHaveBeenCalledWith('/api/v1/queue-runs/run-1/ground-truth/2', expect.objectContaining({ method: 'DELETE' }));
+  expect(await screen.findByText('3 s · 5 people')).toBeVisible();
+
+  await user.clear(screen.getByLabelText('Clip second'));
+  expect(screen.getByLabelText('Clip second')).toHaveValue(0);
+  await user.clear(lengthInput);
+  expect(lengthInput).toHaveValue(0);
+  fireEvent.change(fileInput, { target: { files: [] } });
+
+  await user.click(screen.getByRole('button', { name: 'Mark side exit (L)' }));
+  expect(screen.getByLabelText('Observed outcome')).toHaveValue('LEFT_UNSERVED');
+  const tillBtn = screen.getByRole('button', { name: 'Mark till arrival (T)' });
+  await user.click(tillBtn);
+  expect(screen.getByLabelText('Time into clip')).toHaveValue(0);
+  expect(screen.getByLabelText('Observed outcome')).toHaveValue('REACHED_SERVICE');
+  tillBtn.focus();
+  await user.keyboard('x');
+  await user.keyboard('j');
+  expect(screen.getByLabelText('Observed outcome')).toHaveValue('ENTERED_QUEUE');
+  lengthInput.focus();
+  await user.keyboard('t');
+  expect(screen.getByLabelText('Observed outcome')).toHaveValue('ENTERED_QUEUE');
+  await user.click(screen.getByRole('button', { name: 'Forward 1 s' }));
+  expect(screen.getByLabelText('Clip second')).toHaveValue(1);
 });

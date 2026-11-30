@@ -46,6 +46,7 @@ export function stubApp({ readings = summary, noQueues = false, overrides = {} }
     ]),
     'GET /api/v1/queue-runs/run-1/evaluation': () => json({ events: [] }),
     'GET /api/v1/queue-runs/run-1/annotations': () => json([]),
+    'GET /api/v1/queue-runs/run-1/ground-truth': () => json([]),
     'GET /api/v1/queue-runs/run-1/events': () => json({ items: [], next: null }),
     'GET /api/v1/evaluation/results': () => json({
       environment: { cpu: 'Synthetic CPU', logicalCores: 8, opencv: '4.14.0' },

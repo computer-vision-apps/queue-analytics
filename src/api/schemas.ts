@@ -56,5 +56,12 @@ export const annotationInput = observedEventSchema.pick({ mediaSeconds: true, ou
 export const annotationSchema = annotationInput.extend({
   id: z.string(), version: z.number(), actor: z.string(), createdAt: z.string(),
 });
+export const groundTruthLengthSchema = z.object({
+  second: z.number().int().nonnegative(),
+  length: z.number().int().nonnegative(),
+  annotator: z.string(),
+  createdAt: z.string(),
+});
 export type AnnotationItem = z.infer<typeof annotationSchema>;
 export type AnnotationInput = z.infer<typeof annotationInput>;
+export type GroundTruthLength = z.infer<typeof groundTruthLengthSchema>;

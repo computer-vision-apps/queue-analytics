@@ -14,7 +14,7 @@ const sizeRules = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', '.venv', 'backend', 'docs'] },
+  { ignores: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', '.venv', '.tmp', 'backend', 'docs'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
