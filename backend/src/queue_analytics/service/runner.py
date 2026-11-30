@@ -3,6 +3,7 @@
 import logging
 import threading
 import time
+from collections import deque
 from contextlib import closing
 
 from queue_analytics.catalog import Catalog, CatalogError, ClipEntry
@@ -10,11 +11,13 @@ from queue_analytics.service.config import QueueConfig, StartRun
 from queue_analytics.settings import Settings
 from queue_analytics.store.repo import ConflictError, LimitError, Progress, Repository
 from queue_analytics.vision.decode import DecodeError, iter_frames
-from queue_analytics.vision.pipeline import Pipeline, detector_for, preview
+from queue_analytics.vision.pipeline import Pipeline, detector_for, latency_summary, preview
 from queue_analytics.vision.yolox import ModelError, verify_model
 
 _log = logging.getLogger(__name__)
 _MAX_PICTURES = 16
+_MAX_LATENCY_RUNS = 16
+_MAX_LATENCY_SAMPLES = 2000
 
 
 class Runners:
@@ -23,6 +26,7 @@ class Runners:
         self._lock = threading.RLock()
         self._workers: dict[str, tuple[threading.Thread, threading.Event]] = {}
         self._pictures: dict[str, bytes] = {}
+        self._latencies: dict[str, deque[float]] = {}
         self._closing = threading.Event()
 
     def _admit(self) -> None:
@@ -84,6 +88,21 @@ class Runners:
         with self._lock:
             return self._pictures.get(run)
 
+    def latency_summary(self, run: str) -> tuple[float, float] | None:
+        with self._lock:
+            samples = self._latencies.get(run)
+            return latency_summary(list(samples)) if samples else None
+
+    def _record_latency(self, run: str, latency_ms: float) -> None:
+        with self._lock:
+            samples = self._latencies.get(run)
+            if samples is None:
+                if len(self._latencies) >= _MAX_LATENCY_RUNS:
+                    self._latencies.pop(next(iter(self._latencies)))
+                samples = deque(maxlen=_MAX_LATENCY_SAMPLES)
+                self._latencies[run] = samples
+            samples.append(latency_ms)
+
     def _set_picture(self, run: str, picture: bytes) -> None:
         with self._lock:
             self._pictures.pop(run, None)
@@ -117,18 +136,19 @@ class Runners:
     ) -> None:
         self.catalog.verify(clip, max_bytes=self.settings.video_limits.max_bytes)
         setup = Pipeline(
-            detector_for(config.detector, self.settings.model_path, config.confidence),
+            detector_for(config.detector, self.settings.model_path, config.confidence, nms_iou=config.nmsIou),
             config.rules(),
             confidence=config.confidence,
         )
         start = time.monotonic()
         seen = False
-        with closing(iter_frames(clip.video_path, self.settings.video_limits)) as frames:
+        with closing(iter_frames(clip.video_path, self.settings.video_limits, stride=config.frameStride)) as frames:
             for frame in frames:
                 if cancel.wait(max(0, start + frame.media_seconds / speed - time.monotonic())):
                     break
                 seen = True
                 result = setup.accept(frame)
+                self._record_latency(run, result.latency_ms)
                 self.repo.checkpoint(
                     run,
                     Progress(frame.index, frame.media_seconds, result.reading),

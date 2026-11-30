@@ -27,10 +27,13 @@ export function Metrics({ summary, current }: { readonly summary?: Summary; read
   const { t, locale, formatNumber } = useContent();
   const blank = t('common.blank');
   if (!summary?.hasData) return <p>{blank} {t('freshness.unknown.detail')}</p>;
-  const { confidence, mediaSeconds, asOf, timezone } = summary;
+  const { confidence, mediaSeconds, asOf, timezone, latencyMsP50, latencyMsP95 } = summary;
   return <>
     <Numbers data={summary} current={current} />
     <p>{t('summary.confidence', { value: current && confidence !== null ? formatNumber(confidence) : blank })}</p>
+    {latencyMsP50 != null && latencyMsP95 != null
+      ? <p>{t('summary.latency', { p50: formatNumber(latencyMsP50), p95: formatNumber(latencyMsP95) })}</p>
+      : null}
     <p>{t('summary.asOf', { time: formatClock(asOf, timezone, locale) })}</p>
     <p>{t('summary.clipTime', { time: mediaSeconds === null ? blank : formatMediaTime(mediaSeconds) })}</p>
     <p className="notice">{t('summary.uncertainty')}</p>

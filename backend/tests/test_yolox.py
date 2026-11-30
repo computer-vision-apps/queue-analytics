@@ -6,13 +6,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from queue_analytics.vision import yolox
+from queue_analytics.vision.pipeline import detector_for, latency_summary
 from queue_analytics.vision.types import VideoFrame
 from queue_analytics.vision.yolox import (
     MODEL_SHA256,
     ModelError,
-    YoloxDetector,
+    OnnxruntimeYoloxDetector,
     decode_yolox,
     grid_and_strides,
+    letterbox,
     verify_model,
 )
 
@@ -82,9 +85,54 @@ def test_a_model_with_the_wrong_hash_is_refused(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(not MODEL.is_file(), reason="model not downloaded: run tools/fetch_model.py")
 def test_the_real_model_runs_and_returns_in_frame_boxes() -> None:
-    detector = YoloxDetector(MODEL)
+    detector = OnnxruntimeYoloxDetector(MODEL)
     frame = VideoFrame(0, np.full((360, 640, 3), 120, np.uint8), 0.0)
     result = detector.detect(frame)
     assert result.usable is True
+    assert detector.last_latency_ms > 0
     for found in result.detections:
         assert 0 <= found.box.x1 <= found.box.x2 <= 640
+
+
+def test_letterbox_preserves_aspect_and_pads_bottom_right() -> None:
+    wide = np.full((360, 640, 3), 50, np.uint8)
+    canvas, ratio = letterbox(wide, 640)
+    assert canvas.shape == (640, 640, 3)
+    assert ratio == pytest.approx(1.0)
+    assert int(canvas[0, 0, 0]) == 50
+    assert int(canvas[500, 100, 0]) == 114
+    detector_for("yolox", MODEL, 0.35, nms_iou=0.5, use_onnxruntime=False) if MODEL.is_file() else None
+
+
+def test_onnxruntime_detector_with_mock_session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    class FakeInput:
+        name = "images"
+
+    class FakeSession:
+        def __init__(self, _path: str, providers: list[str]) -> None:
+            self.providers = providers
+            self.shape: tuple[int, ...] | None = None
+
+        @staticmethod
+        def get_inputs() -> list[FakeInput]:
+            return [FakeInput()]
+
+        def run(self, _outputs: object, feeds: dict[str, np.ndarray]) -> list[np.ndarray]:
+            self.shape = feeds["images"].shape
+            out = raw_output((0, 0.0, 0.0, 1.5, 2.0, 0.9, 0), (1, 1.0, 0.0, 1.5, 2.0, 0.8, 0))
+            return [out]
+
+    fake_path = tmp_path / "stub.onnx"
+    fake_path.write_bytes(b"stub")
+    monkeypatch.setattr(yolox, "verify_model", lambda _path: None)
+    monkeypatch.setattr(yolox.ort, "InferenceSession", FakeSession)
+    loose = OnnxruntimeYoloxDetector(fake_path, score_threshold=0.25, nms_threshold=0.99)
+    strict = detector_for("yolox", fake_path, 0.25, nms_iou=0.1)
+    assert isinstance(strict, OnnxruntimeYoloxDetector)
+    frame = VideoFrame(0, np.full((180, 320, 3), 90, np.uint8), 0.0)
+    assert len(loose.detect(frame).detections) == 2
+    assert len(strict.detect(frame).detections) == 1
+    assert strict.last_latency_ms >= 0
+    strict.reset()
+    assert latency_summary([]) is None
+    assert latency_summary([10.0, 20.0, 30.0]) == (20.0, 20.0)

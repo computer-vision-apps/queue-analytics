@@ -7,7 +7,10 @@ const point = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1
 export const detectorSchema = z.enum(['frozen', 'exposure_frozen', 'motion', 'reference', 'yolox']);
 export const queuePayload = z.object({
   sourceId: z.string(), name: z.string(), timezone: z.string(), detector: detectorSchema,
-  confidence: z.number(), roiPolygon: z.array(point).min(3).max(16),
+  confidence: z.number(),
+  nmsIou: z.number().min(0.05).max(0.95).default(.45),
+  frameStride: z.number().int().min(1).max(15).default(1),
+  roiPolygon: z.array(point).min(3).max(16),
   exitLine: z.object({ a: point, b: point, serviceSide: z.enum(['left', 'right']) }),
 });
 export const queueSchema = queuePayload.extend({ id: z.string(), version: z.number().int().positive() });
@@ -32,6 +35,8 @@ export const summarySchema = runSchema.extend({
   mediaSeconds: z.number().nullable(), unusableFrames: z.number(), errorCode: z.string().nullable(),
   departCount: z.object({ reachedService: z.number(), leftUnserved: z.number(), lost: z.number() }),
   dwellSecondsP50: z.number().nullable(), dwellSecondsP90: z.number().nullable(), sampleCount: z.number(),
+  latencyMsP50: z.number().nullable().optional(),
+  latencyMsP95: z.number().nullable().optional(),
 });
 export type Summary = z.infer<typeof summarySchema>;
 export const timelineSchema = z.object({

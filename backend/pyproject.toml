@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
   "fastapi==0.162.4",
   "numpy==2.5.4",
+  "onnxruntime==1.32.0",
   "opencv-python-headless==4.14.0.94",
   "psutil==7.2.2",
   "pydantic==2.14.3",
@@ -92,5 +93,5 @@ mypy_path = "src"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["cv2.*", "psutil.*"]
+module = ["cv2.*", "onnxruntime", "onnxruntime.*", "psutil.*"]
 ignore_missing_imports = true

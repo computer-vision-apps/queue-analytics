@@ -48,7 +48,7 @@ def _freshness(view: RunView, max_age: float) -> str:
     return "live"
 
 
-def summary(view: RunView, max_age: float) -> dict[str, Any]:
+def summary(view: RunView, max_age: float, *, latency: tuple[float, float] | None = None) -> dict[str, Any]:
     freshness = _freshness(view, max_age)
     health, counts = view.health, view.counts
     as_of = stamp(health["last_usable"]) if health else None
@@ -73,5 +73,7 @@ def summary(view: RunView, max_age: float) -> dict[str, Any]:
         "dwellSecondsP50": dwell.p50,
         "dwellSecondsP90": dwell.p90,
         "sampleCount": dwell.count,
+        "latencyMsP50": latency[0] if latency else None,
+        "latencyMsP95": latency[1] if latency else None,
         "errorCode": view.run["error"],
     }

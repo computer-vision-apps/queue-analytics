@@ -38,8 +38,10 @@ class QueueConfig(Payload):
     roiPolygon: list[Coordinate] = Field(min_length=3, max_length=16)
     exitLine: ExitLine
     timezone: str = Field(default="UTC", min_length=1, max_length=80)
-    detector: Literal["motion", "frozen", "exposure_frozen", "reference", "yolox"] = "frozen"
+    detector: Literal["motion", "frozen", "exposure_frozen", "reference", "yolox"] = "yolox"
     confidence: float = Field(default=0.30, ge=0.05, le=0.99)
+    nmsIou: float = Field(default=0.45, ge=0.05, le=0.95)
+    frameStride: int = Field(default=1, ge=1, le=15)
 
     @field_validator("timezone")
     @classmethod

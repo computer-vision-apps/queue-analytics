@@ -47,6 +47,7 @@ test('[REL-01] [OV-03] server killed while a live page stays open', async ({ pag
     await page.goto(origin);
     await page.getByRole('button', { name: 'Queue setup' }).click();
     await page.getByLabel('Queue name').fill('Recovery QA');
+    await page.getByRole('combobox', { name: 'Detector', exact: true }).selectOption('frozen');
     await page.getByRole('button', { name: 'Save queue' }).click();
     await page.getByLabel('Playback speed').selectOption('1');
     await page.getByRole('button', { name: 'Start counting' }).click();

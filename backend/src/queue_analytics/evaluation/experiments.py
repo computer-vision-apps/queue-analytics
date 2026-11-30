@@ -20,7 +20,7 @@ from queue_analytics.settings import Settings
 from queue_analytics.synthetic.scenes import DEFAULT_RULES, SceneSpec, scenes
 from queue_analytics.synthetic.truth import Label, labels
 from queue_analytics.vision.decode import iter_frames
-from queue_analytics.vision.pipeline import Pipeline, detector_for
+from queue_analytics.vision.pipeline import Pipeline, detector_for, latency_summary
 
 _MATCH_WINDOW_SECONDS = 1.5
 _STATIONARY_START = 8
@@ -65,6 +65,7 @@ class Variant:
     confidence: float = 0.30
     rules: QueueRules = DEFAULT_RULES
     stride: int = 1
+    nms_iou: float = 0.45
 
 
 def variants(include_yolox: bool) -> tuple[Variant, ...]:
@@ -85,7 +86,7 @@ def variants(include_yolox: bool) -> tuple[Variant, ...]:
 
 def measure(scene: SceneSpec, clip: ClipEntry, variant: Variant, settings: Settings) -> dict[str, object]:
     engine = Pipeline(
-        detector_for(variant.detector, settings.model_path, variant.confidence),
+        detector_for(variant.detector, settings.model_path, variant.confidence, nms_iou=variant.nms_iou),
         variant.rules,
         confidence=variant.confidence,
     )
@@ -131,6 +132,7 @@ def measure(scene: SceneSpec, clip: ClipEntry, variant: Variant, settings: Setti
             )
     events.extend(engine.engine.finish())
     dwell = observed_dwell(events)
+    timing = latency_summary(latencies)
     return {
         "scene": scene.scene_id,
         "split": scene.split,
@@ -145,8 +147,8 @@ def measure(scene: SceneSpec, clip: ClipEntry, variant: Variant, settings: Setti
         "sampledSeconds": len(observations),
         "observations": list(observations.values()),
         "observedDwell": {"samples": dwell.count, "p50Seconds": dwell.p50, "p90Seconds": dwell.p90},
-        "p50Ms": round(statistics.median(latencies), 3),
-        "p95Ms": round(sorted(latencies)[int(0.95 * (len(latencies) - 1))], 3),
+        "p50Ms": timing[0] if timing else 0.0,
+        "p95Ms": timing[1] if timing else 0.0,
         "stationary": stationary,
         **quality.metrics(),
         **_outcomes(events, expected, scene.fps),

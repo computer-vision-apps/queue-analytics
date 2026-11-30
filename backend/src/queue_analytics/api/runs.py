@@ -116,7 +116,9 @@ def _history(workers: Runners, reader: ReadModel) -> APIRouter:
 
     @router.get("/{run}/summary")
     def get_summary(run: ResourceId) -> dict[str, Any]:
-        return summary(reader.summary(run), workers.settings.stale_after_seconds)
+        return summary(
+            reader.summary(run), workers.settings.stale_after_seconds, latency=workers.latency_summary(run)
+        )
 
     @router.get("/{run}/timeline")
     def timeline(
@@ -156,7 +158,9 @@ def _stream(workers: Runners, reader: ReadModel) -> APIRouter:
         try:
             while not await request.is_disconnected():
                 view = await run_in_threadpool(reader.summary, run)
-                payload = summary(view, workers.settings.stale_after_seconds)
+                payload = summary(
+                    view, workers.settings.stale_after_seconds, latency=workers.latency_summary(run)
+                )
                 yield f"event: summary\ndata: {json.dumps(payload, separators=(',', ':'))}\n\n"
                 if payload["status"] != "RUNNING":
                     return

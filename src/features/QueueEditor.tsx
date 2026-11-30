@@ -18,9 +18,10 @@ interface Props {
 
 function initial(queue: Queue | undefined, clips: readonly Clip[]): QueuePayload {
   return queue === undefined ? { ...DEFAULT_SHAPE, name: '', sourceId: clips[0]?.id ?? '',
-    timezone: 'UTC', detector: 'frozen', confidence: .30 } : {
+    timezone: 'UTC', detector: 'yolox', confidence: .30, nmsIou: .45, frameStride: 1 } : {
     name: queue.name, sourceId: queue.sourceId, timezone: queue.timezone, detector: queue.detector,
-    confidence: queue.confidence, roiPolygon: queue.roiPolygon, exitLine: queue.exitLine,
+    confidence: queue.confidence, nmsIou: queue.nmsIou, frameStride: queue.frameStride,
+    roiPolygon: queue.roiPolygon, exitLine: queue.exitLine,
   };
 }
 
@@ -101,6 +102,19 @@ export function QueueEditor({ queue, clips, saved, deleted, reload }: Props): Re
   </form>;
 }
 
+function BoundNumber({ label, value, min, max, step, integer, apply }: {
+  readonly label: string; readonly value: number; readonly min: number; readonly max: number;
+  readonly step: string; readonly integer?: boolean; readonly apply: (next: number) => void;
+}): ReactNode {
+  return <label>{label}<input type="number" min={min} max={max} step={step} required
+    key={`${label}:${value}`} defaultValue={value}
+    onBlur={(e) => {
+      const next = e.currentTarget.valueAsNumber;
+      const valid = Number.isFinite(next) && (!integer || Number.isInteger(next)) && next >= min && next <= max;
+      if (valid) apply(next);
+    }} /></label>;
+}
+
 function QueueSettings({ form, clips, patch }: {
   readonly form: QueuePayload; readonly clips: readonly Clip[]; readonly patch: (value: Partial<QueuePayload>) => void;
 }): ReactNode {
@@ -122,8 +136,12 @@ function QueueSettings({ form, clips, patch }: {
         {detectorSchema.options.map((name) => <option key={name} value={name}>{t(`start.${name}`)}</option>)}
       </select>
     </label>
-    <label>{t('calibration.confidence')}<input type="number" min=".05" max=".99" step=".01" required
-      defaultValue={form.confidence} onBlur={(e) => patch({ confidence: e.target.valueAsNumber })} /></label>
+    <BoundNumber label={t('calibration.confidence')} value={form.confidence} min={0.05} max={0.99} step=".01"
+      apply={(confidence) => patch({ confidence })} />
+    <BoundNumber label={t('calibration.nmsIou')} value={form.nmsIou} min={0.05} max={0.95} step=".05"
+      apply={(nmsIou) => patch({ nmsIou })} />
+    <BoundNumber label={t('calibration.frameStride')} value={form.frameStride} min={1} max={15} step="1" integer
+      apply={(frameStride) => patch({ frameStride })} />
   </div>;
 }
 

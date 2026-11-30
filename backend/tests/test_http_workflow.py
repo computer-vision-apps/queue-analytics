@@ -95,3 +95,25 @@ def test_loopback_guard_rejects_foreign_requests(client: TestClient) -> None:
     assert client.post(f"{URL}/queues", json=QUEUE, headers={"Origin": "http://invalid.test"}).status_code == 403
     assert client.post(f"{URL}/queues", content="x" * 65_537).status_code in {413, 415}
     assert client.post(f"{URL}/queues", content="{}").status_code == 415
+
+
+def test_default_detector_is_yolox_and_stride_applies(client: TestClient) -> None:
+    defaulted = {k: v for k, v in QUEUE.items() if k != "detector"}
+    created_default = client.post(f"{URL}/queues", json=defaulted)
+    assert created_default.status_code == 201
+    assert created_default.json()["detector"] == "yolox"
+
+    strided = client.post(f"{URL}/queues", json={**QUEUE, "nmsIou": 0.5, "frameStride": 3})
+    assert strided.status_code == 201
+    started = client.post(f"{URL}/queue-runs", json={"queueId": strided.json()["id"], "clipId": "orderly", "speed": 32})
+    assert started.status_code == 202
+    path = f"{URL}/queue-runs/{started.json()['id']}"
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        result = client.get(f"{path}/summary").json()
+        if result["status"] != "RUNNING":
+            break
+        time.sleep(0.05)
+    assert result["status"] == "COMPLETED"
+    assert result["latencyMsP50"] is not None
+    assert result["latencyMsP95"] >= result["latencyMsP50"] >= 0

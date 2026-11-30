@@ -115,3 +115,42 @@ it('[CON-01] keeps bundled language available and retries a failed resource', as
   await user.click(within(alert).getByRole('button', { name: 'Retry' }));
   expect(spy.mock.calls.filter(([url]) => url === '/api/v1/catalog')).toHaveLength(2);
 });
+
+it('defaults new queues to YOLOX and submits configurable NMS IoU and frame stride', async () => {
+  const spy = stubApp({ noQueues: true });
+  const user = userEvent.setup();
+  renderWithContent(<App />);
+  await user.click(screen.getByRole('button', { name: 'Set up a queue' }));
+  expect(await screen.findByLabelText('Detector')).toHaveValue('yolox');
+  await user.type(screen.getByLabelText('Queue name'), 'Real camera');
+  const confidence = screen.getByLabelText('Detector confidence threshold');
+  fireEvent.change(confidence, { target: { value: '2.5' } });
+  fireEvent.blur(confidence);
+  fireEvent.change(confidence, { target: { value: '0.4' } });
+  fireEvent.blur(confidence);
+  const nms = screen.getByLabelText('Duplicate box suppression (NMS IoU)');
+  fireEvent.change(nms, { target: { value: '0.5' } });
+  fireEvent.blur(nms);
+  const stride = screen.getByLabelText('Frame sampling stride');
+  fireEvent.change(stride, { target: { value: '3.5' } });
+  fireEvent.blur(stride);
+  fireEvent.change(stride, { target: { value: '3' } });
+  fireEvent.blur(stride);
+  await user.click(screen.getByRole('button', { name: 'Save queue' }));
+  const posted = spy.mock.calls.find(([url, init]) => url === '/api/v1/queues' && init?.method === 'POST');
+  expect(posted).toBeDefined();
+  const body = JSON.parse(typeof posted?.[1]?.body === 'string' ? posted[1].body : '{}') as Record<string, unknown>;
+  expect(body).toMatchObject({ detector: 'yolox', confidence: 0.4, nmsIou: 0.5, frameStride: 3 });
+});
+
+it('shows measured CPU latency percentiles when available on a run summary and hides when null', async () => {
+  history.replaceState(null, '', '/?run=run-1');
+  stubApp();
+  const { unmount } = renderWithContent(<App />);
+  expect(await screen.findByText(/CPU frame processing time: p50 4\.2 ms · p95 7\.5 ms/)).toBeVisible();
+  unmount();
+  stubApp({ readings: { ...summary, latencyMsP50: null, latencyMsP95: null } });
+  renderWithContent(<App />);
+  await screen.findByText('Estimated queue length');
+  expect(screen.queryByText(/CPU frame processing time/)).toBeNull();
+});

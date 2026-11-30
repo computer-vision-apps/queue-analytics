@@ -6,7 +6,9 @@ test('[OV-01] [CFG-01] [A11Y-02] [RUN-01] [OV-02] [OV-04] [HIS-01] [EVA-01] [EVA
   await page.goto('/');
   await expect(page.getByText('No queue selected')).toBeVisible();
   await openSection(page, 'Queue setup');
+  await expect(page.getByRole('combobox', { name: 'Detector', exact: true })).toHaveValue('yolox');
   await page.getByLabel('Queue name').fill('Orderly QA');
+  await page.getByRole('combobox', { name: 'Detector', exact: true }).selectOption('frozen');
   const vertex = page.getByRole('group', { name: 'Vertex 1' });
   await vertex.getByRole('spinbutton', { name: 'X (%)' }).focus();
   await page.keyboard.press('ArrowUp');

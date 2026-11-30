@@ -1,5 +1,8 @@
 """Per-run detector, tracker, queue engine and ephemeral preview."""
 
+import statistics
+import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,17 +16,46 @@ from queue_analytics.vision.motion import MotionConfig, MotionDetector
 from queue_analytics.vision.reference import ReferenceDetector
 from queue_analytics.vision.tracker import IouTracker, TrackerConfig
 from queue_analytics.vision.types import FrameDetections, Track, VideoFrame
-from queue_analytics.vision.yolox import YoloxDetector
+from queue_analytics.vision.yolox import ModelError, OnnxruntimeYoloxDetector, YoloxDetector
 
 _MAX_DETECTIONS = 64
+_DEFAULT_NMS_IOU = 0.45
+_REFERENCE_PERSON_SCORE = 0.25
 
 
-def detector_for(name: str, model: Path, confidence: float) -> Detector:
+def latency_summary(samples: Sequence[float]) -> tuple[float, float] | None:
+    """Return rounded (p50, p95) latency in milliseconds, or None when empty."""
+    if not samples:
+        return None
+    ordered = sorted(samples)
+    p50 = statistics.median(ordered)
+    p95 = ordered[int(0.95 * (len(ordered) - 1))]
+    return round(p50, 3), round(p95, 3)
+
+
+def detector_for(
+    name: str,
+    model: Path,
+    confidence: float,
+    *,
+    nms_iou: float = _DEFAULT_NMS_IOU,
+    use_onnxruntime: bool = True,
+) -> Detector:
     config = MotionConfig()
     if name == "yolox":
-        return YoloxDetector(model, score_threshold=confidence)
+        if use_onnxruntime:
+            return OnnxruntimeYoloxDetector(model, score_threshold=confidence, nms_threshold=nms_iou)
+        return YoloxDetector(model, score_threshold=confidence, nms_threshold=nms_iou)
     if name == "reference":
-        return ReferenceDetector(config)
+        person: Detector | None = None
+        if model.is_file():
+            try:
+                person = OnnxruntimeYoloxDetector(
+                    model, score_threshold=min(confidence, _REFERENCE_PERSON_SCORE), nms_threshold=nms_iou
+                )
+            except ModelError:
+                person = None
+        return ReferenceDetector(config, person_detector=person)
     if name == "frozen":
         return MotionDetector(config, freeze_after=config.warmup_frames)
     if name == "exposure_frozen":
@@ -38,6 +70,7 @@ class FrameResult:
     reading: Reading
     tracks: tuple[Track, ...]
     detected: FrameDetections
+    latency_ms: float = 0.0
 
 
 class Pipeline:
@@ -49,6 +82,7 @@ class Pipeline:
         self._last_usable: float | None = None
 
     def accept(self, frame: VideoFrame) -> FrameResult:
+        started = time.perf_counter()
         detected = self.detector.detect(frame)
         height, width = frame.image.shape[:2]
         tracks: tuple[Track, ...] = ()
@@ -62,7 +96,7 @@ class Pipeline:
             Observation(t.track_id, Point(t.box.foot.x / width, t.box.foot.y / height), t.confidence) for t in tracks
         )
         reading = self.engine.accept(Frame(frame.index, frame.media_seconds, observations, detected.usable))
-        return FrameResult(reading, tracks, detected)
+        return FrameResult(reading, tracks, detected, 1_000.0 * (time.perf_counter() - started))
 
 
 def preview(frame: VideoFrame, rules: QueueRules, tracks: tuple[Track, ...]) -> bytes:
