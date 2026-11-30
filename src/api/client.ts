@@ -1,7 +1,10 @@
 import { z } from 'zod';
-import { annotationSchema, groundTruthLengthSchema, observedEventSchema, clipSchema, evaluationSchema, queueSchema, runSchema, summarySchema, timelineSchema } from './schemas';
+import {
+  annotationSchema, groundTruthLengthSchema, observedEventSchema, clipSchema,
+  evaluationSchema, overlaySchema, queueSchema, runSchema, summarySchema, timelineSchema,
+} from './schemas';
 import { createTransport } from './transport';
-import type { AnnotationItem, AnnotationInput, QueuePayload } from './schemas';
+import type { AnnotationItem, AnnotationInput, OverlayTimeline, QueuePayload } from './schemas';
 
 export { ApiError } from './transport';
 
@@ -34,7 +37,12 @@ export function createApi(fetchImpl: typeof fetch = (input, init) => fetch(input
       http.read(z.array(timelineSchema), `${runPath(id)}/timeline`, { signal }),
     streamUrl: (id: string) => `${runPath(id)}/stream`,
     frameUrl: (id: string) => `${root}/catalog/${encodeURIComponent(id)}/frame.jpg`,
+    videoUrl: (id: string) => `${root}/catalog/${encodeURIComponent(id)}/video`,
+    uploadVideo: (file: File) => http.read(clipSchema, `${root}/uploads`, { method: 'POST', body: file }),
+    deleteUpload: (id: string) => http.send(`${root}/uploads/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     previewUrl: (id: string) => `${runPath(id)}/preview.jpg`,
+    overlay: (id: string, signal: AbortSignal): Promise<OverlayTimeline | null> =>
+      http.readOptional(overlaySchema, `${runPath(id)}/overlay`, { signal }),
     exportUrl: (id: string) => `${runPath(id)}/export.csv`,
     annotations: (id: string, signal: AbortSignal) =>
       http.read(z.array(annotationSchema), runPath(id) + '/annotations', { signal }),

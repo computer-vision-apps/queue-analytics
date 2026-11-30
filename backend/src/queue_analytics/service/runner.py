@@ -5,6 +5,7 @@ import threading
 import time
 from collections import deque
 from contextlib import closing
+from typing import Any
 
 from queue_analytics.catalog import Catalog, CatalogError, ClipEntry
 from queue_analytics.service.config import QueueConfig, StartRun
@@ -12,6 +13,7 @@ from queue_analytics.settings import Settings
 from queue_analytics.store.repo import ConflictError, LimitError, Progress, Repository
 from queue_analytics.vision.decode import DecodeError, iter_frames
 from queue_analytics.vision.pipeline import (
+    FrameResult,
     Pipeline,
     detection_confidence,
     detector_for,
@@ -19,12 +21,32 @@ from queue_analytics.vision.pipeline import (
     preview,
     tracker_for,
 )
+from queue_analytics.vision.uploads import UploadStore
 from queue_analytics.vision.yolox import ModelError, verify_model
 
 _log = logging.getLogger(__name__)
 _MAX_PICTURES = 16
 _MAX_LATENCY_RUNS = 16
 _MAX_LATENCY_SAMPLES = 2000
+_MAX_OVERLAY_RUNS = 16
+_MAX_OVERLAY_FRAMES = 3600
+_MAX_OVERLAY_TTL_S = 1800.0
+
+
+def _overlay_entry(seconds: float, width: int, height: int, result: FrameResult) -> dict[str, Any]:
+    boxes = [
+        {
+            "trackId": track.track_id,
+            "x1": round(track.box.x1 / width, 4),
+            "y1": round(track.box.y1 / height, 4),
+            "x2": round(track.box.x2 / width, 4),
+            "y2": round(track.box.y2 / height, 4),
+            "inQueue": track.track_id in result.in_queue,
+            "confidence": round(track.confidence, 3),
+        }
+        for track in result.tracks
+    ]
+    return {"seconds": round(seconds, 3), "usable": result.detected.usable, "boxes": boxes}
 
 
 class Runners:
@@ -34,7 +56,22 @@ class Runners:
         self._workers: dict[str, tuple[threading.Thread, threading.Event]] = {}
         self._pictures: dict[str, bytes] = {}
         self._latencies: dict[str, deque[float]] = {}
+        self._overlays: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._overlay_ttl = min(settings.track_id_ttl_hours * 3600.0, _MAX_OVERLAY_TTL_S)
+        self.uploads = UploadStore(settings.data_dir / "uploads", ttl_seconds=self._overlay_ttl)
         self._closing = threading.Event()
+
+    def all_clips(self) -> list[ClipEntry]:
+        return [*self.catalog.clips, *self.uploads.list()]
+
+    def resolve_clip(self, source_id: str) -> ClipEntry:
+        return self.uploads.get(source_id) if source_id.startswith("up_") else self.catalog.get(source_id)
+
+    def delete_run_state(self, run: str) -> None:
+        with self._lock:
+            self._pictures.pop(run, None)
+            self._latencies.pop(run, None)
+            self._overlays.pop(run, None)
 
     def _admit(self) -> None:
         if self._closing.is_set() or len(self._workers) >= self.settings.max_concurrent_sessions:
@@ -53,7 +90,7 @@ class Runners:
             config = QueueConfig.model_validate_json(queue["payload"])
             if config.sourceId != request.clipId:
                 raise ConflictError("clip does not match queue configuration")
-            clip = self.catalog.get(config.sourceId)
+            clip = self.resolve_clip(config.sourceId)
             self._check(config, clip)
             run = self.repo.create_run(queue, clip.sha256, request.speed, limit=self.settings.max_sessions)
             self._launch(run, config, clip, speed=request.speed)
@@ -64,7 +101,7 @@ class Runners:
             self._admit()
             row = self.repo.run(run)
             config = QueueConfig.model_validate_json(row["config"])
-            clip = self.catalog.get(config.sourceId)
+            clip = self.resolve_clip(config.sourceId)
             if clip.sha256 != row["clip_hash"]:
                 raise ConflictError("sample changed since this run started")
             self._check(config, clip)
@@ -125,6 +162,60 @@ class Runners:
             cancel.set()
         for thread, _ in workers:
             thread.join(timeout=5)
+        with self._lock:
+            self._overlays.clear()
+        self.uploads.clear()
+
+    def overlay(self, run: str) -> dict[str, Any] | None:
+        now = time.monotonic()
+        with self._lock:
+            expired = [k for k, (expires, _) in self._overlays.items() if expires <= now]
+            for key in expired:
+                self._overlays.pop(key)
+            found = self._overlays.get(run)
+            if found is None:
+                return None
+            payload = found[1]
+            return {**payload, "frames": list(payload["frames"]), "events": list(payload["events"])}
+
+    def _init_overlay(self, run: str, config: QueueConfig, clip: ClipEntry) -> None:
+        with self._lock:
+            while len(self._overlays) >= _MAX_OVERLAY_RUNS:
+                self._overlays.pop(next(iter(self._overlays)))
+            data: dict[str, Any] = {
+                "clipId": config.sourceId,
+                "width": clip.width,
+                "height": clip.height,
+                "durationSeconds": round(clip.duration_seconds, 3),
+                "roiPolygon": [p.model_dump() for p in config.roiPolygon],
+                "exitLine": config.exitLine.model_dump(),
+                "frames": [],
+                "events": [],
+            }
+            self._overlays[run] = (time.monotonic() + self._overlay_ttl, data)
+
+    def _record_overlay(self, run: str, seconds: float, clip: ClipEntry, result: FrameResult) -> None:
+        entry = _overlay_entry(seconds, clip.width, clip.height, result)
+        events = [{"mediaSeconds": round(e.seconds, 3), "outcome": str(e.outcome)} for e in result.reading.events]
+        with self._lock:
+            found = self._overlays.get(run)
+            if found is None:
+                return
+            _, data = found
+            if len(data["frames"]) < _MAX_OVERLAY_FRAMES:
+                data["frames"].append(entry)
+            data["events"].extend(events)
+            self._overlays[run] = (time.monotonic() + self._overlay_ttl, data)
+
+    def _finish_overlay_events(self, run: str, events: tuple[Any, ...]) -> None:
+        if not events:
+            return
+        items = [{"mediaSeconds": round(e.seconds, 3), "outcome": str(e.outcome)} for e in events]
+        with self._lock:
+            found = self._overlays.get(run)
+            if found is not None:
+                found[1]["events"].extend(items)
+                self._overlays[run] = (time.monotonic() + self._overlay_ttl, found[1])
 
     def _run(self, run: str, config: QueueConfig, clip: ClipEntry, *, speed: float, cancel: threading.Event) -> None:
         try:
@@ -149,6 +240,7 @@ class Runners:
             confidence=config.confidence,
             tracker=tracker_for(config.tracker, confidence=config.confidence),
         )
+        self._init_overlay(run, config, clip)
         start = time.monotonic()
         seen = False
         with closing(iter_frames(clip.video_path, self.settings.video_limits, stride=config.frameStride)) as frames:
@@ -158,6 +250,7 @@ class Runners:
                 seen = True
                 result = setup.accept(frame)
                 self._record_latency(run, result.latency_ms)
+                self._record_overlay(run, frame.media_seconds, clip, result)
                 self.repo.checkpoint(
                     run,
                     Progress(frame.index, frame.media_seconds, result.reading),
@@ -171,7 +264,9 @@ class Runners:
             self.repo.finish(run, "INTERRUPTED")
         else:
             status = "STOPPED" if cancel.is_set() else "COMPLETED"
-            self.repo.finish(run, status, events=setup.engine.finish(), limit=self.settings.max_events_per_session)
+            tail = setup.engine.finish()
+            self._finish_overlay_events(run, tail)
+            self.repo.finish(run, status, events=tail, limit=self.settings.max_events_per_session)
 
 
 def _failure(error: Exception) -> str:

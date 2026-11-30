@@ -93,6 +93,7 @@ class FrameResult:
     tracks: tuple[Track, ...]
     detected: FrameDetections
     latency_ms: float = 0.0
+    in_queue: frozenset[int] = frozenset()
 
 
 class Pipeline:
@@ -126,7 +127,13 @@ class Pipeline:
             Observation(t.track_id, Point(t.box.foot.x / width, t.box.foot.y / height), t.confidence) for t in tracks
         )
         reading = self.engine.accept(Frame(frame.index, frame.media_seconds, observations, detected.usable))
-        return FrameResult(reading, tracks, detected, 1_000.0 * (time.perf_counter() - started))
+        return FrameResult(
+            reading,
+            tracks,
+            detected,
+            1_000.0 * (time.perf_counter() - started),
+            self.engine.in_queue_ids(),
+        )
 
 
 def preview(frame: VideoFrame, rules: QueueRules, tracks: tuple[Track, ...]) -> bytes:

@@ -41,19 +41,28 @@ async function failure(response: Response): Promise<ApiError> {
 const invalid = (status: number): ApiError =>
   new ApiError(status, 'invalid_response', 'the server sent an unexpected reply');
 
+function buildRequestInit(call: Call): RequestInit {
+  const { body, headers, method, signal } = call;
+  if (body instanceof Blob) {
+    const type = body instanceof File && body.type ? body.type : 'application/octet-stream';
+    return { method: method ?? 'GET', headers: { 'Content-Type': type, ...headers }, body, signal, cache: 'no-store' };
+  }
+  const hasBody = body !== undefined;
+  return {
+    method: method ?? 'GET',
+    headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...headers },
+    body: hasBody ? JSON.stringify(body) : undefined,
+    signal,
+    cache: 'no-store',
+  };
+}
+
 /** All HTTP lives here. Responses are validated against zod schemas before the rest of the app sees them. */
 export function createTransport(fetchImpl: typeof fetch) {
   async function send(path: string, call: Call = {}): Promise<Response> {
-    const hasBody = call.body !== undefined;
     let response: Response;
     try {
-      response = await fetchImpl(path, {
-        method: call.method ?? 'GET',
-        headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...call.headers },
-        body: hasBody ? JSON.stringify(call.body) : undefined,
-        signal: call.signal,
-        cache: 'no-store',
-      });
+      response = await fetchImpl(path, buildRequestInit(call));
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') throw error;
       throw new ApiError(0, 'network', 'the server could not be reached');
@@ -77,5 +86,15 @@ export function createTransport(fetchImpl: typeof fetch) {
     return (await versioned(schema, path, call)).value;
   }
 
-  return { send, read, versioned };
+  async function readOptional<S extends z.ZodType>(
+    schema: S, path: string, call: Call = {},
+  ): Promise<z.output<S> | null> {
+    const response = await send(path, call);
+    if (response.status === 204) return null;
+    const parsed = schema.safeParse(await response.json());
+    if (!parsed.success) throw invalid(response.status);
+    return parsed.data;
+  }
+
+  return { send, read, readOptional, versioned };
 }

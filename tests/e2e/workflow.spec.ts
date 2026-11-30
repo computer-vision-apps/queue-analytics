@@ -30,6 +30,10 @@ test('[OV-01] [CFG-01] [A11Y-02] [RUN-01] [OV-02] [OV-04] [HIS-01] [EVA-01] [EVA
   await page.getByRole('button', { name: 'Resume picture' }).click();
   await expect(page.getByText(/Last usable frame: .*UTC/)).toBeVisible();
   await expect(page.getByText('Estimated reached till')).toBeVisible();
+  const overlayRegion = page.getByRole('region', { name: 'Overlay playback' });
+  await expect(overlayRegion).toBeVisible();
+  await overlayRegion.getByRole('button', { name: 'Forward 0.5 s' }).click();
+  await expect(overlayRegion.locator('canvas')).toBeVisible();
   await mkdir('docs/screenshots', { recursive: true });
   await page.screenshot({ path: 'docs/screenshots/monitor.png', fullPage: true });
   await openSection(page, 'History');

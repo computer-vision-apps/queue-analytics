@@ -27,9 +27,11 @@ _UNSAFE = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SAME_SITE = frozenset({"same-origin", "none"})
 MAX_BODY_BYTES = 65_536
 _CSP = (
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; "
+    "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; "
+    "script-src 'self'; connect-src 'self'; "
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 )
+_UPLOAD_TYPES = ("video/mp4", "video/webm", "application/octet-stream")
 _SECURITY_HEADERS = {
     "content-security-policy": _CSP,
     "x-content-type-options": "nosniff",
@@ -108,8 +110,15 @@ class GuardMiddleware:
         allowed_hosts: frozenset[str],
         allowed_origins: frozenset[str],
         max_body: int = MAX_BODY_BYTES,
+        max_upload_bytes: int = MAX_BODY_BYTES,
     ) -> None:
-        self._app, self._hosts, self._origins, self._max = app, allowed_hosts, allowed_origins, max_body
+        self._app, self._hosts, self._origins = app, allowed_hosts, allowed_origins
+        self._max, self._max_upload = max_body, max_upload_bytes
+
+    def _body_limit(self, scope: Scope) -> int:
+        if scope["method"] == "POST" and scope["path"] == "/api/v1/uploads":
+            return self._max_upload
+        return self._max
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -125,7 +134,7 @@ class GuardMiddleware:
             await _reject(problem, cid, scope=scope, receive=receive, send=responder.send)
             return
         try:
-            await self._app(scope, _bounded(receive, self._max), responder.send)
+            await self._app(scope, _bounded(receive, self._body_limit(scope)), responder.send)
         except _TooLargeError:
             if not responder.started:
                 await _reject(_TOO_LARGE, cid, scope=scope, receive=receive, send=responder.send)
@@ -166,7 +175,13 @@ class GuardMiddleware:
         if length is None:
             return Problem(400, "invalid_content_length", "Content-Length must be a number")
         has_body = length > 0 or "transfer-encoding" in headers
-        wrong_type = not headers.get("content-type", "").lower().startswith("application/json")
+        content_type = headers.get("content-type", "").lower()
+        if scope["method"] == "POST" and scope["path"] == "/api/v1/uploads":
+            wrong_upload = not content_type.startswith(_UPLOAD_TYPES)
+            if has_body and wrong_upload:
+                return Problem(415, "unsupported_media_type", "send an mp4 or webm video stream")
+            return _TOO_LARGE if length > self._max_upload else None
+        wrong_type = not content_type.startswith("application/json")
         if scope["method"] in _UNSAFE and has_body and wrong_type:
             return Problem(415, "unsupported_media_type", "send application/json")
         return _TOO_LARGE if length > self._max else None

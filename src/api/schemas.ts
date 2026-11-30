@@ -70,6 +70,23 @@ export const groundTruthLengthSchema = z.object({
   annotator: z.string(),
   createdAt: z.string(),
 });
+export const overlayBoxSchema = z.object({
+  trackId: z.number().int(), x1: z.number(), y1: z.number(), x2: z.number(), y2: z.number(),
+  inQueue: z.boolean(), confidence: z.number(),
+});
+export const overlayFrameSchema = z.object({
+  seconds: z.number(), usable: z.boolean(), boxes: z.array(overlayBoxSchema),
+});
+export const overlayEventSchema = z.object({ mediaSeconds: z.number(), outcome: outcomeSchema });
+export const overlaySchema = z.object({
+  clipId: z.string(), width: z.number().positive(), height: z.number().positive(),
+  durationSeconds: z.number().nonnegative(), roiPolygon: z.array(point),
+  exitLine: z.object({ a: point, b: point, serviceSide: z.enum(['left', 'right']) }),
+  frames: z.array(overlayFrameSchema), events: z.array(overlayEventSchema),
+});
 export type AnnotationItem = z.infer<typeof annotationSchema>;
 export type AnnotationInput = z.infer<typeof annotationInput>;
 export type GroundTruthLength = z.infer<typeof groundTruthLengthSchema>;
+export type OverlayBox = z.infer<typeof overlayBoxSchema>;
+export type OverlayFrame = z.infer<typeof overlayFrameSchema>;
+export type OverlayTimeline = z.infer<typeof overlaySchema>;

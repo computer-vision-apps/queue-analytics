@@ -44,7 +44,10 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(routes(workers, ReadModel(database)))
     allowed_hosts = frozenset({f"{host}:{settings.port}" for host in ("127.0.0.1", "localhost", "[::1]")})
     app.add_middleware(
-        GuardMiddleware, allowed_hosts=allowed_hosts, allowed_origins=frozenset(settings.allowed_origins)
+        GuardMiddleware,
+        allowed_hosts=allowed_hosts,
+        allowed_origins=frozenset(settings.allowed_origins),
+        max_upload_bytes=settings.video_limits.max_bytes,
     )
     if settings.static_dir is not None:
         app.mount("/", StaticFiles(directory=settings.static_dir, html=True))

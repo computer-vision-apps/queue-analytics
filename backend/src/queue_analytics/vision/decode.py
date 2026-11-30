@@ -42,6 +42,15 @@ class VideoInfo:
     duration_s: float
 
 
+def container_extension(head: bytes) -> str | None:
+    """Return '.mp4' or '.webm' when header bytes match an allowlisted container signature."""
+    if len(head) >= _MP4_BRAND_OFFSET + 4 and head[_MP4_BRAND_OFFSET : _MP4_BRAND_OFFSET + 4] == b"ftyp":
+        return ".mp4"
+    if head.startswith(_EBML_MAGIC):
+        return ".webm"
+    return None
+
+
 def _check_file(path: Path, limits: VideoLimits) -> None:
     if not path.is_file():
         raise DecodeError("video file not found")
@@ -51,8 +60,7 @@ def _check_file(path: Path, limits: VideoLimits) -> None:
         raise DecodeError("video file is larger than the allowed size")
     with path.open("rb") as handle:
         head = handle.read(16)
-    is_mp4 = head[_MP4_BRAND_OFFSET : _MP4_BRAND_OFFSET + 4] == b"ftyp"
-    if not (is_mp4 or head.startswith(_EBML_MAGIC)):
+    if container_extension(head) is None:
         raise DecodeError("file is not a supported video container")
 
 

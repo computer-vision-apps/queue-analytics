@@ -105,6 +105,7 @@ def _runs(workers: Runners) -> APIRouter:
     @router.delete("/{run}", status_code=204)
     def delete(run: ResourceId) -> Response:
         repo.delete_run(run)
+        workers.delete_run_state(run)
         return Response(status_code=204)
 
     return router
@@ -146,6 +147,12 @@ def _history(workers: Runners, reader: ReadModel) -> APIRouter:
         repo.run(run)
         data = workers.picture(run)
         return Response(data, media_type="image/jpeg") if data else Response(status_code=204)
+
+    @router.get("/{run}/overlay")
+    def overlay(run: ResourceId) -> Any:
+        repo.run(run)
+        data = workers.overlay(run)
+        return data if data is not None else Response(status_code=204)
 
     return router
 

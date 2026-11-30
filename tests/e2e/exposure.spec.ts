@@ -7,7 +7,7 @@ test('[MEM-02] [MEM-05] [DWL-01] observes a stationary queue through exposure dr
   await page.goto('/');
   await openSection(page, 'Queue setup');
   await page.getByLabel('Queue name').fill('Exposure drift QA');
-  await page.getByLabel('Synthetic clip').selectOption('development_exposure');
+  await page.getByLabel('Clip source').selectOption('development_exposure');
   await page.getByRole('combobox', { name: 'Detector', exact: true }).selectOption('exposure_frozen');
   await page.getByRole('button', { name: 'Save queue' }).click();
   await expect(page.getByRole('heading', { name: 'Monitor', level: 1 })).toBeVisible();

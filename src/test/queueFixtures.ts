@@ -49,6 +49,20 @@ export function stubApp({ readings = summary, noQueues = false, overrides = {} }
     'GET /api/v1/queue-runs/run-1/annotations': () => json([]),
     'GET /api/v1/queue-runs/run-1/ground-truth': () => json([]),
     'GET /api/v1/queue-runs/run-1/events': () => json({ items: [], next: null }),
+    'GET /api/v1/queue-runs/run-1/overlay': () => json({
+      clipId: 'orderly', width: 640, height: 360, durationSeconds: 15,
+      roiPolygon: queue.roiPolygon, exitLine: queue.exitLine,
+      frames: [
+        { seconds: 0.5, usable: true, boxes: [
+          { trackId: 1, x1: .30, y1: .55, x2: .38, y2: .80, inQueue: true, confidence: .88 },
+          { trackId: 2, x1: .10, y1: .20, x2: .16, y2: .45, inQueue: false, confidence: .62 },
+        ] },
+      ],
+      events: [
+        { mediaSeconds: 0.5, outcome: 'ENTERED_QUEUE' },
+        { mediaSeconds: 6.5, outcome: 'REACHED_SERVICE' },
+      ],
+    }),
     'GET /api/v1/evaluation/results': () => json({
       environment: { cpu: 'Synthetic CPU', logicalCores: 8, opencv: '4.14.0' },
       scenes: [{ scene: 'orderly', detector: 'frozen', split: 'tuning', lengthMae: .2, p95Ms: 2.5,

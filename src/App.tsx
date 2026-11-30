@@ -19,7 +19,8 @@ function useWorkspace() {
   const [runId, setRunId] = useState(() => new URLSearchParams(location.search).get('run') ?? '');
   const [reloadVersion, setReloadVersion] = useState(0);
   const [listVersion, setListVersion] = useState(0);
-  const clips = useResource(api.catalog, 'catalog');
+  const [catalogVersion, setCatalogVersion] = useState(0);
+  const clips = useResource(api.catalog, 'catalog', catalogVersion);
   const queues = useResource(api.queues, 'queues', listVersion);
   const runs = useResource(api.runs, 'runs', listVersion);
   const queue = useResource(queueId ? (signal) => api.queue(queueId, signal) : null, queueId, reloadVersion);
@@ -40,7 +41,11 @@ function useWorkspace() {
     reload();
   };
 
-  return { queueId, setQueueId, runId, selectRun, updateQueues, reload, clips, queues, runs, queue, state };
+  const refreshCatalog = (): void => setCatalogVersion((n) => n + 1);
+  return {
+    queueId, setQueueId, runId, selectRun, updateQueues, reload,
+    refreshCatalog, clips, queues, runs, queue, state,
+  };
 }
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -139,13 +144,13 @@ function Setup({ state, saved, deleted }: {
   readonly state: Workspace; readonly saved: (queue: Queue) => void; readonly deleted: () => void;
 }): ReactNode {
   const { t } = useContent();
-  const { clips, queue, queueId, reload } = state;
+  const { clips, queue, queueId, reload, refreshCatalog } = state;
   return <>
     <ResourceState resource={clips} />
     {clips.data?.length === 0 ? <p>{t('calibration.noClips')}</p> : null}
     {clips.data && (!queueId || queue.data)
       ? <QueueEditor key={`${queueId}:${queue.data?.version}`} queue={queue.data} clips={clips.data}
-        saved={saved} deleted={deleted} reload={reload} />
+        saved={saved} deleted={deleted} reload={reload} uploaded={refreshCatalog} />
       : null}
   </>;
 }

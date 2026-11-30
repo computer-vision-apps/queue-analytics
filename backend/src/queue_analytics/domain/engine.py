@@ -182,6 +182,10 @@ class QueueEngine:
         self._last_reading = Reading(len(scores), tuple(events), sum(scores) / len(scores) if scores else None)
         return self._last_reading
 
+    def in_queue_ids(self) -> frozenset[int]:
+        """Return currently active inside-queue track IDs for live ephemeral overlays."""
+        return frozenset(track_id for track_id, member in self._tracks.items() if member.inside)
+
     def finish(self) -> tuple[Transition, ...]:
         self._finished = True
         if self._last is None:

@@ -7,6 +7,7 @@ import { StatusMessage } from '../components/StatusMessage';
 import { useContent } from '../content/context';
 import { errorText } from '../lib/errorText';
 import { Metrics } from './RunMetrics';
+import { OverlayPlayer } from './OverlayPlayer';
 import type { SummaryState } from '../lib/useSummary';
 
 interface RunProps {
@@ -61,6 +62,7 @@ export function RunPanel({ queue, id, state, started, removed, configure }: RunP
     {state.error ? <StatusMessage kind="error">
       {errorText(t, has, state.error)} <button type="button" onClick={state.refresh}>{t('common.retry')}</button>
     </StatusMessage> : null}
+    <OverlayPlayer key={id} id={id} summary={summary} />
     <RunActions summary={summary} id={id} busy={busy} work={work} state={state} removed={removed} />
   </div>;
 }
