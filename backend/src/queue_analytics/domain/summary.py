@@ -5,12 +5,45 @@ from dataclasses import dataclass
 
 from queue_analytics.domain.engine import Outcome, Transition
 
+_MIN_ARRIVAL_PER_MIN = 0.5
+
 
 @dataclass(frozen=True, slots=True)
 class Dwell:
     count: int
     p50: float | None
     p90: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class WaitEstimate:
+    wait_seconds: float | None
+    arrival_rate_per_minute: float | None
+    window_seconds: float
+    reason: str | None
+
+
+def estimate_wait(
+    freshness: str,
+    queue_length: int | None,
+    media_seconds: float | None,
+    join_times: Iterable[float],
+    *,
+    window_seconds: float = 60.0,
+) -> WaitEstimate:
+    """Estimate mean wait W ≈ L / lambda via Little's law, hiding when stale or lambda is near zero."""
+    if freshness not in {"live", "final"} or queue_length is None or media_seconds is None:
+        return WaitEstimate(None, None, window_seconds, "stale")
+    start = max(0.0, media_seconds - window_seconds)
+    span = media_seconds - start
+    if span <= 0.0:
+        return WaitEstimate(None, 0.0, window_seconds, "insufficient_window")
+    joins = sum(1 for t in join_times if start <= t <= media_seconds)
+    rate_per_min = (joins / span) * 60.0
+    if joins == 0 or rate_per_min < _MIN_ARRIVAL_PER_MIN:
+        return WaitEstimate(None, round(rate_per_min, 2), window_seconds, "low_arrival_rate")
+    wait_s = (queue_length / rate_per_min) * 60.0
+    return WaitEstimate(round(wait_s, 1), round(rate_per_min, 2), window_seconds, None)
 
 
 def _percentile(ordered: list[float], fraction: float) -> float:

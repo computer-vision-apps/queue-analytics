@@ -145,14 +145,19 @@ it('defaults new queues to YOLOX and submits configurable NMS IoU and frame stri
   expect(body).toMatchObject({ detector: 'yolox', tracker: 'sort', confidence: 0.4, nmsIou: 0.5, frameStride: 3 });
 });
 
-it('shows measured CPU latency percentiles when available on a run summary and hides when null', async () => {
+it('shows measured CPU latency percentiles and Little law wait states cleanly', async () => {
   history.replaceState(null, '', '/?run=run-1');
   stubApp();
   const { unmount } = renderWithContent(<App />);
   expect(await screen.findByText(/CPU frame processing time: p50 4\.2 ms · p95 7\.5 ms/)).toBeVisible();
+  expect(screen.getByText(/Rolling arrival rate: 10 joins\/min over last 60 s/)).toBeVisible();
   unmount();
-  stubApp({ readings: { ...summary, latencyMsP50: null, latencyMsP95: null } });
+  stubApp({ readings: {
+    ...summary, latencyMsP50: null, latencyMsP95: null,
+    estimatedWaitSeconds: null, waitReason: 'low_arrival_rate', arrivalRatePerMinute: 0,
+  } });
   renderWithContent(<App />);
   await screen.findByText('Estimated queue length');
   expect(screen.queryByText(/CPU frame processing time/)).toBeNull();
+  expect(screen.getByText(/arrival rate is near zero in the recent window/)).toBeVisible();
 });

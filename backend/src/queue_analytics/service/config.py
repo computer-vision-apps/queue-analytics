@@ -43,6 +43,7 @@ class QueueConfig(Payload):
     confidence: float = Field(default=0.30, ge=0.05, le=0.99)
     nmsIou: float = Field(default=0.45, ge=0.05, le=0.95)
     frameStride: int = Field(default=1, ge=1, le=15)
+    waitWindowSeconds: float = Field(default=60.0, ge=10.0, le=600.0)
 
     @field_validator("timezone")
     @classmethod

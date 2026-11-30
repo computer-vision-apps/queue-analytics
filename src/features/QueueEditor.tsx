@@ -21,9 +21,11 @@ interface Props {
 
 function initial(queue: Queue | undefined, clips: readonly Clip[]): QueuePayload {
   return queue === undefined ? { ...DEFAULT_SHAPE, name: '', sourceId: clips[0]?.id ?? '',
-    timezone: 'UTC', detector: 'yolox', tracker: 'bytetrack', confidence: .30, nmsIou: .45, frameStride: 1 } : {
+    timezone: 'UTC', detector: 'yolox', tracker: 'bytetrack', confidence: .30,
+    nmsIou: .45, frameStride: 1, waitWindowSeconds: 60 } : {
     name: queue.name, sourceId: queue.sourceId, timezone: queue.timezone, detector: queue.detector,
-    tracker: queue.tracker, confidence: queue.confidence, nmsIou: queue.nmsIou, frameStride: queue.frameStride,
+    tracker: queue.tracker, confidence: queue.confidence, nmsIou: queue.nmsIou,
+    frameStride: queue.frameStride, waitWindowSeconds: queue.waitWindowSeconds,
     roiPolygon: queue.roiPolygon, exitLine: queue.exitLine,
   };
 }
@@ -175,6 +177,8 @@ function QueueSettings({ form, clips, patch, uploaded }: {
       apply={(nmsIou) => patch({ nmsIou })} />
     <BoundNumber label={t('calibration.frameStride')} value={form.frameStride} min={1} max={15} step="1" integer
       apply={(frameStride) => patch({ frameStride })} />
+    <BoundNumber label={t('calibration.waitWindow')} value={form.waitWindowSeconds} min={10} max={600} step="5"
+      apply={(waitWindowSeconds) => patch({ waitWindowSeconds })} />
   </div>;
 }
 

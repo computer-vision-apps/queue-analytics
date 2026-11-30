@@ -13,6 +13,7 @@ class RunView:
     health: sqlite3.Row | None
     counts: dict[str, int]
     dwell: list[float]
+    join_times: list[float]
 
 
 class ReadModel:
@@ -37,7 +38,14 @@ class ReadModel:
                     "SELECT dwell FROM queue_transitions WHERE run_id=? AND dwell IS NOT NULL", (run,)
                 )
             ]
-            return RunView(record, health, counts, dwell)
+            join_times = [
+                float(row[0])
+                for row in db.execute(
+                    "SELECT seconds FROM queue_transitions WHERE run_id=? AND outcome='ENTERED_QUEUE' ORDER BY seconds",
+                    (run,),
+                )
+            ]
+            return RunView(record, health, counts, dwell, join_times)
 
     def events(self, run: str, limit: int, offset: int) -> list[sqlite3.Row]:
         with self._database.connect() as db:

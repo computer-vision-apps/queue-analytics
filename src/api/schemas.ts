@@ -12,6 +12,7 @@ export const queuePayload = z.object({
   confidence: z.number(),
   nmsIou: z.number().min(0.05).max(0.95).default(.45),
   frameStride: z.number().int().min(1).max(15).default(1),
+  waitWindowSeconds: z.number().min(10).max(600).default(60),
   roiPolygon: z.array(point).min(3).max(16),
   exitLine: z.object({ a: point, b: point, serviceSide: z.enum(['left', 'right']) }),
 });
@@ -38,6 +39,10 @@ export const summarySchema = runSchema.extend({
   mediaSeconds: z.number().nullable(), unusableFrames: z.number(), errorCode: z.string().nullable(),
   departCount: z.object({ reachedService: z.number(), leftUnserved: z.number(), lost: z.number() }),
   dwellSecondsP50: z.number().nullable(), dwellSecondsP90: z.number().nullable(), sampleCount: z.number(),
+  estimatedWaitSeconds: z.number().nullable().optional(),
+  waitReason: z.string().nullable().optional(),
+  arrivalRatePerMinute: z.number().nullable().optional(),
+  waitWindowSeconds: z.number().optional(),
   latencyMsP50: z.number().nullable().optional(),
   latencyMsP95: z.number().nullable().optional(),
 });

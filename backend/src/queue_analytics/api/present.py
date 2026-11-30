@@ -6,7 +6,7 @@ import sqlite3
 import time
 from typing import Any
 
-from queue_analytics.domain.summary import dwell_samples
+from queue_analytics.domain.summary import dwell_samples, estimate_wait
 from queue_analytics.store.read import RunView
 from queue_analytics.version import ALGORITHM_VERSION
 
@@ -55,6 +55,14 @@ def summary(view: RunView, max_age: float, *, latency: tuple[float, float] | Non
     as_of = stamp(health["last_usable"]) if health else None
     usable = health if freshness in {"live", "final"} else None
     dwell = dwell_samples(view.dwell)
+    window_s = float(json.loads(view.run["config"]).get("waitWindowSeconds", 60.0))
+    wait = estimate_wait(
+        freshness,
+        usable["length"] if usable else None,
+        health["seconds"] if health else None,
+        view.join_times,
+        window_seconds=window_s,
+    )
     return {
         **run_item(view.run),
         "estimated": True,
@@ -74,6 +82,10 @@ def summary(view: RunView, max_age: float, *, latency: tuple[float, float] | Non
         "dwellSecondsP50": dwell.p50,
         "dwellSecondsP90": dwell.p90,
         "sampleCount": dwell.count,
+        "estimatedWaitSeconds": wait.wait_seconds,
+        "waitReason": wait.reason,
+        "arrivalRatePerMinute": wait.arrival_rate_per_minute,
+        "waitWindowSeconds": wait.window_seconds,
         "latencyMsP50": latency[0] if latency else None,
         "latencyMsP95": latency[1] if latency else None,
         "errorCode": view.run["error"],
