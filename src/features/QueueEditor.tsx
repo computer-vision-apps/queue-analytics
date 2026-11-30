@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '../api/client';
-import { detectorSchema, type Clip, type Point, type Queue, type QueuePayload } from '../api/schemas';
+import {
+  detectorSchema, trackerSchema, type Clip, type Point, type Queue, type QueuePayload,
+} from '../api/schemas';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { StatusMessage } from '../components/StatusMessage';
 import { useContent } from '../content/context';
@@ -18,9 +20,9 @@ interface Props {
 
 function initial(queue: Queue | undefined, clips: readonly Clip[]): QueuePayload {
   return queue === undefined ? { ...DEFAULT_SHAPE, name: '', sourceId: clips[0]?.id ?? '',
-    timezone: 'UTC', detector: 'yolox', confidence: .30, nmsIou: .45, frameStride: 1 } : {
+    timezone: 'UTC', detector: 'yolox', tracker: 'bytetrack', confidence: .30, nmsIou: .45, frameStride: 1 } : {
     name: queue.name, sourceId: queue.sourceId, timezone: queue.timezone, detector: queue.detector,
-    confidence: queue.confidence, nmsIou: queue.nmsIou, frameStride: queue.frameStride,
+    tracker: queue.tracker, confidence: queue.confidence, nmsIou: queue.nmsIou, frameStride: queue.frameStride,
     roiPolygon: queue.roiPolygon, exitLine: queue.exitLine,
   };
 }
@@ -134,6 +136,11 @@ function QueueSettings({ form, clips, patch }: {
     <label>{t('calibration.detector')}
       <select value={form.detector} onChange={(e) => patch({ detector: detectorSchema.parse(e.target.value) })}>
         {detectorSchema.options.map((name) => <option key={name} value={name}>{t(`start.${name}`)}</option>)}
+      </select>
+    </label>
+    <label>{t('calibration.tracker')}
+      <select value={form.tracker} onChange={(e) => patch({ tracker: trackerSchema.parse(e.target.value) })}>
+        {trackerSchema.options.map((name) => <option key={name} value={name}>{t(`tracker.${name}`)}</option>)}
       </select>
     </label>
     <BoundNumber label={t('calibration.confidence')} value={form.confidence} min={0.05} max={0.99} step=".01"

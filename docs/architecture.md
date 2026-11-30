@@ -58,6 +58,7 @@ flowchart LR
 | ADR-06 SSE updates with a client TTL | A one-way stream suffices. When updates stop for six seconds, the browser downgrades the last live observation. |
 | ADR-07 Content keys and static local assets | One validated public JSON with bundled fallback. Serve local assets only. |
 | ADR-08 Offer exposure correction as a separate frozen detector | A bounded median gain with a scene-agreement gate keeps the same tracker and queue rules. The development benefit costs CPU time and assumes a static view and empty warmup. The default is frozen motion. |
+| ADR-09 Track with Kalman SORT and ByteTrack, note shared duplication | `SortTracker` (Kalman + Hungarian) and `ByteTracker` (two-stage high/low association) replace greedy IoU by default (`bytetrack` won MOT17 IDF1 across sequences). Note: this tracker implementation duplicates the `retail-footfall` repository and is a candidate for a future shared tracking package. |
 
 ## 4. Source ownership
 

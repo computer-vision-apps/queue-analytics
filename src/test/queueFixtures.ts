@@ -6,7 +6,7 @@ export const queue: Queue = {
   id: 'queue-1', version: 1, name: 'Lane one', sourceId: 'orderly', timezone: 'UTC',
   roiPolygon: [{ x: .24, y: .53 }, { x: .80, y: .53 }, { x: .80, y: .92 }, { x: .24, y: .92 }],
   exitLine: { a: { x: .80, y: .52 }, b: { x: .80, y: .93 }, serviceSide: 'left' },
-  detector: 'frozen', confidence: .30, nmsIou: .45, frameStride: 1,
+  detector: 'frozen', tracker: 'bytetrack', confidence: .30, nmsIou: .45, frameStride: 1,
 };
 export const run = {
   id: 'run-1', queueId: queue.id, status: 'COMPLETED', configVersion: 1, createdAt: '2026-11-18T10:00:00Z',

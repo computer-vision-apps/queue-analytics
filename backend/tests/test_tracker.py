@@ -2,6 +2,9 @@
 
 import pytest
 
+from queue_analytics.vision.byte_tracker import ByteTracker
+from queue_analytics.vision.pipeline import detection_confidence, tracker_for
+from queue_analytics.vision.sort_tracker import SortTracker, hungarian_assign, state_to_box
 from queue_analytics.vision.tracker import IouTracker, TrackerConfig, iou
 from queue_analytics.vision.types import Box, Detection
 
@@ -147,3 +150,72 @@ def test_tracker_is_deterministic() -> None:
 def test_invalid_config_is_rejected(kwargs: dict[str, float]) -> None:
     with pytest.raises(ValueError, match="invalid"):
         TrackerConfig(**kwargs)  # type: ignore[arg-type]
+
+
+def test_sort_tracker_maintains_id_across_occlusion_and_seeds() -> None:
+    tracker = SortTracker(TrackerConfig(iou_threshold=0.2, max_age=5, min_hits=2))
+    tracker.seed_next_id(10)
+    assert tracker.update([det(10, 20), det(200, 20)]) == []
+    tracks = tracker.update([det(15, 20), det(205, 20)])
+    assert [t.track_id for t in tracks] == [10, 11]
+    assert tracker.next_id == 12
+    # Brief missing detection keeps track predicted via Kalman filter.
+    missing_step = tracker.update([det(210, 20)])
+    assert [t.track_id for t in missing_step] == [11]
+    assert missing_step[0].hits == 3
+    assert missing_step[0].box.x1 == pytest.approx(210, abs=0.5)
+    recovered = tracker.update([det(25, 20), det(215, 20)])
+    assert [t.track_id for t in recovered] == [10, 11]
+    tracker.reset()
+    assert tracker.update([det(25, 20)]) == []
+
+
+def test_bytetrack_recovers_low_confidence_without_spawning_noise() -> None:
+    tracker = ByteTracker(
+        TrackerConfig(iou_threshold=0.2, max_age=6, min_hits=2),
+        high_threshold=0.5,
+        low_threshold=0.1,
+        second_iou_threshold=0.25,
+    )
+    tracker.seed_next_id(5)
+    assert tracker.update([det(0, 0, confidence=0.8), det(300, 0, confidence=0.15)]) == []
+    tracks = tracker.update([det(4, 0, confidence=0.8), det(300, 0, confidence=0.15)])
+    assert [t.track_id for t in tracks] == [5]
+    # Confirmed track dips to low confidence on frame 3 and is recovered without changing ID.
+    low_recovery = tracker.update([det(8, 0, confidence=0.18)])
+    assert len(low_recovery) == 1
+    assert low_recovery[0].track_id == 5
+    # Returning to high confidence stays on ID 5.
+    back = tracker.update([det(12, 0, confidence=0.85)])
+    assert [t.track_id for t in back] == [5]
+    assert tracker.next_id == 6
+    tracker.reset()
+    with pytest.raises(ValueError, match="invalid ByteTracker"):
+        ByteTracker(high_threshold=0.2, low_threshold=0.5)
+
+
+def test_sort_and_pipeline_tracker_edge_cases() -> None:
+    assert isinstance(tracker_for("greedy"), IouTracker)
+    assert isinstance(tracker_for("sort"), SortTracker)
+    assert isinstance(tracker_for("bytetrack"), ByteTracker)
+    assert detection_confidence(0.4, "bytetrack") == pytest.approx(0.1)
+    assert detection_confidence(0.4, "sort") == pytest.approx(0.4)
+    with pytest.raises(ValueError, match="unknown tracker"):
+        tracker_for("missing")
+
+    # Clamping prevents negative size/aspect when Kalman velocities drift negative during misses.
+    import numpy as np
+
+    clamped = state_to_box(np.array([[50.0], [50.0], [-1.0], [-5.0], [0.0], [0.0], [0.0], [0.0]]))
+    assert clamped.height == pytest.approx(1.0)
+    assert clamped.width == pytest.approx(0.05)
+    assert hungarian_assign([], [], 0.2) == ([], [], [])
+
+    sort = SortTracker()
+    for _ in range(3):
+        sort.update([det(100, 100, width=20, height=40)])
+    # Shrinking detection injects negative velocity, exercising velocity clamp on predict during gaps.
+    sort.update([det(100, 100, width=2, height=4)])
+    for _ in range(10):
+        sort.update([])
+    assert sort.update([]) == []

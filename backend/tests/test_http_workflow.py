@@ -102,8 +102,9 @@ def test_default_detector_is_yolox_and_stride_applies(client: TestClient) -> Non
     created_default = client.post(f"{URL}/queues", json=defaulted)
     assert created_default.status_code == 201
     assert created_default.json()["detector"] == "yolox"
+    assert created_default.json()["tracker"] == "bytetrack"
 
-    strided = client.post(f"{URL}/queues", json={**QUEUE, "nmsIou": 0.5, "frameStride": 3})
+    strided = client.post(f"{URL}/queues", json={**QUEUE, "tracker": "sort", "nmsIou": 0.5, "frameStride": 3})
     assert strided.status_code == 201
     started = client.post(f"{URL}/queue-runs", json={"queueId": strided.json()["id"], "clipId": "orderly", "speed": 32})
     assert started.status_code == 202

@@ -10,17 +10,39 @@ import cv2
 
 from queue_analytics.domain.engine import Frame, Observation, QueueEngine, QueueRules, Reading
 from queue_analytics.domain.geometry import Point
+from queue_analytics.vision.byte_tracker import DEFAULT_LOW_THRESHOLD, ByteTracker
 from queue_analytics.vision.detector import Detector
 from queue_analytics.vision.exposure import ExposureFrozenDetector
 from queue_analytics.vision.motion import MotionConfig, MotionDetector
 from queue_analytics.vision.reference import ReferenceDetector
-from queue_analytics.vision.tracker import IouTracker, TrackerConfig
+from queue_analytics.vision.sort_tracker import SortTracker
+from queue_analytics.vision.tracker import IouTracker, Tracker, TrackerConfig
 from queue_analytics.vision.types import FrameDetections, Track, VideoFrame
 from queue_analytics.vision.yolox import ModelError, OnnxruntimeYoloxDetector, YoloxDetector
 
 _MAX_DETECTIONS = 64
 _DEFAULT_NMS_IOU = 0.45
 _REFERENCE_PERSON_SCORE = 0.25
+
+
+def tracker_for(name: str, *, confidence: float = 0.30) -> Tracker:
+    if name == "greedy":
+        return IouTracker(TrackerConfig(iou_threshold=0.15, max_age=6, min_hits=2, distance_gate=1.1))
+    if name == "sort":
+        return SortTracker(TrackerConfig(iou_threshold=0.20, max_age=8, min_hits=2))
+    if name == "bytetrack":
+        return ByteTracker(
+            TrackerConfig(iou_threshold=0.20, max_age=12, min_hits=2),
+            high_threshold=confidence,
+            low_threshold=min(DEFAULT_LOW_THRESHOLD, confidence),
+            second_iou_threshold=0.25,
+        )
+    raise ValueError("unknown tracker")
+
+
+def detection_confidence(confidence: float, tracker_name: str) -> float:
+    """Return the detector score threshold needed before tracking (lower for ByteTrack Pass 2)."""
+    return min(confidence, DEFAULT_LOW_THRESHOLD) if tracker_name == "bytetrack" else confidence
 
 
 def latency_summary(samples: Sequence[float]) -> tuple[float, float] | None:
@@ -74,9 +96,16 @@ class FrameResult:
 
 
 class Pipeline:
-    def __init__(self, detector: Detector, rules: QueueRules, *, confidence: float = 0.30) -> None:
+    def __init__(
+        self,
+        detector: Detector,
+        rules: QueueRules,
+        *,
+        confidence: float = 0.30,
+        tracker: Tracker | None = None,
+    ) -> None:
         self.detector = detector
-        self.tracker = IouTracker(TrackerConfig(iou_threshold=0.15, max_age=6, min_hits=2, distance_gate=1.1))
+        self.tracker: Tracker = tracker if tracker is not None else tracker_for("greedy", confidence=confidence)
         self.engine = QueueEngine(rules)
         self.confidence = confidence
         self._last_usable: float | None = None
@@ -91,7 +120,8 @@ class Pipeline:
                 self.tracker.reset()
             self._last_usable = frame.media_seconds
             boxes = sorted(detected.detections, key=lambda d: -d.confidence)[:_MAX_DETECTIONS]
-            tracks = tuple(self.tracker.update([box for box in boxes if box.confidence >= self.confidence]))
+            min_score = self.tracker.low_threshold if isinstance(self.tracker, ByteTracker) else self.confidence
+            tracks = tuple(self.tracker.update([box for box in boxes if box.confidence >= min_score]))
         observations = tuple(
             Observation(t.track_id, Point(t.box.foot.x / width, t.box.foot.y / height), t.confidence) for t in tracks
         )

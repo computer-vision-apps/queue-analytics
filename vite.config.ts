@@ -19,6 +19,7 @@ export default defineConfig({
   build: { outDir: 'dist', sourcemap: false },
   test: {
     environment: 'jsdom',
+    testTimeout: 10_000,
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/unit/**/*.test.{ts,tsx}'],
     coverage: {

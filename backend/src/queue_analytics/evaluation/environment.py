@@ -42,6 +42,8 @@ COUNTING_SOURCES = (
     "vision/motion.py",
     "vision/exposure.py",
     "vision/tracker.py",
+    "vision/sort_tracker.py",
+    "vision/byte_tracker.py",
     "vision/reference.py",
     "vision/pipeline.py",
     "vision/yolox.py",

@@ -5,8 +5,10 @@ export const errorBodySchema = z.object({ error: z.object({
 }) });
 const point = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
 export const detectorSchema = z.enum(['frozen', 'exposure_frozen', 'motion', 'reference', 'yolox']);
+export const trackerSchema = z.enum(['greedy', 'sort', 'bytetrack']);
 export const queuePayload = z.object({
   sourceId: z.string(), name: z.string(), timezone: z.string(), detector: detectorSchema,
+  tracker: trackerSchema.default('bytetrack'),
   confidence: z.number(),
   nmsIou: z.number().min(0.05).max(0.95).default(.45),
   frameStride: z.number().int().min(1).max(15).default(1),
@@ -26,7 +28,8 @@ const freshness = z.enum(['live', 'stale', 'unknown', 'final']);
 export type Freshness = z.infer<typeof freshness>;
 export const runSchema = z.object({
   id: z.string(), queueId: z.string(), configVersion: z.number(), createdAt: z.string(), name: z.string(),
-  clipId: z.string(), timezone: z.string(), detector: detectorSchema, algorithmVersion: z.string().optional(),
+  clipId: z.string(), timezone: z.string(), detector: detectorSchema,
+  tracker: trackerSchema.optional(), algorithmVersion: z.string().optional(),
   status: z.enum(['RUNNING', 'INTERRUPTED', 'STOPPED', 'COMPLETED', 'FAILED']),
 });
 export const summarySchema = runSchema.extend({

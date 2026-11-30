@@ -6,8 +6,21 @@ greedy over a fully ordered score list, so a given detection sequence always yie
 
 import math
 from dataclasses import dataclass
+from typing import Protocol
 
 from queue_analytics.vision.types import Box, Detection, Track
+
+
+class Tracker(Protocol):
+    @property
+    def next_id(self) -> int: ...
+
+    def seed_next_id(self, next_id: int) -> None: ...
+
+    def reset(self) -> None: ...
+
+    def update(self, detections: list[Detection]) -> list[Track]: ...
+
 
 _VELOCITY_SMOOTHING = 0.5
 # A distance-gated match must always rank below any genuine IoU match.

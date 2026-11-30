@@ -20,7 +20,7 @@ from queue_analytics.settings import Settings
 from queue_analytics.synthetic.scenes import DEFAULT_RULES, SceneSpec, scenes
 from queue_analytics.synthetic.truth import Label, labels
 from queue_analytics.vision.decode import iter_frames
-from queue_analytics.vision.pipeline import Pipeline, detector_for, latency_summary
+from queue_analytics.vision.pipeline import Pipeline, detection_confidence, detector_for, latency_summary, tracker_for
 
 _MATCH_WINDOW_SECONDS = 1.5
 _STATIONARY_START = 8
@@ -66,6 +66,7 @@ class Variant:
     rules: QueueRules = DEFAULT_RULES
     stride: int = 1
     nms_iou: float = 0.45
+    tracker: str = "greedy"
 
 
 def variants(include_yolox: bool) -> tuple[Variant, ...]:
@@ -85,10 +86,12 @@ def variants(include_yolox: bool) -> tuple[Variant, ...]:
 
 
 def measure(scene: SceneSpec, clip: ClipEntry, variant: Variant, settings: Settings) -> dict[str, object]:
+    detect_score = detection_confidence(variant.confidence, variant.tracker)
     engine = Pipeline(
-        detector_for(variant.detector, settings.model_path, variant.confidence, nms_iou=variant.nms_iou),
+        detector_for(variant.detector, settings.model_path, detect_score, nms_iou=variant.nms_iou),
         variant.rules,
         confidence=variant.confidence,
+        tracker=tracker_for(variant.tracker, confidence=variant.confidence),
     )
     quality = Quality()
     expected, lengths = labels(scene)

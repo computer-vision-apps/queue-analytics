@@ -31,6 +31,7 @@ def run_item(row: sqlite3.Row) -> dict[str, Any]:
         "clipId": config["sourceId"],
         "timezone": config["timezone"],
         "detector": config["detector"],
+        "tracker": config.get("tracker", "greedy"),
         "algorithmVersion": ALGORITHM_VERSION,
     }
 

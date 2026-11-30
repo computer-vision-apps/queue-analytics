@@ -11,7 +11,14 @@ from queue_analytics.service.config import QueueConfig, StartRun
 from queue_analytics.settings import Settings
 from queue_analytics.store.repo import ConflictError, LimitError, Progress, Repository
 from queue_analytics.vision.decode import DecodeError, iter_frames
-from queue_analytics.vision.pipeline import Pipeline, detector_for, latency_summary, preview
+from queue_analytics.vision.pipeline import (
+    Pipeline,
+    detection_confidence,
+    detector_for,
+    latency_summary,
+    preview,
+    tracker_for,
+)
 from queue_analytics.vision.yolox import ModelError, verify_model
 
 _log = logging.getLogger(__name__)
@@ -135,10 +142,12 @@ class Runners:
         self, run: str, config: QueueConfig, clip: ClipEntry, *, speed: float, cancel: threading.Event
     ) -> None:
         self.catalog.verify(clip, max_bytes=self.settings.video_limits.max_bytes)
+        detect_score = detection_confidence(config.confidence, config.tracker)
         setup = Pipeline(
-            detector_for(config.detector, self.settings.model_path, config.confidence, nms_iou=config.nmsIou),
+            detector_for(config.detector, self.settings.model_path, detect_score, nms_iou=config.nmsIou),
             config.rules(),
             confidence=config.confidence,
+            tracker=tracker_for(config.tracker, confidence=config.confidence),
         )
         start = time.monotonic()
         seen = False
