@@ -62,6 +62,7 @@ class Settings:
     samples_dir: Path
     static_dir: Path | None
     results_path: Path
+    failures_dir: Path
     model_path: Path
     max_concurrent_sessions: int
     max_sessions: int
@@ -92,6 +93,9 @@ class Settings:
             static_dir=Path(static) if static and Path(static).is_absolute() else (base / static if static else None),
             results_path=Path(
                 read.text("QUEUE_ANALYTICS_RESULTS_PATH", str(base / "evaluation" / "results" / "results.json"))
+            ),
+            failures_dir=Path(
+                read.text("QUEUE_ANALYTICS_FAILURES_DIR", str(base / "docs" / "screenshots" / "failures"))
             ),
             model_path=Path(read.text("QUEUE_ANALYTICS_MODEL_PATH", str(model))),
             max_concurrent_sessions=read.integer("QUEUE_ANALYTICS_MAX_CONCURRENT_SESSIONS", 2, 1, 8),

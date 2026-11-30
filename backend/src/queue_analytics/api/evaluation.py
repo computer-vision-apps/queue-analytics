@@ -1,6 +1,7 @@
 """Published measurements and append-only annotation revisions for real and synthetic clips."""
 
 import json
+import re
 import sqlite3
 import time
 import uuid
@@ -9,6 +10,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Header, Response
 from fastapi import Path as ApiPath
+from fastapi.responses import FileResponse
 from pydantic import Field
 
 from queue_analytics.api.errors import ApiError
@@ -20,6 +22,7 @@ from queue_analytics.store.repo import found
 _MAX_JSON = 1_000_000
 _MAX_ANNOTATIONS = 500
 _MAX_LENGTH_ANNOTATIONS = 10_800  # 3 hours at 1 per second
+_FAILURE_IMAGE_RE = re.compile(r"^[a-z0-9_]+\.jpg$")
 
 
 class GroundTruthLength(Payload):
@@ -80,7 +83,20 @@ def evaluation_routes(workers: Runners) -> APIRouter:
                 baseline["scenes"].extend(
                     row for row in rows if folder == "sealed" or row["experiment"].endswith("stride 4")
                 )
+        real_path = path.parent / "real-results.json"
+        if real_path.is_file():
+            baseline["realEvaluation"] = _read(real_path)
         return baseline
+
+    @router.get("/evaluation/failures/{filename}")
+    def failure_image(filename: str) -> FileResponse:
+        if not _FAILURE_IMAGE_RE.fullmatch(filename):
+            raise ApiError(422, "validation_failed", "invalid failure image filename")
+        root = workers.settings.failures_dir.resolve()
+        target = (root / filename).resolve()
+        if target.parent != root or not target.is_file():
+            raise ApiError(404, "not_found", "failure image does not exist")
+        return FileResponse(target, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
     @router.get("/queue-runs/{run}/evaluation")
     def comparison(run: ResourceId) -> Any:

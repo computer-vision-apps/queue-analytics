@@ -68,6 +68,33 @@ export function stubApp({ readings = summary, noQueues = false, overrides = {} }
       environment: { cpu: 'Synthetic CPU', logicalCores: 8, opencv: '4.14.0' },
       scenes: [{ scene: 'orderly', detector: 'frozen', split: 'tuning', lengthMae: .2, p95Ms: 2.5,
         usableSamples: 7, sampledSeconds: 8 }],
+      realEvaluation: {
+        environment: { cpu: 'Real Test CPU', logicalCores: 16, opencv: '4.14.0' },
+        split: 'test',
+        matrix: [
+          {
+            detector: 'yolox', tracker: 'bytetrack', clipsEvaluated: 5, usableSeconds: 79, totalSeconds: 79,
+            lengthMae: 7.08, joinPrecision: 0.32, joinRecall: 0.44, leavePrecision: 0.08, leaveRecall: 0.43,
+            tillPrecision: 0.92, tillRecall: 0.71, dwellMaeSeconds: 0.13, waitMaeSeconds: 41.5, waitBiasSeconds: 41.5,
+            idf1: 0.449, p50Ms: 93.8, p95Ms: 180.9,
+          },
+          {
+            detector: 'motion', tracker: 'sort', clipsEvaluated: 5, usableSeconds: 72, totalSeconds: 79,
+            lengthMae: 12.1, joinPrecision: null, joinRecall: 0.22, leavePrecision: null, leaveRecall: null,
+            tillPrecision: 0.6, tillRecall: 0.18, dwellMaeSeconds: null, waitMaeSeconds: 8.9, waitBiasSeconds: -1.7,
+            idf1: null, p50Ms: 18.0, p95Ms: 49.5,
+          },
+        ],
+        failureGallery: [{
+          image: 'yolox_dense_occlusion.jpg',
+          clipId: 'minsk_queue_1',
+          detector: 'yolox',
+          tracker: 'bytetrack',
+          title: 'Heavy occlusion in densely packed outdoor queue',
+          reason: 'Shoulder-to-shoulder overlap hides back-row members.',
+          metricNote: 'minsk_queue_1 Queue MAE: 14.92 people.',
+        }],
+      },
     }),
     'POST /api/v1/queues': () => json(queue, 201),
     'POST /api/v1/queue-runs': () => json(run, 202),

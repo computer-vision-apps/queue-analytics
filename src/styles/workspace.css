@@ -108,4 +108,11 @@ th, td { text-align: start; padding: .55rem .5rem; border-block-end: 1px solid v
 .scrubber-label { margin-top: .5rem; }
 .marker-bar { position: relative; height: 2.6rem; margin-block: .35rem .5rem; border: 1px solid var(--edge); border-radius: .35rem; background: var(--wash); }
 .marker-pin { position: absolute; top: .15rem; transform: translateX(-50%); min-height: 2.2rem; min-width: 1.75rem; padding: .15rem .35rem; font-size: .85rem; }
+.failure-gallery { margin-top: 1.25rem; }
+.failure-grid { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .failure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.failure-card { margin: 0; border: 1px solid var(--edge); border-radius: .45rem; padding: .65rem; background: var(--surface); }
+.failure-card img { width: 100%; height: auto; display: block; border-radius: .3rem; margin-bottom: .5rem; }
+.failure-card p { margin: .35rem 0 0; }
+.failure-note { font-weight: 600; color: var(--ink); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

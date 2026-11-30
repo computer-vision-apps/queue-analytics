@@ -52,11 +52,50 @@ export const timelineSchema = z.object({
   joinCount: z.number(), reachedTill: z.number(), leftUnserved: z.number(), lost: z.number(),
 });
 export type Timeline = z.infer<typeof timelineSchema>;
+export const realMatrixRowSchema = z.object({
+  detector: detectorSchema,
+  tracker: trackerSchema,
+  clipsEvaluated: z.number().int(),
+  usableSeconds: z.number().int(),
+  totalSeconds: z.number().int(),
+  lengthMae: z.number().nullable(),
+  joinPrecision: z.number().nullable(),
+  joinRecall: z.number().nullable(),
+  leavePrecision: z.number().nullable(),
+  leaveRecall: z.number().nullable(),
+  tillPrecision: z.number().nullable(),
+  tillRecall: z.number().nullable(),
+  dwellMaeSeconds: z.number().nullable(),
+  waitMaeSeconds: z.number().nullable(),
+  waitBiasSeconds: z.number().nullable(),
+  idf1: z.number().nullable(),
+  p50Ms: z.number(),
+  p95Ms: z.number(),
+});
+export const failureGalleryItemSchema = z.object({
+  image: z.string(),
+  clipId: z.string(),
+  detector: detectorSchema,
+  tracker: trackerSchema,
+  title: z.string(),
+  reason: z.string(),
+  metricNote: z.string(),
+});
+export const realEvaluationSchema = z.object({
+  environment: z.object({ cpu: z.string(), logicalCores: z.number(), opencv: z.string() }),
+  split: z.string(),
+  matrix: z.array(realMatrixRowSchema),
+  failureGallery: z.array(failureGalleryItemSchema),
+});
+export type RealMatrixRow = z.infer<typeof realMatrixRowSchema>;
+export type FailureGalleryItem = z.infer<typeof failureGalleryItemSchema>;
+export type RealEvaluation = z.infer<typeof realEvaluationSchema>;
 export const evaluationSchema = z.object({
   environment: z.object({ cpu: z.string(), logicalCores: z.number(), opencv: z.string() }),
   scenes: z.array(z.object({ scene: z.string(), detector: detectorSchema, split: z.string(),
     experiment: z.string().optional(),
     lengthMae: z.number().nullable(), p95Ms: z.number(), usableSamples: z.number(), sampledSeconds: z.number() })),
+  realEvaluation: realEvaluationSchema.optional(),
 });
 
 export const outcomeSchema = z.enum(['ENTERED_QUEUE', 'REACHED_SERVICE', 'LEFT_UNSERVED', 'LOST']);

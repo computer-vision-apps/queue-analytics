@@ -6,6 +6,7 @@ import { formatMediaTime } from '../lib/time';
 import { useResource } from '../lib/useResource';
 import { ResourceState } from './ResourceState';
 import { Annotations } from './Annotations';
+import { RealEvaluationSection } from './RealEvaluation';
 
 export function HistoryPanel({ id, summary }: { readonly id: string; readonly summary?: Summary }): ReactNode {
   const { t } = useContent();
@@ -55,6 +56,7 @@ export function EvaluationPanel({ id }: { readonly id: string }): ReactNode {
   const evaluation = useResource(api.evaluation, 'evaluation');
   const result = evaluation.data;
   return <>
+    {result ? <RealEvaluationSection data={result.realEvaluation} /> : null}
     <section className="surface">
       <h2>{t('eval.title')}</h2><p>{t('eval.explainer')}</p>
       <ResourceState resource={evaluation} />
@@ -63,7 +65,8 @@ export function EvaluationPanel({ id }: { readonly id: string }): ReactNode {
           opencv: result.environment.opencv })}</p>
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard access to a scroll region */}
         <div className="scroll-table" tabIndex={0} role="region" aria-label={t('eval.title')}>
-          <table><thead><tr><th scope="col">{t('eval.scene')}</th><th scope="col">{t('eval.split')}</th>
+          <table aria-label={t('eval.title')}><thead><tr><th scope="col">{t('eval.scene')}</th>
+            <th scope="col">{t('eval.split')}</th>
             <th scope="col">{t('calibration.detector')}</th><th scope="col">{t('eval.mae')}</th>
             <th scope="col">{t('eval.usable')}</th><th scope="col">{t('eval.p95')}</th></tr></thead>
             <tbody>{result.scenes.map((row) => <tr key={`${row.scene}:${row.experiment ?? row.detector}`}>

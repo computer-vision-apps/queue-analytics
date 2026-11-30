@@ -1,0 +1,2367 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/engine.py": "06682c320fbe7092b68bbe372f1cef1bdd87914b6cc30bb325ebcee82410787d",
+      "domain/region.py": "cebc0503420d16d644baa6784b12ef729335409e8944f08f728206d9e6853e72",
+      "vision/motion.py": "99028300435b8562e9a798507b4880c313420e13d5e5b6d7685e10ff78aa0156",
+      "vision/exposure.py": "dd943b4266f96ab68a739cea9a16a34652167bbbb207b5f11866afafbfa72b1a",
+      "vision/tracker.py": "53b128b55dfc8dbec0f32ddc06b6ac64300617513a8edf536bf790f463d8451b",
+      "vision/sort_tracker.py": "b6aec8f8ebb841db233e91c8d0d8c191bc966203b22191d510d4fdf4260b5ed7",
+      "vision/byte_tracker.py": "1148a933db1f5944b1894c81ba9200e50096c1c5a2942b0728fe02f032e03766",
+      "vision/reference.py": "3e4fa423ffdfe468b6af7d36afca3d6e140c3ed033308a9f0fb97bcd44e60d36",
+      "vision/pipeline.py": "4e0592d444e26a19d80fb7a1e160c80f7aace7a1032b3e09d7a95b1b435c2d5f",
+      "vision/yolox.py": "55981be69d93b81d0be5183fc1f92fb87da952d953f2e66170b043831be7b011"
+    },
+    "date": "2026-11-30T06:56:44+00:00",
+    "command": "python -m queue_analytics.evaluation.real_benchmark --split test --stride 2",
+    "revision": "27a9e01+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "truthHash": "4adc497e3566f8f293013c74886647e8f933bfcf0d226567a4e24427d8c3a3c9",
+  "split": "test",
+  "matrix": [
+    {
+      "detector": "motion",
+      "tracker": "greedy",
+      "clipsEvaluated": 5,
+      "usableSeconds": 72,
+      "totalSeconds": 79,
+      "lengthMae": 12.05,
+      "joinPrecision": 0.5,
+      "joinRecall": 0.3889,
+      "leavePrecision": 0.0,
+      "leaveRecall": 0.0,
+      "tillPrecision": 0.5,
+      "tillRecall": 0.1765,
+      "dwellMaeSeconds": 11.678,
+      "waitMaeSeconds": 6.92,
+      "waitBiasSeconds": -5.77,
+      "idf1": 0.0316,
+      "p50Ms": 17.87,
+      "p95Ms": 49.35
+    },
+    {
+      "detector": "motion",
+      "tracker": "sort",
+      "clipsEvaluated": 5,
+      "usableSeconds": 72,
+      "totalSeconds": 79,
+      "lengthMae": 12.097,
+      "joinPrecision": 0.5714,
+      "joinRecall": 0.2222,
+      "leavePrecision": 0.0,
+      "leaveRecall": 0.0,
+      "tillPrecision": 0.6,
+      "tillRecall": 0.1765,
+      "dwellMaeSeconds": 11.589,
+      "waitMaeSeconds": 8.927,
+      "waitBiasSeconds": -1.74,
+      "idf1": 0.0312,
+      "p50Ms": 18.0,
+      "p95Ms": 49.51
+    },
+    {
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "clipsEvaluated": 5,
+      "usableSeconds": 72,
+      "totalSeconds": 79,
+      "lengthMae": 12.074,
+      "joinPrecision": 0.5714,
+      "joinRecall": 0.2222,
+      "leavePrecision": 0.0,
+      "leaveRecall": 0.0,
+      "tillPrecision": 0.6,
+      "tillRecall": 0.1765,
+      "dwellMaeSeconds": 11.589,
+      "waitMaeSeconds": 6.127,
+      "waitBiasSeconds": 1.06,
+      "idf1": 0.0321,
+      "p50Ms": 18.04,
+      "p95Ms": 49.5
+    },
+    {
+      "detector": "reference",
+      "tracker": "greedy",
+      "clipsEvaluated": 5,
+      "usableSeconds": 0,
+      "totalSeconds": 79,
+      "lengthMae": null,
+      "joinPrecision": null,
+      "joinRecall": 0.0,
+      "leavePrecision": null,
+      "leaveRecall": 0.0,
+      "tillPrecision": null,
+      "tillRecall": 0.0,
+      "dwellMaeSeconds": null,
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "idf1": 0.0,
+      "p50Ms": 100.55,
+      "p95Ms": 222.85
+    },
+    {
+      "detector": "reference",
+      "tracker": "sort",
+      "clipsEvaluated": 5,
+      "usableSeconds": 0,
+      "totalSeconds": 79,
+      "lengthMae": null,
+      "joinPrecision": null,
+      "joinRecall": 0.0,
+      "leavePrecision": null,
+      "leaveRecall": 0.0,
+      "tillPrecision": null,
+      "tillRecall": 0.0,
+      "dwellMaeSeconds": null,
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "idf1": 0.0,
+      "p50Ms": 100.55,
+      "p95Ms": 222.86
+    },
+    {
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "clipsEvaluated": 5,
+      "usableSeconds": 0,
+      "totalSeconds": 79,
+      "lengthMae": null,
+      "joinPrecision": null,
+      "joinRecall": 0.0,
+      "leavePrecision": null,
+      "leaveRecall": 0.0,
+      "tillPrecision": null,
+      "tillRecall": 0.0,
+      "dwellMaeSeconds": null,
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "idf1": 0.0,
+      "p50Ms": 100.55,
+      "p95Ms": 222.85
+    },
+    {
+      "detector": "yolox",
+      "tracker": "greedy",
+      "clipsEvaluated": 5,
+      "usableSeconds": 79,
+      "totalSeconds": 79,
+      "lengthMae": 8.103,
+      "joinPrecision": 0.2759,
+      "joinRecall": 0.4444,
+      "leavePrecision": 0.0323,
+      "leaveRecall": 0.1429,
+      "tillPrecision": 0.8571,
+      "tillRecall": 0.7059,
+      "dwellMaeSeconds": 0.3,
+      "waitMaeSeconds": 22.678,
+      "waitBiasSeconds": 22.678,
+      "idf1": 0.378,
+      "p50Ms": 93.27,
+      "p95Ms": 180.82
+    },
+    {
+      "detector": "yolox",
+      "tracker": "sort",
+      "clipsEvaluated": 5,
+      "usableSeconds": 79,
+      "totalSeconds": 79,
+      "lengthMae": 7.877,
+      "joinPrecision": 0.4444,
+      "joinRecall": 0.4444,
+      "leavePrecision": 0.0385,
+      "leaveRecall": 0.1429,
+      "tillPrecision": 0.9286,
+      "tillRecall": 0.7647,
+      "dwellMaeSeconds": 0.158,
+      "waitMaeSeconds": 30.32,
+      "waitBiasSeconds": 30.32,
+      "idf1": 0.4039,
+      "p50Ms": 93.48,
+      "p95Ms": 180.71
+    },
+    {
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "clipsEvaluated": 5,
+      "usableSeconds": 79,
+      "totalSeconds": 79,
+      "lengthMae": 7.076,
+      "joinPrecision": 0.32,
+      "joinRecall": 0.4444,
+      "leavePrecision": 0.075,
+      "leaveRecall": 0.4286,
+      "tillPrecision": 0.9231,
+      "tillRecall": 0.7059,
+      "dwellMaeSeconds": 0.133,
+      "waitMaeSeconds": 41.475,
+      "waitBiasSeconds": 41.475,
+      "idf1": 0.4488,
+      "p50Ms": 93.83,
+      "p95Ms": 180.86
+    }
+  ],
+  "clips": [
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "motion",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "motion + greedy",
+      "lengthMae": 6.85,
+      "usableSamples": 20,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": 4.2,
+      "waitBiasSeconds": -1.9,
+      "waitSamples": 4,
+      "idf1": 0.0034,
+      "p50Ms": 9.524,
+      "p95Ms": 11.405
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "motion",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "motion + sort",
+      "lengthMae": 7,
+      "usableSamples": 20,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0032,
+      "p50Ms": 9.654,
+      "p95Ms": 11.515
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "motion + bytetrack",
+      "lengthMae": 7,
+      "usableSamples": 20,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.003,
+      "p50Ms": 9.672,
+      "p95Ms": 11.531
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "reference",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "reference + greedy",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0,
+      "p50Ms": 95.763,
+      "p95Ms": 135.982
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "reference",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "reference + sort",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0,
+      "p50Ms": 95.763,
+      "p95Ms": 135.983
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "reference + bytetrack",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0,
+      "p50Ms": 95.763,
+      "p95Ms": 135.987
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "yolox",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "yolox + greedy",
+      "lengthMae": 1.5,
+      "usableSamples": 20,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.5714,
+          "recall": 1.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7778
+        },
+        "LEFT_UNSERVED": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.3333,
+          "recall": 1.0
+        }
+      },
+      "dwellMaeSeconds": 0.3,
+      "observedDwell": {
+        "samples": 1,
+        "p50Seconds": 4.800000000000001,
+        "p90Seconds": 4.800000000000001
+      },
+      "waitMaeSeconds": 14.375,
+      "waitBiasSeconds": 14.375,
+      "waitSamples": 4,
+      "idf1": 0.2893,
+      "p50Ms": 95.229,
+      "p95Ms": 125.444
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "yolox",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "yolox + sort",
+      "lengthMae": 1.45,
+      "usableSamples": 20,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8889
+        },
+        "LEFT_UNSERVED": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.3333,
+          "recall": 1.0
+        }
+      },
+      "dwellMaeSeconds": 0.158,
+      "observedDwell": {
+        "samples": 4,
+        "p50Seconds": 4.133333333333334,
+        "p90Seconds": 4.7
+      },
+      "waitMaeSeconds": 25.1,
+      "waitBiasSeconds": 25.1,
+      "waitSamples": 4,
+      "idf1": 0.312,
+      "p50Ms": 95.469,
+      "p95Ms": 125.416
+    },
+    {
+      "scene": "MOT17-02-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "yolox + bytetrack",
+      "lengthMae": 1.75,
+      "usableSamples": 20,
+      "sampledSeconds": 20,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.6667,
+          "recall": 1.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7778
+        },
+        "LEFT_UNSERVED": {
+          "tp": 1,
+          "fp": 4,
+          "fn": 0,
+          "precision": 0.2,
+          "recall": 1.0
+        }
+      },
+      "dwellMaeSeconds": 0.133,
+      "observedDwell": {
+        "samples": 3,
+        "p50Seconds": 4.466666666666667,
+        "p90Seconds": 4.733333333333334
+      },
+      "waitMaeSeconds": 23.45,
+      "waitBiasSeconds": 23.45,
+      "waitSamples": 4,
+      "idf1": 0.3359,
+      "p50Ms": 95.906,
+      "p95Ms": 125.972
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "motion",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "motion + greedy",
+      "lengthMae": 14.8,
+      "usableSamples": 35,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 7,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.6364,
+          "recall": 0.5
+        },
+        "REACHED_SERVICE": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.5,
+          "recall": 0.4286
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": 11.678,
+      "observedDwell": {
+        "samples": 5,
+        "p50Seconds": 0.5333333333333332,
+        "p90Seconds": 4.533333333333333
+      },
+      "waitMaeSeconds": 9.64,
+      "waitBiasSeconds": -9.64,
+      "waitSamples": 5,
+      "idf1": 0.0598,
+      "p50Ms": 10.408,
+      "p95Ms": 13.815
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "motion",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "motion + sort",
+      "lengthMae": 14.886,
+      "usableSamples": 35,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 10,
+          "precision": 0.8,
+          "recall": 0.2857
+        },
+        "REACHED_SERVICE": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.6,
+          "recall": 0.4286
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": 11.589,
+      "observedDwell": {
+        "samples": 4,
+        "p50Seconds": 1.2666666666666664,
+        "p90Seconds": 5.0
+      },
+      "waitMaeSeconds": 8.927,
+      "waitBiasSeconds": -1.74,
+      "waitSamples": 5,
+      "idf1": 0.0592,
+      "p50Ms": 10.664,
+      "p95Ms": 14.267
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "motion + bytetrack",
+      "lengthMae": 14.771,
+      "usableSamples": 35,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 10,
+          "precision": 0.8,
+          "recall": 0.2857
+        },
+        "REACHED_SERVICE": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.6,
+          "recall": 0.4286
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": 11.589,
+      "observedDwell": {
+        "samples": 4,
+        "p50Seconds": 1.2666666666666664,
+        "p90Seconds": 5.0
+      },
+      "waitMaeSeconds": 6.127,
+      "waitBiasSeconds": 1.06,
+      "waitSamples": 5,
+      "idf1": 0.0612,
+      "p50Ms": 10.64,
+      "p95Ms": 14.031
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "reference",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "reference + greedy",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 14,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0,
+      "p50Ms": 110.408,
+      "p95Ms": 222.851
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "reference",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "reference + sort",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 14,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0,
+      "p50Ms": 110.383,
+      "p95Ms": 222.863
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "reference + bytetrack",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 14,
+          "precision": null,
+          "recall": 0.0
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": 0.0,
+      "p50Ms": 110.382,
+      "p95Ms": 222.849
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "yolox",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "yolox + greedy",
+      "lengthMae": 9.629,
+      "usableSamples": 35,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 10,
+          "precision": 1.0,
+          "recall": 0.2857
+        },
+        "REACHED_SERVICE": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7143
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": 30.98,
+      "waitBiasSeconds": 30.98,
+      "waitSamples": 5,
+      "idf1": 0.4668,
+      "p50Ms": 108.236,
+      "p95Ms": 180.82
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "yolox",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "yolox + sort",
+      "lengthMae": 9.286,
+      "usableSamples": 35,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 10,
+          "precision": 1.0,
+          "recall": 0.2857
+        },
+        "REACHED_SERVICE": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7143
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": 35.54,
+      "waitBiasSeconds": 35.54,
+      "waitSamples": 5,
+      "idf1": 0.4958,
+      "p50Ms": 108.463,
+      "p95Ms": 180.71
+    },
+    {
+      "scene": "MOT17-04-FRCNN",
+      "split": "test",
+      "source": "mot17",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "yolox + bytetrack",
+      "lengthMae": 7.314,
+      "usableSamples": 35,
+      "sampledSeconds": 35,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 10,
+          "precision": 1.0,
+          "recall": 0.2857
+        },
+        "REACHED_SERVICE": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.7143
+        },
+        "LEFT_UNSERVED": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.6667,
+          "recall": 0.3333
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": 59.5,
+      "waitBiasSeconds": 59.5,
+      "waitSamples": 5,
+      "idf1": 0.5617,
+      "p50Ms": 108.972,
+      "p95Ms": 180.857
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "motion + greedy",
+      "lengthMae": 10.6,
+      "usableSamples": 5,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 39.121,
+      "p95Ms": 49.351
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "motion + sort",
+      "lengthMae": 10.6,
+      "usableSamples": 5,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 39.395,
+      "p95Ms": 49.51
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "motion + bytetrack",
+      "lengthMae": 10.6,
+      "usableSamples": 5,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 39.523,
+      "p95Ms": 49.5
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "reference + greedy",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 112.506,
+      "p95Ms": 204.519
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "reference + sort",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 112.506,
+      "p95Ms": 204.518
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "reference + bytetrack",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 112.506,
+      "p95Ms": 204.518
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "yolox + greedy",
+      "lengthMae": 8.6,
+      "usableSamples": 5,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 98.867,
+      "p95Ms": 139.384
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "yolox + sort",
+      "lengthMae": 8.6,
+      "usableSamples": 5,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 99.146,
+      "p95Ms": 140.017
+    },
+    {
+      "scene": "flying_tiger_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "yolox + bytetrack",
+      "lengthMae": 7.4,
+      "usableSamples": 5,
+      "sampledSeconds": 5,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 99.359,
+      "p95Ms": 140.108
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "motion + greedy",
+      "lengthMae": 10,
+      "usableSamples": 1,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 20.357,
+      "p95Ms": 23.732
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "motion + sort",
+      "lengthMae": 10,
+      "usableSamples": 1,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 20.357,
+      "p95Ms": 23.733
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "motion + bytetrack",
+      "lengthMae": 10,
+      "usableSamples": 1,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 20.372,
+      "p95Ms": 23.732
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "reference + greedy",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 99.246,
+      "p95Ms": 123.688
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "reference + sort",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 99.245,
+      "p95Ms": 123.688
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "reference + bytetrack",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 99.245,
+      "p95Ms": 123.688
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "yolox + greedy",
+      "lengthMae": 4.286,
+      "usableSamples": 7,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 14,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 22,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 81.354,
+      "p95Ms": 94.043
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "yolox + sort",
+      "lengthMae": 3.714,
+      "usableSamples": 7,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 8,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 18,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 81.503,
+      "p95Ms": 94.153
+    },
+    {
+      "scene": "tarragona_queue",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "yolox + bytetrack",
+      "lengthMae": 4,
+      "usableSamples": 7,
+      "sampledSeconds": 7,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 14,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 22,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 81.748,
+      "p95Ms": 94.294
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "motion + greedy",
+      "lengthMae": 18,
+      "usableSamples": 11,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 9.917,
+      "p95Ms": 11.847
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "motion + sort",
+      "lengthMae": 18,
+      "usableSamples": 11,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 9.944,
+      "p95Ms": 11.875
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "motion + bytetrack",
+      "lengthMae": 18,
+      "usableSamples": 11,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 9.973,
+      "p95Ms": 11.896
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "reference + greedy",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 84.835,
+      "p95Ms": 121.539
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "reference + sort",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 84.835,
+      "p95Ms": 121.54
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "reference + bytetrack",
+      "lengthMae": null,
+      "usableSamples": 0,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 84.833,
+      "p95Ms": 121.538
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "greedy",
+      "stride": 2,
+      "experiment": "yolox + greedy",
+      "lengthMae": 16.5,
+      "usableSamples": 12,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 82.663,
+      "p95Ms": 94.907
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "sort",
+      "stride": 2,
+      "experiment": "yolox + sort",
+      "lengthMae": 16.333,
+      "usableSamples": 12,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 82.834,
+      "p95Ms": 95.03
+    },
+    {
+      "scene": "minsk_queue_1",
+      "split": "test",
+      "source": "real_clips",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "stride": 2,
+      "experiment": "yolox + bytetrack",
+      "lengthMae": 14.917,
+      "usableSamples": 12,
+      "sampledSeconds": 12,
+      "events": {
+        "ENTERED_QUEUE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "REACHED_SERVICE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "LEFT_UNSERVED": {
+          "tp": 0,
+          "fp": 9,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "dwellMaeSeconds": null,
+      "observedDwell": {
+        "samples": 0,
+        "p50Seconds": null,
+        "p90Seconds": null
+      },
+      "waitMaeSeconds": null,
+      "waitBiasSeconds": null,
+      "waitSamples": 0,
+      "idf1": null,
+      "p50Ms": 83.19,
+      "p95Ms": 95.492
+    }
+  ],
+  "failureGallery": [
+    {
+      "image": "reference_non_empty_reject.jpg",
+      "clipId": "tarragona_queue",
+      "detector": "reference",
+      "tracker": "bytetrack",
+      "title": "Occupied initial frame blocks fixed-background calibration",
+      "reason": "ReferenceDetector refuses to learn a background when people already stand inside frame 0.",
+      "metricNote": "Usable seconds: 0/79 across frozen test clips (non_empty_calibration)."
+    },
+    {
+      "image": "motion_global_sway.jpg",
+      "clipId": "tarragona_queue",
+      "detector": "motion",
+      "tracker": "bytetrack",
+      "title": "Handheld camera sway triggers global-change rejection in MOG2",
+      "reason": "Slight camera movement creates >30% foreground pixels, dropping 6 of 7 seconds as unusable.",
+      "metricNote": "tarragona_queue usable seconds under motion baseline: 1/7."
+    },
+    {
+      "image": "yolox_dense_occlusion.jpg",
+      "clipId": "minsk_queue_1",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "title": "Heavy occlusion in densely packed outdoor queue",
+      "reason": "Shoulder-to-shoulder overlap at oblique eye-level hides back-row queue members from YOLOX.",
+      "metricNote": "minsk_queue_1 Queue MAE: 14.92 people (yolox + bytetrack)."
+    },
+    {
+      "image": "yolox_plaza_scale_miss.jpg",
+      "clipId": "MOT17-04-FRCNN",
+      "detector": "yolox",
+      "tracker": "bytetrack",
+      "title": "Small distant pedestrians missed and transient influx biases Little's law",
+      "reason": "Overhead plaza scale shrinks distant walkers below 640px detector detail; transient arrival surge inflates W = L / lambda.",
+      "metricNote": "MOT17-04-FRCNN IDF1: 0.562, Wait bias: +59.5 s (non-steady state)."
+    }
+  ]
+}

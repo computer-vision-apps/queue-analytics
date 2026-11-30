@@ -40,8 +40,10 @@ test('[OV-01] [CFG-01] [A11Y-02] [RUN-01] [OV-02] [OV-04] [HIS-01] [EVA-01] [EVA
   await expect(page.getByRole('table')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Download aggregate CSV' })).toBeVisible();
   await openSection(page, 'Evaluation');
+  await expect(page.getByRole('heading', { name: 'Real-world test-split evaluation' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Real-world detector and tracker benchmark matrix' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Synthetic regression fixtures (not real-world accuracy)' })).toBeVisible();
   await expect(page.getByText('Scripted events', { exact: true })).toBeVisible();
-  await expect(page.getByRole('table')).toBeVisible();
   await page.getByLabel('Time into clip').fill('2');
   await page.getByLabel('Reason').fill('Reviewed against the sample');
   await page.getByRole('button', { name: 'Save annotation' }).click();

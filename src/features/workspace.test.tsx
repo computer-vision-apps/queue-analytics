@@ -89,15 +89,33 @@ it('[HIS-01] handles bounded history and takes the user to the table', async () 
     '/api/v1/queue-runs/run-1/export.csv');
 });
 
-it('[EVA-01] separates synthetic evidence from privacy guidance', async () => {
+it('[EVA-01] shows real-world test evaluation and labels synthetic fixtures separately', async () => {
   stubApp();
   const user = userEvent.setup();
   renderWithContent(<App />);
   await user.click(screen.getByRole('button', { name: 'Evaluation' }));
-  expect(await screen.findByText(/Synthetic CPU/)).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Real-world test-split evaluation' })).toBeVisible();
+  expect(screen.getByRole('table', { name: 'Real-world detector and tracker benchmark matrix' })).toBeVisible();
+  expect(screen.getByText(/Heavy occlusion in densely packed outdoor queue/)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Synthetic regression fixtures (not real-world accuracy)' })).toBeVisible();
+  expect(screen.getByText(/Synthetic CPU/)).toBeVisible();
   expect(screen.getByRole('cell', { name: 'Tuning' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Privacy & limits' }));
   expect(screen.getByText(/employee scores/)).toBeVisible();
+});
+
+it('[EVA-01] shows fallback note when real evaluation report is absent', async () => {
+  stubApp({ overrides: {
+    'GET /api/v1/evaluation/results': () => json({
+      environment: { cpu: 'Synthetic CPU', logicalCores: 8, opencv: '4.14.0' },
+      scenes: [{ scene: 'orderly', detector: 'frozen', split: 'tuning', lengthMae: .2, p95Ms: 2.5,
+        usableSamples: 7, sampledSeconds: 8 }],
+    }),
+  } });
+  const user = userEvent.setup();
+  renderWithContent(<App />);
+  await user.click(screen.getByRole('button', { name: 'Evaluation' }));
+  expect(await screen.findByText(/Real test-split evaluation results have not been generated yet/)).toBeVisible();
 });
 
 it('[CON-01] keeps bundled language available and retries a failed resource', async () => {
