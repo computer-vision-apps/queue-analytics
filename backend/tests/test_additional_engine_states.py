@@ -6,7 +6,7 @@ from test_queue_engine import LINE, ROI, engine, frame
 from queue_analytics.domain.engine import Frame, QueueRules
 
 
-# Scenario [MEM-06] [MEM-08] (docs/test-scenarios.md)
+# Scenario [MEM-06] [MEM-08] (docs/testing.md)
 def test_no_frames_no_departures_and_duplicate_track_does_not_count_twice() -> None:
     fresh = engine()
     assert fresh.finish() == ()

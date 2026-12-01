@@ -9,7 +9,7 @@ from queue_analytics.store.backup import BackupError, backup, main, restore, ver
 from queue_analytics.store.db import Database, SchemaTooNewError
 
 
-# Scenario [REL-03] (docs/test-scenarios.md)
+# Scenario [REL-03] (docs/testing.md)
 def test_backup_cli_checks_snapshot_and_leaves_previous_copy(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

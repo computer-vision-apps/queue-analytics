@@ -9,7 +9,7 @@ from test_http_workflow import ROOT
 from queue_analytics.catalog import Catalog, CatalogError
 
 
-# Scenario [RUN-02] [SEC-03] (docs/test-scenarios.md)
+# Scenario [RUN-02] [SEC-03] (docs/testing.md)
 def test_catalog_explains_absent_oversized_and_corrupt_manifest(tmp_path: Path) -> None:
     path = tmp_path / "manifest.json"
     assert Catalog.load(tmp_path).problem == "samples manifest not found: run the sample generator"

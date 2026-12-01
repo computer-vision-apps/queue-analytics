@@ -27,7 +27,7 @@ Measured CPU inference timings from [`evaluation/results/real-results.md`](../ev
 Use this option when you want predictable CPU performance, HTTPS termination, and ephemeral `tmpfs` storage.
 
 1. **Provision a Linux VPS** with at least 2 vCPUs and 2 GB RAM, and point a DNS `A`/`AAAA` record (for example `queue-demo.example.com`) to the server IP.
-2. **Clone the repository and start the container** bound only to host loopback port `8020`:
+2. **Clone the repository and start the container** bound only to host port `8020` on your local machine (`127.0.0.1:8020`):
    ```bash
    git clone <repo-url> queue-analytics
    cd queue-analytics

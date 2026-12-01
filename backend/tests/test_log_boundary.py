@@ -13,7 +13,7 @@ from queue_analytics.logging_setup import JsonFormatter, configure
 pytest_plugins = ("test_http_workflow",)
 
 
-# Scenario [SEC-02] (docs/test-scenarios.md)
+# Scenario [SEC-02] (docs/testing.md)
 def test_received_bytes_bounded_independently_of_content_length() -> None:
     demo = FastAPI()
 
@@ -37,7 +37,7 @@ def test_received_bytes_bounded_independently_of_content_length() -> None:
         assert overflow.json()["error"]["code"] == "payload_too_large"
 
 
-# Scenario [SEC-01] (docs/test-scenarios.md)
+# Scenario [SEC-01] (docs/testing.md)
 def test_cross_site_fetch_without_origin_is_refused(client: TestClient) -> None:
     payload = client.post(f"{URL}/queues", json=QUEUE, headers={"Sec-Fetch-Site": "cross-site"})
     assert payload.status_code == 403

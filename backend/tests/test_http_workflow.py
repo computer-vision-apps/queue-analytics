@@ -31,7 +31,7 @@ def client(tmp_path: Path):
         yield client
 
 
-# Scenario [CFG-01] [CFG-02] [CFG-03] [CFG-04] (docs/test-scenarios.md)
+# Scenario [CFG-01] [CFG-02] [CFG-03] [CFG-04] (docs/testing.md)
 def test_geometry_and_concurrent_etag(client: TestClient) -> None:
     assert client.post(f"{URL}/queues", json={**QUEUE, "roiPolygon": wrong_polygon()}).status_code == 422
     assert (
@@ -55,7 +55,7 @@ def wrong_polygon():
     return [{"x": 0, "y": 0}, {"x": 1, "y": 1}, {"x": 1, "y": 0}, {"x": 0, "y": 1}]
 
 
-# Scenario [RUN-01] [HIS-01] [HIS-02] [SEC-03] (docs/test-scenarios.md)
+# Scenario [RUN-01] [HIS-01] [HIS-02] [SEC-03] (docs/testing.md)
 def test_full_run_and_aggregate_export(client: TestClient) -> None:
     queue = client.post(f"{URL}/queues", json=QUEUE).json()
     started = client.post(f"{URL}/queue-runs", json={"queueId": queue["id"], "clipId": "orderly", "speed": 32})
@@ -86,7 +86,7 @@ def test_full_run_and_aggregate_export(client: TestClient) -> None:
     assert "track" not in csv.text.splitlines()[0]
 
 
-# Scenario [SEC-01] [SEC-02] (docs/test-scenarios.md)
+# Scenario [SEC-01] [SEC-02] (docs/testing.md)
 def test_loopback_guard_rejects_foreign_requests(client: TestClient) -> None:
     foreign = client.get(f"{URL}/queues", headers={"Host": "invalid.test"})
     assert foreign.status_code == 403

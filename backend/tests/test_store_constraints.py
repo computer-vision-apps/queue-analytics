@@ -10,7 +10,7 @@ from queue_analytics.store.read import ReadModel
 from queue_analytics.store.repo import ConflictError, LimitError, NotFoundError, Progress
 
 
-# Scenario [REL-02] [RUN-04] (docs/test-scenarios.md)
+# Scenario [REL-02] [RUN-04] (docs/testing.md)
 def test_rejected_event_batch_is_atomic_and_repeatable(tmp_path: Path) -> None:
     _, db, repo, run = prepared(tmp_path)
     one = Transition(1, Outcome.ENTERED_QUEUE, 1, 1, .8)
@@ -23,7 +23,7 @@ def test_rejected_event_batch_is_atomic_and_repeatable(tmp_path: Path) -> None:
     assert len(ReadModel(db).events(run, 10, 0)) == 1
 
 
-# Scenario [CFG-04] [CFG-05] [REL-01] (docs/test-scenarios.md)
+# Scenario [CFG-04] [CFG-05] [REL-01] (docs/testing.md)
 def test_snapshot_survives_later_edits_restart_and_confirmed_removal(tmp_path: Path) -> None:
     _, _db, repo, run = prepared(tmp_path)
     original = repo.run(run)

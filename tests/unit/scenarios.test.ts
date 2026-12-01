@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// docs/test-scenarios.md is the list of user scenarios; tests name the scenario they prove ("[RUN-01]"). This keeps
+// docs/testing.md is the list of user scenarios; tests name the scenario they prove ("[RUN-01]"). This keeps
 // the two in step: a scenario without a test, or a test that cites a scenario nobody wrote down, fails here.
-const CATALOGUE = 'docs/test-scenarios.md';
+const CATALOGUE = 'docs/testing.md';
 const ROW = /^\| ([A-Z0-9]+-\d{2}) \|.*\| (P[123]) \| (.+) \|$/;
 const TAG = /\[([A-Z0-9]+-\d{2})\]/g;
 const TEST_FILE = /(\.test\.tsx?|\.spec\.ts|[\\/]test_[a-z0-9_]+\.py)$/;

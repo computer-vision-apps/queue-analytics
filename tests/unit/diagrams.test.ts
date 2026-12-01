@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 // The documentation draws its structure and its state machine in Mermaid. A diagram that does not parse renders as an
 // error box on the page that explains the system, so every fenced block is parsed with Mermaid's own parser.
-const DOCUMENTS = ['docs/architecture.md', 'README.md', 'docs/learning.md', 'docs/guide.md', 'docs/test-scenarios.md'];
+const DOCUMENTS = ['docs/architecture.md', 'README.md', 'docs/learning.md', 'docs/user-guide.md', 'docs/testing.md'];
 const FENCE = /```mermaid\r?\n([\s\S]*?)```/g;
 
 function diagramsIn(file: string): string[] {

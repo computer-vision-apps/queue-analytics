@@ -21,7 +21,7 @@ def _fixture(root: Path, **options: str) -> Iterator[TestClient]:
         yield session
 
 
-# Scenario [RUN-02] (docs/test-scenarios.md)
+# Scenario [RUN-02] (docs/testing.md)
 def test_catalog_missing_and_changed_clip_have_specific_errors(tmp_path: Path) -> None:
     directory = tmp_path / "samples"
     directory.mkdir()
@@ -72,7 +72,7 @@ def test_readiness_catalog_preview_config_and_failed_precondition(client: TestCl
     assert client.post(f"{URL}/queue-runs", json={"queueId": queue, "clipId": "empty"}).status_code == 409
 
 
-# Scenario [SEC-02] (docs/test-scenarios.md)
+# Scenario [SEC-02] (docs/testing.md)
 def test_non_loopback_configuration_is_refused_and_malformed_values_are_named() -> None:
     for name, value in (
         ("QUEUE_ANALYTICS_HOST", "0.0.0.0"),

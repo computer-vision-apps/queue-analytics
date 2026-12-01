@@ -9,7 +9,7 @@ from queue_analytics.api import evaluation
 pytest_plugins = ("test_http_workflow",)
 
 
-# Scenario [EVA-02] (docs/test-scenarios.md)
+# Scenario [EVA-02] (docs/testing.md)
 def test_active_run_and_exhausted_annotation_capacity_are_refused(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

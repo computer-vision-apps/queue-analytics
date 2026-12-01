@@ -31,7 +31,7 @@ def test_truth_has_known_events_and_the_count_in_each_frame() -> None:
     assert sum(e.dwell is not None for e in events) == 2
 
 
-# Scenario [EVA-01] (docs/test-scenarios.md)
+# Scenario [EVA-01] (docs/testing.md)
 def test_small_video_comparison_produces_readable_evidence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     sample = tmp_path / "samples"
     suite = (

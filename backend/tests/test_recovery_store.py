@@ -22,7 +22,7 @@ def prepared(root: Path) -> tuple[Path, Database, Repository, str]:
     return file, db, repo, run
 
 
-# Scenario [REL-02] (docs/test-scenarios.md)
+# Scenario [REL-02] (docs/testing.md)
 def test_replayed_transition_and_verified_backup_have_one_event(tmp_path: Path) -> None:
     path, db, repo, run = prepared(tmp_path)
     event = Transition(18, Outcome.ENTERED_QUEUE, 20, 2, 0.83)
@@ -39,7 +39,7 @@ def test_replayed_transition_and_verified_backup_have_one_event(tmp_path: Path) 
     assert [dict(r) for r in ReadModel(Database(recovered)).events(run, 10, 0)] == before
 
 
-# Scenario [REL-03] (docs/test-scenarios.md)
+# Scenario [REL-03] (docs/testing.md)
 def test_backup_rejects_foreign_and_corrupt_files_without_touching_target(tmp_path: Path) -> None:
     path, db, _repo, run = prepared(tmp_path)
     bad = tmp_path / "foreign.db"
@@ -54,7 +54,7 @@ def test_backup_rejects_foreign_and_corrupt_files_without_touching_target(tmp_pa
     assert ReadModel(db).summary(run).run["status"] == "RUNNING"
 
 
-# Scenario [REL-04] (docs/test-scenarios.md)
+# Scenario [REL-04] (docs/testing.md)
 def test_retention_reaps_expired_terminal_run_only(tmp_path: Path) -> None:
     _, db, repo, old = prepared(tmp_path)
     repo.finish(old, "COMPLETED")

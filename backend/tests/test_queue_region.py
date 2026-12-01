@@ -6,7 +6,7 @@ from queue_analytics.domain.geometry import EntrySide, OrientedLine, Point
 from queue_analytics.domain.region import GeometryError, region_side, validate_polygon, validate_service
 
 
-# Scenario [CFG-01] (docs/test-scenarios.md)
+# Scenario [CFG-01] (docs/testing.md)
 def test_concave_region_classifies_interior_notch_and_boundary() -> None:
     polygon = tuple(Point(x, y) for x, y in [(0.2, 0.2), (0.8, 0.2), (0.5, 0.5), (0.8, 0.8), (0.2, 0.8)])
     validate_polygon(polygon)
@@ -15,7 +15,7 @@ def test_concave_region_classifies_interior_notch_and_boundary() -> None:
     assert region_side(polygon, Point(0.2, 0.6), 0.01) == 0
 
 
-# Scenario [CFG-02] (docs/test-scenarios.md)
+# Scenario [CFG-02] (docs/testing.md)
 @pytest.mark.parametrize(
     "coords",
     [
@@ -35,7 +35,7 @@ def test_invalid_polygon_is_refused(coords: list[tuple[float, float]]) -> None:
         validate_polygon(tuple(Point(x, y) for x, y in coords))
 
 
-# Scenario [CFG-03] (docs/test-scenarios.md)
+# Scenario [CFG-03] (docs/testing.md)
 @pytest.mark.parametrize("end", [Point(1.1, 0.8), Point(0.8, 0.23)])
 def test_invalid_till_line_is_refused(end: Point) -> None:
     with pytest.raises(GeometryError, match="service line"):

@@ -10,7 +10,7 @@ from queue_analytics.api.app import create_app
 from queue_analytics.settings import Settings
 
 
-# Scenario [REL-01] [OV-03] (docs/test-scenarios.md)
+# Scenario [REL-01] [OV-03] (docs/testing.md)
 def test_shutdown_and_resume_preserve_events_and_snapshot(tmp_path: Path) -> None:
     settings = Settings.from_env({"QUEUE_ANALYTICS_DATA_DIR": str(tmp_path)}, root=ROOT)
     with TestClient(create_app(settings), base_url="http://127.0.0.1:8020") as first:

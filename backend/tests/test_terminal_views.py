@@ -9,7 +9,7 @@ from test_run_failures import start, summary_when
 pytest_plugins = ("test_http_workflow",)
 
 
-# Scenario [OV-04] [EVA-01] [HIS-01] (docs/test-scenarios.md)
+# Scenario [OV-04] [EVA-01] [HIS-01] (docs/testing.md)
 def test_terminal_stream_and_truth_match_summary_contract(client: TestClient) -> None:
     _queue, path = start(client, speed=32)
     completed = summary_when(client, path, "COMPLETED")

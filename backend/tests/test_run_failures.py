@@ -25,7 +25,7 @@ def summary_when(client: TestClient, path: str, status: str) -> dict:
     raise AssertionError(f"Run never reached {status}")
 
 
-# Scenario [RUN-02] (docs/test-scenarios.md)
+# Scenario [RUN-02] (docs/testing.md)
 def test_uninstalled_model_is_refused_without_creating_run(client: TestClient) -> None:
     queue = client.post(f"{URL}/queues", json={**QUEUE, "detector": "yolox"}).json()["id"]
     refused = client.post(f"{URL}/queue-runs", json={"queueId": queue, "clipId": "orderly"})
@@ -34,7 +34,7 @@ def test_uninstalled_model_is_refused_without_creating_run(client: TestClient) -
     assert client.get(f"{URL}/queue-runs").json() == []
 
 
-# Scenario [RUN-03] [CFG-05] (docs/test-scenarios.md)
+# Scenario [RUN-03] [CFG-05] (docs/testing.md)
 def test_active_configuration_cannot_be_removed_and_stop_is_idempotent(client: TestClient) -> None:
     queue, path = start(client, speed=4)
     deadline = time.monotonic() + 5
@@ -54,7 +54,7 @@ def test_active_configuration_cannot_be_removed_and_stop_is_idempotent(client: T
     assert client.get(f"{path}/summary").status_code == 404
 
 
-# Scenario [RUN-04] (docs/test-scenarios.md)
+# Scenario [RUN-04] (docs/testing.md)
 def test_third_active_run_is_refused_and_first_two_can_continue(client: TestClient) -> None:
     queue, first = start(client)
     _, second = start(client)
@@ -63,7 +63,7 @@ def test_third_active_run_is_refused_and_first_two_can_continue(client: TestClie
     assert client.get(first).json()["status"] == client.get(second).json()["status"] == "RUNNING"
 
 
-# Scenario [LEN-02] [DWL-02] (docs/test-scenarios.md)
+# Scenario [LEN-02] [DWL-02] (docs/testing.md)
 def test_empty_clip_is_a_valid_zero_but_dwell_is_missing(client: TestClient) -> None:
     _, path = start(client, "empty", speed=32)
     completed = summary_when(client, path, "COMPLETED")
@@ -73,7 +73,7 @@ def test_empty_clip_is_a_valid_zero_but_dwell_is_missing(client: TestClient) -> 
     assert completed["dwellSecondsP50"] is completed["dwellSecondsP90"] is None
 
 
-# Scenario [LEN-02] (docs/test-scenarios.md)
+# Scenario [LEN-02] (docs/testing.md)
 def test_covered_clip_is_stale_and_contains_unknown_timeline(client: TestClient) -> None:
     _, path = start(client, "covered", speed=32)
     completed = summary_when(client, path, "COMPLETED")
@@ -83,7 +83,7 @@ def test_covered_clip_is_stale_and_contains_unknown_timeline(client: TestClient)
     assert all(point["observedQueueLength"] is None for point in results)
 
 
-# Scenario [EVA-02] (docs/test-scenarios.md)
+# Scenario [EVA-02] (docs/testing.md)
 def test_revisions_do_not_change_automated_events(client: TestClient) -> None:
     _, path = start(client, speed=32)
     summary_when(client, path, "COMPLETED")

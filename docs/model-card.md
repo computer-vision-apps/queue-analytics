@@ -1,25 +1,17 @@
 # Detector model card
 
-| Attribute | Classical detectors | Optional YOLOX-s |
-| --- | --- | --- |
-| Purpose | Generate candidate foreground boxes in a static view | Generate pretrained person boxes |
-| Methods | Adaptive MOG2, MOG2 frozen after 10 frames, or first usable image reference | OpenCV Zoo YOLOX-s, pretrained and not fine-tuned on CV-02 |
-| Weight identity | No weights | `c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063`, ONNX |
-| License | OpenCV with authored synthetic fixture data | Apache-2.0 [OpenCV Zoo model](https://huggingface.co/opencv/object_detection_yolox) |
-| Processing | CPU, BGR, close and open foreground mask, contour size and brightness/global gates | CPU OpenCV DNN, 640 px BGR letterbox, score .30, NMS .45 by default |
-| Training and quality | No project training. See per-scene [evaluation](../evaluation/results/results.md). | No project training. Synthetic figures are a domain gap. |
-| Failure | Merged boxes, light changes, absorption, wrong initial reference | Misses or unstable IDs in the synthetic domain and slower processing on CPU |
-| Escalation | Inspect freshness and review the annotated scene against truth | Weights must pass size and SHA-256 checks. Use classical options when unavailable. |
+| Attribute | YOLOX-s (default) | Motion MOG2 & Frozen MOG2 baselines | Fixed reference baseline |
+| --- | --- | --- | --- |
+| Role | Pretrained person detector (COCO class 0 only) | Moving-foreground blob detector (`cv2.createBackgroundSubtractorMOG2`) | First-frame background subtraction reference |
+| Weights / license | `object_detection_yolox_2022nov.onnx` (`c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063`, Apache-2.0 OpenCV Zoo) | OpenCV procedural (no weights) | OpenCV procedural + optional person guard for empty calibration |
+| Runtime | ONNX Runtime CPU (`onnxruntime`), 640x640 BGR letterbox, confidence `0.30` (`0.15` Pass 2 with ByteTrack), NMS IoU `0.45` | CPU OpenCV BGR morphology, area bounds, global-change & dark-frame gates | Requires empty calibration frame; refuses occupied frame 0 (`non_empty_calibration`) |
+| Test-split MAE (5 clips, stride 2) | **7.08 people** (`YOLOX + ByteTrack`, `79/79` usable s) | `12.07 people` (`Motion + ByteTrack`, `72/79` usable s) | Unusable (`0/79` s when queue starts occupied) |
+| Test-split Till P / R | **0.92 / 0.71** (`YOLOX + ByteTrack`) | `0.60 / 0.18` (`Motion + ByteTrack`) | `— / 0.00` |
+| CPU latency (p50 / p95 ms) | `93.8 / 180.9 ms` (`16`-core AMD64 desktop CPU) | `18.0 / 49.5 ms` | `100.5 / 222.8 ms` (calibration person check) |
+| Primary failure modes | Rear-row occlusion (`minsk_queue_1` `14.92` MAE), small distant plaza walkers (`MOT17-04-FRCNN`) | Camera sway (`global_change` rejects `6/7` s on `tarragona_queue`), stationary shoppers absorbed | Refuses any sequence starting with shoppers inside the scene |
 
-[Dataset register](dataset-register.md). Scope is a single synthetic checkout view. The output cannot support identity, demographics, employee ranking or payment status. Confidence scores are uncalibrated.
+## Evaluation conditions and scope
 
-
-## Measured finding
-
-On the tuning stationary clip with the same every-fourth-frame schedule, YOLOX-s gave 1.6809 people MAE and 1.2% approximate box recall. Frozen motion gave 0.8372 people MAE and 56.5% recall. p95 was 188.416 ms vs 3.842 ms in that comparison. This is a result on drawn figures and the sampled configuration. See [comparison JSON](../evaluation/results/model-comparison/results.json) for source hashes and conditions.
-
-## Frozen motion with exposure correction
-
-This optional detector estimates a single brightness multiplier from the median ratio of a 32 × 18 grayscale tile grid to the first sufficiently bright frame. It accepts a gain between 0.45 and 1.55 when at least 70% of grid cells agree within eight corrected gray levels, then runs the same frozen MOG2 detector on the corrected image. Dark or inconsistent scenes are marked unavailable before they update the model. Calibration needs an empty, static view. Strong local lighting changes, clipping, occlusion and changes in camera position can still make observations unavailable or inaccurate.
-
-On the new development scene both variants measured 0.000 people MAE. Coverage rose from 16/21 to 20/21 and CPU processing p95 rose from 4.518 ms to 5.840 ms. The candidate retained one till arrival and one eligible dwell sample. [Paired development evidence](../evaluation/results/exposure-development/results.md).
+- **Real held-out test set** (`evaluation/real_truth.json`, hash `4adc497e...`, evaluated `2026-11-30 UTC`): three Wikimedia Commons queue clips (`flying_tiger_queue`, `tarragona_queue`, `minsk_queue_1`) and two MOT17 plaza sequences (`MOT17-02-FRCNN`, `MOT17-04-FRCNN`). Complete metrics live in [`evaluation/results/real-results.md`](../evaluation/results/real-results.md) and visual pixelated failure examples live under [`docs/screenshots/failures/`](screenshots/failures/).
+- **Exposure-corrected frozen MOG2 baseline** (`exposure_frozen`): computes a bounded `32 x 18` tile brightness gain ratio (`[0.45, 1.55]`) on static synthetic lighting-drift fixtures before foreground subtraction. Not suitable for handheld cameras or non-empty initial scenes.
+- **Out-of-scope uses:** This detector does not perform face recognition, demographic classification, identity persistence across clips, payment verification, or employee productivity scoring. Detector confidence scores are uncalibrated threshold values rather than probabilities.
