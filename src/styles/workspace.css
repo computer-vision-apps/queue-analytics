@@ -115,4 +115,5 @@ th, td { text-align: start; padding: .55rem .5rem; border-block-end: 1px solid v
 .failure-card img { width: 100%; height: auto; display: block; border-radius: .3rem; margin-bottom: .5rem; }
 .failure-card p { margin: .35rem 0 0; }
 .failure-note { font-weight: 600; color: var(--ink); }
+.demo-banner { background: var(--wash); border: 2px solid var(--focus-ring); color: var(--ink); border-radius: .5rem; padding: .75rem 1rem; margin-bottom: .75rem; font-weight: 650; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

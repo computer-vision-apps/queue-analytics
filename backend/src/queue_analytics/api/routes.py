@@ -51,6 +51,17 @@ def routes(workers: Runners, reader: ReadModel) -> APIRouter:
     router.include_router(run_routes(workers, reader), prefix="/api/v1")
     router.include_router(evaluation_routes(workers), prefix="/api/v1")
 
+    @router.get("/api/v1/meta")
+    def meta() -> dict[str, Any]:
+        return {
+            "mode": workers.settings.mode,
+            "webcamEnabled": False,
+            "maxUploadBytes": workers.settings.video_limits.max_bytes,
+            "maxClipSeconds": workers.settings.video_limits.max_duration_s,
+            "uploadTtlSeconds": workers.settings.demo_ttl_seconds if workers.settings.mode == "demo" else 1800,
+            "banner": workers.settings.mode == "demo",
+        }
+
     @router.get("/health/live")
     def live() -> dict[str, str]:
         return {"status": "ok"}
@@ -92,6 +103,8 @@ def _media(workers: Runners) -> APIRouter:
 
     @router.post("/uploads", status_code=201)
     async def upload(request: Request, response: Response) -> dict[str, Any]:
+        client_key = request.client.host if request.client is not None else "unknown"
+        workers.admit_demo_upload(client_key)
         limits = workers.settings.video_limits
         staging = workers.settings.data_dir / "uploads" / f"staging_{uuid.uuid4().hex}"
         try:
@@ -101,6 +114,8 @@ def _media(workers: Runners) -> APIRouter:
             raise ApiError(413, "payload_too_large", str(error)) from error
         except DecodeError as error:
             raise ApiError(422, "invalid_media", str(error)) from error
+        finally:
+            workers.release_demo_upload()
         response.headers["Location"] = f"/api/v1/catalog/{clip.sample_id}/frame.jpg"
         return _clip_dict(clip)
 

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   annotationSchema, groundTruthLengthSchema, observedEventSchema, clipSchema,
-  evaluationSchema, overlaySchema, queueSchema, runSchema, summarySchema, timelineSchema,
+  evaluationSchema, metaSchema, overlaySchema, queueSchema, runSchema, summarySchema, timelineSchema,
 } from './schemas';
 import { createTransport } from './transport';
 import type { AnnotationItem, AnnotationInput, OverlayTimeline, QueuePayload } from './schemas';
@@ -17,6 +17,7 @@ const queuePath = (id: string): string => `${queues}/${encodeURIComponent(id)}`;
 export function createApi(fetchImpl: typeof fetch = (input, init) => fetch(input, init)) {
   const http = createTransport(fetchImpl);
   return {
+    meta: (signal: AbortSignal) => http.read(metaSchema, `${root}/meta`, { signal }),
     catalog: (signal: AbortSignal) => http.read(z.array(clipSchema), `${root}/catalog`, { signal }),
     queues: (signal: AbortSignal) => http.read(z.array(queueSchema), queues, { signal }),
     runs: (signal: AbortSignal) => http.read(z.array(runSchema), runs, { signal }),

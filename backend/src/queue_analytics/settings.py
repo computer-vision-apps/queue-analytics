@@ -2,6 +2,7 @@
 
 import ipaddress
 import os
+import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -54,6 +55,13 @@ def _loopback(host: str) -> bool:
         return False
 
 
+def _resolve_optional(raw: str, base: Path) -> Path | None:
+    if not raw:
+        return None
+    path = Path(raw)
+    return path if path.is_absolute() else base / path
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     host: str
@@ -73,31 +81,46 @@ class Settings:
     retention_days: int
     allowed_origins: tuple[str, ...]
     video_limits: VideoLimits
+    mode: str = "local"
+    allowed_hosts: tuple[str, ...] = ()
+    demo_ttl_seconds: int = 1800
+    demo_max_clip_seconds: int = 120
+    demo_max_cpu_seconds: float = 60.0
+    demo_rate_limit_requests: int = 12
+    demo_rate_limit_window_seconds: float = 60.0
+    demo_max_concurrent_uploads: int = 2
+    demo_clips_dir: Path | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None, *, root: Path | None = None) -> "Settings":
         read = _Reader(os.environ if env is None else env)
         base = root or Path.cwd()
+        mode = read.text("QUEUE_ANALYTICS_MODE", "local")
+        if mode not in {"local", "demo"}:
+            raise SettingsError("QUEUE_ANALYTICS_MODE must be local or demo")
         host = read.text("QUEUE_ANALYTICS_HOST", "127.0.0.1")
-        if not _loopback(host):
+        if mode != "demo" and not _loopback(host):
             raise SettingsError("QUEUE_ANALYTICS_HOST must be a loopback address: this app has no login")
         port = read.integer("QUEUE_ANALYTICS_PORT", 8020, 1024, 65535)
-        static = read.text("QUEUE_ANALYTICS_STATIC_DIR", "")
-        extra = tuple(o for o in read.text("QUEUE_ANALYTICS_ALLOWED_ORIGINS", "").split(",") if o)
-        model = base / "models" / "object_detection_yolox_2022nov.onnx"
+        demo_clip_s = read.integer("QUEUE_ANALYTICS_DEMO_MAX_CLIP_SECONDS", 120, 1, 1800)
+        default_data = Path(tempfile.gettempdir()) / "queue-analytics-demo" if mode == "demo" else base / "data"
+        default_demo_clips = base / "data" / "real_clips" if mode == "demo" else None
+        demo_clips_dir = _resolve_optional(read.text("QUEUE_ANALYTICS_DEMO_CLIPS_DIR", ""), base) or default_demo_clips
         return cls(
             host=host,
             port=port,
-            data_dir=Path(read.text("QUEUE_ANALYTICS_DATA_DIR", str(base / "data"))),
+            data_dir=Path(read.text("QUEUE_ANALYTICS_DATA_DIR", str(default_data))),
             samples_dir=Path(read.text("QUEUE_ANALYTICS_SAMPLES_DIR", str(base / "samples"))),
-            static_dir=Path(static) if static and Path(static).is_absolute() else (base / static if static else None),
+            static_dir=_resolve_optional(read.text("QUEUE_ANALYTICS_STATIC_DIR", ""), base),
             results_path=Path(
                 read.text("QUEUE_ANALYTICS_RESULTS_PATH", str(base / "evaluation" / "results" / "results.json"))
             ),
             failures_dir=Path(
                 read.text("QUEUE_ANALYTICS_FAILURES_DIR", str(base / "docs" / "screenshots" / "failures"))
             ),
-            model_path=Path(read.text("QUEUE_ANALYTICS_MODEL_PATH", str(model))),
+            model_path=Path(
+                read.text("QUEUE_ANALYTICS_MODEL_PATH", str(base / "models" / "object_detection_yolox_2022nov.onnx"))
+            ),
             max_concurrent_sessions=read.integer("QUEUE_ANALYTICS_MAX_CONCURRENT_SESSIONS", 2, 1, 8),
             max_sessions=read.integer("QUEUE_ANALYTICS_MAX_SESSIONS", 1000, 1, 100_000),
             max_events_per_session=read.integer("QUEUE_ANALYTICS_MAX_EVENTS_PER_SESSION", 100_000, 1, 1_000_000),
@@ -105,12 +128,30 @@ class Settings:
             stale_after_seconds=read.number("QUEUE_ANALYTICS_STALE_AFTER_SECONDS", 5.0, 0.5, 3600.0),
             track_id_ttl_hours=read.number("QUEUE_ANALYTICS_TRACK_ID_TTL_HOURS", 24.0, 0.1, 24 * 365.0),
             retention_days=read.integer("QUEUE_ANALYTICS_RETENTION_DAYS", 30, 1, 3650),
-            allowed_origins=(f"http://127.0.0.1:{port}", f"http://localhost:{port}", *_DEV_ORIGINS, *extra),
+            allowed_origins=(
+                f"http://127.0.0.1:{port}",
+                f"http://localhost:{port}",
+                *_DEV_ORIGINS,
+                *(o for o in read.text("QUEUE_ANALYTICS_ALLOWED_ORIGINS", "").split(",") if o),
+            ),
             video_limits=VideoLimits(
                 max_bytes=read.integer("QUEUE_ANALYTICS_MAX_VIDEO_BYTES", 200_000_000, 1, 2_000_000_000),
                 max_width=1920,
                 max_height=1080,
                 max_frames=read.integer("QUEUE_ANALYTICS_MAX_VIDEO_FRAMES", 20_000, 1, 200_000),
-                max_duration_s=1800,
+                max_duration_s=demo_clip_s if mode == "demo" else 1800,
             ),
+            mode=mode,
+            allowed_hosts=tuple(
+                h.strip().lower() for h in read.text("QUEUE_ANALYTICS_ALLOWED_HOSTS", "").split(",") if h.strip()
+            ),
+            demo_ttl_seconds=read.integer("QUEUE_ANALYTICS_DEMO_TTL_SECONDS", 1800, 1, 1800),
+            demo_max_clip_seconds=demo_clip_s,
+            demo_max_cpu_seconds=read.number("QUEUE_ANALYTICS_DEMO_MAX_CPU_SECONDS", 60.0, 0.2, 600.0),
+            demo_rate_limit_requests=read.integer("QUEUE_ANALYTICS_DEMO_RATE_LIMIT_REQUESTS", 12, 1, 1000),
+            demo_rate_limit_window_seconds=read.number(
+                "QUEUE_ANALYTICS_DEMO_RATE_LIMIT_WINDOW_SECONDS", 60.0, 1.0, 3600.0
+            ),
+            demo_max_concurrent_uploads=read.integer("QUEUE_ANALYTICS_DEMO_MAX_CONCURRENT_UPLOADS", 2, 1, 16),
+            demo_clips_dir=demo_clips_dir,
         )

@@ -10,6 +10,8 @@
         "app.title": "Smart Checkout Queue Analytics",
         "app.synthetic": "Local workspace · Synthetic clips",
         "app.description": "Estimate checkout queues from synthetic clips and inspect the evidence.",
+        "app.demoTitle": "Public demo notice",
+        "app.demoBanner": "Public demo, don't upload private video. Clips, tracks, and runs expire within {minutes} min (max {seconds} s clip).",
         "nav.label": "Workspace",
         "nav.overview": "Monitor",
         "nav.calibration": "Queue setup",

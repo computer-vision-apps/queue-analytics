@@ -1,0 +1,28 @@
+services:
+  queue-analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8020:8020"
+    environment:
+      QUEUE_ANALYTICS_MODE: demo
+      QUEUE_ANALYTICS_HOST: 0.0.0.0
+      QUEUE_ANALYTICS_PORT: "8020"
+      QUEUE_ANALYTICS_ALLOWED_HOSTS: ${QUEUE_ANALYTICS_ALLOWED_HOSTS:-*}
+      QUEUE_ANALYTICS_DEMO_TTL_SECONDS: "1800"
+      QUEUE_ANALYTICS_DEMO_MAX_CLIP_SECONDS: "120"
+      QUEUE_ANALYTICS_DEMO_MAX_CPU_SECONDS: "60"
+      QUEUE_ANALYTICS_DEMO_RATE_LIMIT_REQUESTS: "12"
+      QUEUE_ANALYTICS_DEMO_RATE_LIMIT_WINDOW_SECONDS: "60"
+      QUEUE_ANALYTICS_DEMO_MAX_CONCURRENT_UPLOADS: "2"
+      QUEUE_ANALYTICS_MAX_CONCURRENT_SESSIONS: "2"
+    tmpfs:
+      - /tmp/queue-analytics-demo:size=1G,uid=1000,gid=1000
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    init: true
+    restart: unless-stopped

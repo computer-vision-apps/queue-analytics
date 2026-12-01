@@ -35,18 +35,27 @@ _MAPPED: tuple[tuple[type[Exception], int, str, bool], ...] = (
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
+    def __init__(
+        self, status: int, code: str, message: str, *, headers: dict[str, str] | None = None
+    ) -> None:
         super().__init__(message)
-        self.status, self.code, self.message = status, code, message
+        self.status, self.code, self.message, self.headers = status, code, message, headers
 
 
 def correlation_id(request: Request) -> str:
     return str(request.scope.get("state", {}).get("correlation_id", ""))
 
 
-def error_response(request: Request, status: int, code: str, message: str) -> JSONResponse:
+def error_response(
+    request: Request,
+    status: int,
+    code: str,
+    message: str,
+    *,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
     body = {"error": {"code": code, "message": message, "correlationId": correlation_id(request)}}
-    return JSONResponse(body, status_code=status)
+    return JSONResponse(body, status_code=status, headers=headers)
 
 
 def _validation_message(error: RequestValidationError) -> str:
@@ -61,7 +70,7 @@ def _validation_message(error: RequestValidationError) -> str:
 def register_handlers(app: FastAPI) -> None:
     def api(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, ApiError)
-        return error_response(request, error.status, error.code, error.message)
+        return error_response(request, error.status, error.code, error.message, headers=error.headers)
 
     def validation(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, RequestValidationError)
@@ -87,6 +96,8 @@ def _mapped(status: int, code: str, *, expose: bool) -> Callable[[Request, Excep
         if status >= HTTPStatus.INTERNAL_SERVER_ERROR:
             log.error("storage failure: %s", type(error).__name__)
         message = str(error)[:_MAX_MESSAGE] if expose else code.replace("_", " ")
-        return error_response(request, status, code, message)
+        retry = getattr(error, "retry_after", None)
+        headers = {"Retry-After": str(retry or 5)} if status == HTTPStatus.TOO_MANY_REQUESTS else None
+        return error_response(request, status, code, message, headers=headers)
 
     return handler

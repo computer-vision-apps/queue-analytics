@@ -80,17 +80,17 @@ class Catalog:
         self._by_id = {c.sample_id: c for c in clips}
 
     @classmethod
-    def load(cls, directory: Path) -> "Catalog":
+    def _load_dir(cls, directory: Path) -> tuple[list[ClipEntry], str | None]:
         manifest = directory / "manifest.json"
         if not manifest.is_file():
-            return cls([], "samples manifest not found: run the sample generator")
+            return [], "samples manifest not found: run the sample generator"
         if manifest.stat().st_size > _MAX_MANIFEST_BYTES:
-            return cls([], "samples manifest is too large")
+            return [], "samples manifest is too large"
         try:
             raw = json.loads(manifest.read_text(encoding="utf-8"))
             entries = [_Entry.model_validate(item) for item in raw["clips"]]
         except (ValueError, KeyError, TypeError, ValidationError):
-            return cls([], "samples manifest is malformed")
+            return [], "samples manifest is malformed"
         clips: list[ClipEntry] = []
         for entry in entries:
             video, truth = _inside(directory, entry.file), _inside(directory, entry.truth)
@@ -101,6 +101,17 @@ class Catalog:
                           entry.frames, tuple(entry.conditions), entry.split, entry.license, entry.annotation,
                           entry.subjects, entry.expectedIn, entry.expectedOut)
             )  # fmt: skip
+        return clips, None
+
+    @classmethod
+    def load(cls, directory: Path, *, extra_dir: Path | None = None) -> "Catalog":
+        clips, problem = cls._load_dir(directory)
+        if problem is not None:
+            return cls([], problem)
+        if extra_dir is not None and (extra_dir / "manifest.json").is_file():
+            extra_clips, _ = cls._load_dir(extra_dir)
+            seen = {c.sample_id for c in clips}
+            clips.extend(c for c in extra_clips if c.sample_id not in seen)
         return cls(clips)
 
     def get(self, sample_id: str) -> ClipEntry:

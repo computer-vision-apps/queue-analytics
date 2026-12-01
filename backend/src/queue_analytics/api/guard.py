@@ -10,6 +10,7 @@ import re
 import uuid
 from collections.abc import Awaitable, Callable, MutableMapping
 from typing import Any, NamedTuple
+from urllib.parse import urlparse
 
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
@@ -26,6 +27,7 @@ _SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _UNSAFE = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SAME_SITE = frozenset({"same-origin", "none"})
 MAX_BODY_BYTES = 65_536
+_MAX_HOST_LEN = 253
 _CSP = (
     "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; "
     "script-src 'self'; connect-src 'self'; "
@@ -111,9 +113,10 @@ class GuardMiddleware:
         allowed_origins: frozenset[str],
         max_body: int = MAX_BODY_BYTES,
         max_upload_bytes: int = MAX_BODY_BYTES,
+        demo_mode: bool = False,
     ) -> None:
         self._app, self._hosts, self._origins = app, allowed_hosts, allowed_origins
-        self._max, self._max_upload = max_body, max_upload_bytes
+        self._max, self._max_upload, self._demo_mode = max_body, max_upload_bytes, demo_mode
 
     def _body_limit(self, scope: Scope) -> int:
         if scope["method"] == "POST" and scope["path"] == "/api/v1/uploads":
@@ -154,13 +157,22 @@ class GuardMiddleware:
         return None
 
     def _check_host(self, _scope: Scope, headers: Headers) -> Problem | None:
-        if headers.get("host", "").lower() in self._hosts:
+        host = headers.get("host", "").lower()
+        if host in self._hosts:
+            return None
+        if self._demo_mode and "*" in self._hosts and 0 < len(host) <= _MAX_HOST_LEN and not any(
+            c.isspace() for c in host
+        ):
             return None
         return Problem(403, "host_not_allowed", "this host name is not allowed")
 
+    def _same_demo_origin(self, origin: str, host: str) -> bool:
+        return bool(self._demo_mode and host and urlparse(origin).netloc.lower() == host)
+
     def _check_origin(self, scope: Scope, headers: Headers) -> Problem | None:
         site, origin = headers.get("sec-fetch-site"), headers.get("origin")
-        foreign_origin = origin is not None and origin not in self._origins
+        host = headers.get("host", "").lower()
+        foreign_origin = origin is not None and origin not in self._origins and not self._same_demo_origin(origin, host)
         if scope["method"] in _UNSAFE:
             if foreign_origin:
                 return Problem(403, "origin_not_allowed", "cross-origin requests are not allowed")

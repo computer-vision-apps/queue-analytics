@@ -9,6 +9,7 @@ from typing import Any
 
 from queue_analytics.catalog import Catalog, CatalogError, ClipEntry
 from queue_analytics.service.config import QueueConfig, StartRun
+from queue_analytics.service.demo_limits import DemoLimiter
 from queue_analytics.settings import Settings
 from queue_analytics.store.repo import ConflictError, LimitError, Progress, Repository
 from queue_analytics.vision.decode import DecodeError, iter_frames
@@ -31,6 +32,14 @@ _MAX_LATENCY_SAMPLES = 2000
 _MAX_OVERLAY_RUNS = 16
 _MAX_OVERLAY_FRAMES = 3600
 _MAX_OVERLAY_TTL_S = 1800.0
+
+
+class RateLimitError(LimitError):
+    """Raised before video decode when a demo client hits rate or concurrency caps."""
+
+    def __init__(self, message: str, *, retry_after: int) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 def _overlay_entry(seconds: float, width: int, height: int, result: FrameResult) -> dict[str, Any]:
@@ -57,21 +66,61 @@ class Runners:
         self._pictures: dict[str, bytes] = {}
         self._latencies: dict[str, deque[float]] = {}
         self._overlays: dict[str, tuple[float, dict[str, Any]]] = {}
-        self._overlay_ttl = min(settings.track_id_ttl_hours * 3600.0, _MAX_OVERLAY_TTL_S)
+        self._demo = settings.mode == "demo"
+        self._overlay_ttl = min(
+            settings.track_id_ttl_hours * 3600.0,
+            float(settings.demo_ttl_seconds) if self._demo else _MAX_OVERLAY_TTL_S,
+        )
         self.uploads = UploadStore(settings.data_dir / "uploads", ttl_seconds=self._overlay_ttl)
+        self._limiter = DemoLimiter(
+            rate_limit_requests=settings.demo_rate_limit_requests,
+            rate_limit_window_seconds=settings.demo_rate_limit_window_seconds,
+            max_concurrent_uploads=settings.demo_max_concurrent_uploads,
+        )
         self._closing = threading.Event()
 
+    def _purge_demo(self) -> None:
+        if self._demo and self._limiter.should_purge():
+            self.uploads.list()
+            self.repo.purge_expired(self.settings.demo_ttl_seconds)
+
+    def admit_demo_upload(self, client_key: str) -> None:
+        if not self._demo:
+            return
+        self._purge_demo()
+        with self._lock:
+            if self._closing.is_set() or len(self._workers) >= self.settings.max_concurrent_sessions:
+                raise RateLimitError("public demo busy: active run capacity reached", retry_after=5)
+        retry = self._limiter.acquire_upload(client_key)
+        if retry is not None:
+            raise RateLimitError("demo upload rate or concurrency limit reached", retry_after=retry)
+
+    def release_demo_upload(self) -> None:
+        if self._demo:
+            self._limiter.release_upload()
+
+    def check_demo_rate(self, client_key: str) -> None:
+        if not self._demo:
+            return
+        self._purge_demo()
+        retry = self._limiter.check_rate(client_key)
+        if retry is not None:
+            raise RateLimitError("demo request rate limit reached", retry_after=retry)
+
     def all_clips(self) -> list[ClipEntry]:
+        self._purge_demo()
         return [*self.catalog.clips, *self.uploads.list()]
 
     def resolve_clip(self, source_id: str) -> ClipEntry:
         return self.uploads.get(source_id) if source_id.startswith("up_") else self.catalog.get(source_id)
 
-    def delete_run_state(self, run: str) -> None:
+    def delete_run_state(self, run: str, *, source_id: str | None = None) -> None:
         with self._lock:
             self._pictures.pop(run, None)
             self._latencies.pop(run, None)
             self._overlays.pop(run, None)
+        if self._demo and source_id and source_id.startswith("up_"):
+            self.uploads.delete(source_id)
 
     def _admit(self) -> None:
         if self._closing.is_set() or len(self._workers) >= self.settings.max_concurrent_sessions:
@@ -80,6 +129,8 @@ class Runners:
     def _check(self, config: QueueConfig, clip: ClipEntry) -> None:
         if not clip.available:
             raise FileNotFoundError("sample is unavailable")
+        if self._demo and clip.duration_seconds > self.settings.demo_max_clip_seconds:
+            raise LimitError("clip exceeds public demo duration limit")
         if config.detector == "yolox":
             verify_model(self.settings.model_path)
 
@@ -242,11 +293,14 @@ class Runners:
         )
         self._init_overlay(run, config, clip)
         start = time.monotonic()
+        cpu_start = time.thread_time()
         seen = False
         with closing(iter_frames(clip.video_path, self.settings.video_limits, stride=config.frameStride)) as frames:
             for frame in frames:
                 if cancel.wait(max(0, start + frame.media_seconds / speed - time.monotonic())):
                     break
+                if self._demo and time.thread_time() - cpu_start > self.settings.demo_max_cpu_seconds:
+                    raise LimitError("run exceeded public demo CPU budget")
                 seen = True
                 result = setup.accept(frame)
                 self._record_latency(run, result.latency_ms)

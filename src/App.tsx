@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { api } from './api/client';
-import type { Queue } from './api/schemas';
+import type { AppMeta, Queue } from './api/schemas';
 import { useContent } from './content/context';
 import { LanguagePicker } from './components/LanguagePicker';
 import { QueueEditor } from './features/QueueEditor';
@@ -21,6 +21,7 @@ function useWorkspace() {
   const [listVersion, setListVersion] = useState(0);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const clips = useResource(api.catalog, 'catalog', catalogVersion);
+  const meta = useResource(api.meta, 'meta');
   const queues = useResource(api.queues, 'queues', listVersion);
   const runs = useResource(api.runs, 'runs', listVersion);
   const queue = useResource(queueId ? (signal) => api.queue(queueId, signal) : null, queueId, reloadVersion);
@@ -44,7 +45,7 @@ function useWorkspace() {
   const refreshCatalog = (): void => setCatalogVersion((n) => n + 1);
   return {
     queueId, setQueueId, runId, selectRun, updateQueues, reload,
-    refreshCatalog, clips, queues, runs, queue, state,
+    refreshCatalog, meta, clips, queues, runs, queue, state,
   };
 }
 
@@ -65,6 +66,7 @@ export function App(): ReactNode {
     <a className="skip-link" href="#main">{t('common.skip')}</a>
     <Header page={page} go={go} />
     <main id="main" className="app-main" tabIndex={-1}>
+      <DemoBanner meta={workspace.meta.data} />
       <div className="page-head"><h1 ref={heading} tabIndex={-1}>{t(`nav.${page}`)}</h1>
         <p>{t(`meta.${page}`)}</p></div>
       <ContentWarning />
@@ -84,6 +86,15 @@ function Header({ page, go }: PageProps): ReactNode {
         onClick={() => go(tab)}>{t(`nav.${tab}`)}</button>)}
     </nav>
   </header>;
+}
+
+function DemoBanner({ meta }: { readonly meta?: AppMeta }): ReactNode {
+  const { t } = useContent();
+  if (!meta?.banner) return null;
+  const minutes = Math.max(1, Math.round(meta.uploadTtlSeconds / 60));
+  return <aside className="demo-banner" role="region" aria-label={t('app.demoTitle')}>
+    {t('app.demoBanner', { minutes, seconds: Math.round(meta.maxClipSeconds) })}
+  </aside>;
 }
 
 function ContentWarning(): ReactNode {

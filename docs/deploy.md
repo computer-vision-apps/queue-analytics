@@ -1,0 +1,61 @@
+# Deploying the public demo
+
+You can deploy Smart Checkout Queue Analytics in public demo mode (`QUEUE_ANALYTICS_MODE=demo`) using the multi-stage [Dockerfile](../Dockerfile) and [compose.yaml](../compose.yaml). Never expose `QUEUE_ANALYTICS_MODE=local` to a public network.
+
+## What public demo mode changes
+
+- **Non-local host binding:** Allows `0.0.0.0` alongside reverse-proxy hosts (`QUEUE_ANALYTICS_ALLOWED_HOSTS`) with same-origin checks enabled.
+- **No webcam capture:** Video input comes only from built-in samples, optional licensed demo clips, or bounded `.mp4` / `.webm` file uploads.
+- **Short retention (30 minutes or less):** Uploaded clips, in-memory track overlays, and completed runs expire automatically within `QUEUE_ANALYTICS_DEMO_TTL_SECONDS` (capped at `1800` s) using an in-memory `tmpfs` mount so nothing persists across container restarts.
+- **Abuse and CPU bounds:** Checks per-client sliding-window request limits and global upload concurrency limits before decoding uploaded video bytes, returning HTTP `429` with a `Retry-After` header. Clips default to `120` s max duration and `60` s max thread CPU time per run.
+- **Permanent banner:** Every page displays a high-contrast notice reminding visitors not to upload private video.
+
+## Measured resource needs
+
+Measured CPU inference timings from [`evaluation/results/real-results.md`](../evaluation/results/real-results.md) on held-out real clips (`YOLOX-s` at 640x640 input with `frameStride=2` + `ByteTrack`, ONNX Runtime CPU):
+
+- **Latency:** `93.8 ms` p50, `180.9 ms` p95 per processed frame step on a desktop AMD64 CPU (no GPU required).
+- **Recommended container resources:** `2` vCPU cores and `2 GB` RAM (`onnxruntime`, headless OpenCV, NumPy/SciPy, plus temporary decoded frame and upload buffers — no PyTorch installed).
+
+## Local build status
+
+> [!NOTE]
+> `docker build` and `docker compose up` were **not run** on this workstation because Docker Desktop / daemon is not installed in the verification environment. Validate the image build cleanly before publishing to production infrastructure.
+
+## Option A: Small Linux VPS with Docker Compose and Caddy (recommended)
+
+Use this option when you want predictable CPU performance, HTTPS termination, and ephemeral `tmpfs` storage.
+
+1. **Provision a Linux VPS** with at least 2 vCPUs and 2 GB RAM, and point a DNS `A`/`AAAA` record (for example `queue-demo.example.com`) to the server IP.
+2. **Clone the repository and start the container** bound only to host loopback port `8020`:
+   ```bash
+   git clone <repo-url> queue-analytics
+   cd queue-analytics
+   QUEUE_ANALYTICS_ALLOWED_HOSTS=queue-demo.example.com docker compose up -d --build
+   ```
+   *(Not run here — Docker unavailable on this machine.)*
+3. **Terminate TLS with Caddy** (`/etc/caddy/Caddyfile`):
+   ```caddyfile
+   queue-demo.example.com {
+       request_body {
+           max_size 205MB
+       }
+       reverse_proxy 127.0.0.1:8020
+   }
+   ```
+   Reload Caddy (`sudo systemctl reload caddy`) and verify `https://queue-demo.example.com/health/ready` returns `{"status":"ready"}`.
+4. **Optional licensed demo clips:** To expose verified Wikimedia queue clips in demo mode without bundling video in Git, run `python tools/fetch_clips.py --manifest` and mount `./data/real_clips:/app/data/real_clips:ro` with `QUEUE_ANALYTICS_DEMO_CLIPS_DIR=/app/data/real_clips`. (MOT17 sequences must not be redistributed on a public demo.)
+
+## Option B: Hugging Face Spaces (Docker SDK)
+
+Use this option when you prefer managed hosting without maintaining a VPS:
+
+1. Create a new Hugging Face Space with **SDK: Docker**.
+2. Push the repository including `Dockerfile`. Add Space metadata in your Space's `README.md` frontmatter:
+   ```yaml
+   title: Smart Checkout Queue Analytics
+   sdk: docker
+   app_port: 8020
+   ```
+3. Set Space variables (`QUEUE_ANALYTICS_MODE=demo`, `QUEUE_ANALYTICS_HOST=0.0.0.0`, `QUEUE_ANALYTICS_ALLOWED_HOSTS=*`, `QUEUE_ANALYTICS_DEMO_TTL_SECONDS=1800`).
+4. **Check CPU and memory availability before deploying:** YOLOX + OpenCV needs >=2 GB RAM and steady CPU headroom. Free `cpu-basic` Spaces can sleep cleanly or throttle under concurrent 640x640 CPU inference; select an upgraded CPU Space tier if p95 latency stays above interactive targets.

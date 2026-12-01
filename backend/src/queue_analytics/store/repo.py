@@ -189,3 +189,12 @@ class Repository:
             if row["status"] == "RUNNING":
                 raise ConflictError("run is active")
             db.execute("DELETE FROM queue_runs WHERE id=?", (run,))
+
+    def purge_expired(self, max_age_seconds: float, *, clear_orphans: bool = False) -> int:
+        cutoff = time.time() - max_age_seconds
+        with self.db.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            removed = db.execute("DELETE FROM queue_runs WHERE ended IS NOT NULL AND ended < ?", (cutoff,)).rowcount
+            if clear_orphans:
+                db.execute("DELETE FROM queue_configs WHERE id NOT IN (SELECT DISTINCT queue_id FROM queue_runs)")
+            return int(removed)

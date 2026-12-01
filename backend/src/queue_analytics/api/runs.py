@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from queue_analytics.api.errors import ApiError
 from queue_analytics.api.present import run_item, summary
-from queue_analytics.service.config import ResourceId, StartRun
+from queue_analytics.service.config import QueueConfig, ResourceId, StartRun
 from queue_analytics.service.runner import Runners
 from queue_analytics.store.read import ReadModel
 
@@ -79,7 +79,8 @@ def _runs(workers: Runners) -> APIRouter:
     repo = workers.repo
 
     @router.post("", status_code=202)
-    def start(payload: StartRun, response: Response) -> dict[str, Any]:
+    def start(payload: StartRun, request: Request, response: Response) -> dict[str, Any]:
+        workers.check_demo_rate(request.client.host if request.client is not None else "unknown")
         key = workers.start(payload)
         response.headers["Location"] = f"/api/v1/queue-runs/{key}"
         return run_item(repo.run(key))
@@ -98,14 +99,16 @@ def _runs(workers: Runners) -> APIRouter:
         return run_item(repo.run(run))
 
     @router.post("/{run}/resume", status_code=202)
-    def resume(run: ResourceId) -> dict[str, Any]:
+    def resume(run: ResourceId, request: Request) -> dict[str, Any]:
+        workers.check_demo_rate(request.client.host if request.client is not None else "unknown")
         workers.resume(run)
         return run_item(repo.run(run))
 
     @router.delete("/{run}", status_code=204)
     def delete(run: ResourceId) -> Response:
+        source_id = QueueConfig.model_validate_json(repo.run(run)["config"]).sourceId
         repo.delete_run(run)
-        workers.delete_run_state(run)
+        workers.delete_run_state(run, source_id=source_id)
         return Response(status_code=204)
 
     return router
@@ -184,7 +187,7 @@ def _stream(workers: Runners, reader: ReadModel) -> APIRouter:
         await run_in_threadpool(workers.repo.run, run)
         count = active.get(run, 0)
         if count >= _MAX_PER_RUN or sum(active.values()) >= _MAX_STREAMS:
-            raise ApiError(429, "limit_reached", "live subscription capacity reached")
+            raise ApiError(429, "limit_reached", "live subscription capacity reached", headers={"Retry-After": "5"})
         active[run] = count + 1
         return StreamingResponse(send(run, request), media_type="text/event-stream")
 

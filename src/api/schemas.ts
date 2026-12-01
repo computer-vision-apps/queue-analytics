@@ -128,6 +128,15 @@ export const overlaySchema = z.object({
   exitLine: z.object({ a: point, b: point, serviceSide: z.enum(['left', 'right']) }),
   frames: z.array(overlayFrameSchema), events: z.array(overlayEventSchema),
 });
+export const metaSchema = z.object({
+  mode: z.enum(['local', 'demo']),
+  webcamEnabled: z.boolean(),
+  maxUploadBytes: z.number().positive(),
+  maxClipSeconds: z.number().positive(),
+  uploadTtlSeconds: z.number().positive(),
+  banner: z.boolean(),
+});
+export type AppMeta = z.infer<typeof metaSchema>;
 export type AnnotationItem = z.infer<typeof annotationSchema>;
 export type AnnotationInput = z.infer<typeof annotationInput>;
 export type GroundTruthLength = z.infer<typeof groundTruthLengthSchema>;

@@ -20,7 +20,7 @@ from queue_analytics.store.repo import Repository
 def create_app(settings: Settings) -> FastAPI:
     database = Database(settings.data_dir / "queue-analytics.db")
     repository = Repository(database)
-    catalog = Catalog.load(settings.samples_dir)
+    catalog = Catalog.load(settings.samples_dir, extra_dir=settings.demo_clips_dir)
     workers = Runners(repository, catalog, settings)
 
     @asynccontextmanager
@@ -28,6 +28,8 @@ def create_app(settings: Settings) -> FastAPI:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         database.migrate()
         repository.recover(settings.retention_days)
+        if settings.mode == "demo":
+            repository.purge_expired(settings.demo_ttl_seconds, clear_orphans=True)
         try:
             yield
         finally:
@@ -42,12 +44,17 @@ def create_app(settings: Settings) -> FastAPI:
     )
     register_handlers(app)
     app.include_router(routes(workers, ReadModel(database)))
-    allowed_hosts = frozenset({f"{host}:{settings.port}" for host in ("127.0.0.1", "localhost", "[::1]")})
+    hosts = {f"{host}:{settings.port}" for host in ("127.0.0.1", "localhost", "[::1]")}
+    if settings.mode == "demo":
+        hosts.add(f"0.0.0.0:{settings.port}")
+        hosts.update(settings.allowed_hosts or {"*"})
+    allowed_hosts = frozenset(hosts)
     app.add_middleware(
         GuardMiddleware,
         allowed_hosts=allowed_hosts,
         allowed_origins=frozenset(settings.allowed_origins),
         max_upload_bytes=settings.video_limits.max_bytes,
+        demo_mode=settings.mode == "demo",
     )
     if settings.static_dir is not None:
         app.mount("/", StaticFiles(directory=settings.static_dir, html=True))

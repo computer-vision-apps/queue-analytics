@@ -13,8 +13,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import urllib.request
 from pathlib import Path
+
+import cv2
 
 _USER_AGENT = "QueueAnalyticsEval/0.2 (https://github.com/computer-vision-apps/queue-analytics; research)"
 _MAX_CLIP_BYTES = 120_000_000
@@ -112,9 +115,50 @@ def _download(url: str, dest: Path) -> None:
         raise
 
 
+def write_manifest(out: Path) -> int:
+    """Write a Catalog manifest.json for all verified licensed clips present under `out`."""
+    entries: list[dict[str, object]] = []
+    manifest = out / "manifest.json"
+    for clip in CLIPS:
+        dest = out / f"{clip['id']}.webm"
+        if not dest.is_file() or file_sha256(dest) != clip["sha256"]:
+            continue
+        cap = cv2.VideoCapture(str(dest))
+        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 25.0)
+        frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 1)
+        cap.release()
+        if width <= 0 or height <= 0:
+            continue
+        entries.append(
+            {
+                "id": clip["id"],
+                "title": f"{clip['id']} ({clip['license']})",
+                "file": dest.name,
+                "truth": "manifest.json",
+                "sha256": clip["sha256"],
+                "width": width,
+                "height": height,
+                "fps": round(fps, 3),
+                "frames": max(frames, 1),
+                "conditions": ["real-world", clip["split"]],
+                "split": clip["split"],
+                "license": clip["license"],
+                "annotation": "Wikimedia Commons",
+                "subjects": "Public queue footage",
+                "expectedIn": 0,
+                "expectedOut": 0,
+            }
+        )
+    manifest.write_text(json.dumps({"clips": entries}, indent=2) + "\n", encoding="utf-8")
+    return len(entries)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Download and verify real queue clips.")
     parser.add_argument("--verify", action="store_true", help="check existing hashes only, do not download")
+    parser.add_argument("--manifest", action="store_true", help="write manifest.json for verified local clips")
     parser.add_argument(
         "--out",
         type=Path,
@@ -156,6 +200,9 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as exc:
             print(f"[ERR ] {clip['id']}: {exc}")
             errors += 1
+    if args.manifest:
+        count = write_manifest(out)
+        print(f"[INFO] wrote manifest with {count} verified clip(s)")
     return 1 if errors else 0
 
 

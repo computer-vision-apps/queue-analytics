@@ -163,6 +163,25 @@ it('defaults new queues to YOLOX and submits configurable NMS IoU and frame stri
   expect(body).toMatchObject({ detector: 'yolox', tracker: 'sort', confidence: 0.4, nmsIou: 0.5, frameStride: 3 });
 });
 
+it('shows public demo notice banner on every tab when running in demo mode', async () => {
+  stubApp({
+    overrides: {
+      'GET /api/v1/meta': () => json({
+        mode: 'demo', webcamEnabled: false, maxUploadBytes: 50_000_000,
+        maxClipSeconds: 120, uploadTtlSeconds: 1800, banner: true,
+      }),
+    },
+  });
+  const user = userEvent.setup();
+  renderWithContent(<App />);
+  const banner = await screen.findByRole('region', { name: 'Public demo notice' });
+  expect(banner).toHaveTextContent(/Public demo, don't upload private video/);
+  await user.click(screen.getByRole('button', { name: 'Queue setup' }));
+  expect(screen.getByRole('region', { name: 'Public demo notice' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Privacy & limits' }));
+  expect(screen.getByRole('region', { name: 'Public demo notice' })).toBeVisible();
+});
+
 it('shows measured CPU latency percentiles and Little law wait states cleanly', async () => {
   history.replaceState(null, '', '/?run=run-1');
   stubApp();

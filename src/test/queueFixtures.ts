@@ -37,6 +37,10 @@ export function stubApp({ readings = summary, noQueues = false, overrides = {} }
   const responses: Record<string, () => Response> = {
     GET: () => error('not_found', 404),
     'GET /queue-analytics.model.json': () => json(bundled),
+    'GET /api/v1/meta': () => json({
+      mode: 'local', webcamEnabled: false, maxUploadBytes: 200_000_000,
+      maxClipSeconds: 1800, uploadTtlSeconds: 1800, banner: false,
+    }),
     'GET /api/v1/catalog': () => json(synthetic),
     'GET /api/v1/queues': () => json(noQueues ? [] : [queue]),
     'GET /api/v1/queues/queue-1': () => json(queue),
