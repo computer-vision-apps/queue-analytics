@@ -42,8 +42,9 @@ where = ["src"]
 queue_analytics = ["store/migrations/*.sql"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "--strict-markers -ra"
+testpaths = ["tests", "../exercises"]
+markers = ["exercise: hands-on student exercise tests (excluded by default)"]
+addopts = "--strict-markers -ra -m 'not exercise'"
 filterwarnings = ["error"]
 
 [tool.coverage.run]
