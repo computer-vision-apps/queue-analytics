@@ -4,8 +4,13 @@ backend/.venv*
 node_modules
 dist
 data
-docs/screenshots/*.png
+docs/screenshots/*
 !docs/screenshots/failures/
+docs/screenshots/failures/*
+!docs/screenshots/failures/reference_non_empty_reject.jpg
+!docs/screenshots/failures/motion_global_sway.jpg
+!docs/screenshots/failures/yolox_dense_occlusion.jpg
+!docs/screenshots/failures/scale_and_surge_diagram.jpg
 __pycache__
 *.py[cod]
 .pytest_cache

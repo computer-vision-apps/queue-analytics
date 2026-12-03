@@ -2333,7 +2333,7 @@
       "detector": "reference",
       "tracker": "bytetrack",
       "title": "Occupied initial frame blocks fixed-background calibration",
-      "reason": "ReferenceDetector refuses to learn a background when people already stand inside frame 0.",
+      "reason": "ReferenceDetector refuses to learn a background when people already stand in frame 0 (Lluis tgn, CC BY-SA 4.0).",
       "metricNote": "Usable seconds: 0/79 across frozen test clips (non_empty_calibration)."
     },
     {
@@ -2342,7 +2342,7 @@
       "detector": "motion",
       "tracker": "bytetrack",
       "title": "Handheld camera sway triggers global-change rejection in MOG2",
-      "reason": "Slight camera movement creates >30% foreground pixels, dropping 6 of 7 seconds as unusable.",
+      "reason": "Slight camera movement creates >30% foreground pixels, dropping 6 of 7 seconds (Lluis tgn, CC BY-SA 4.0).",
       "metricNote": "tarragona_queue usable seconds under motion baseline: 1/7."
     },
     {
@@ -2351,17 +2351,17 @@
       "detector": "yolox",
       "tracker": "bytetrack",
       "title": "Heavy occlusion in densely packed outdoor queue",
-      "reason": "Shoulder-to-shoulder overlap at oblique eye-level hides back-row queue members from YOLOX.",
+      "reason": "Shoulder-to-shoulder overlap at oblique eye-level hides rear queue members from YOLOX (Melirius, CC BY-SA 4.0).",
       "metricNote": "minsk_queue_1 Queue MAE: 14.92 people (yolox + bytetrack)."
     },
     {
-      "image": "yolox_plaza_scale_miss.jpg",
-      "clipId": "MOT17-04-FRCNN",
+      "image": "scale_and_surge_diagram.jpg",
+      "clipId": "scale_and_surge_diagram",
       "detector": "yolox",
       "tracker": "bytetrack",
-      "title": "Small distant pedestrians missed and transient influx biases Little's law",
-      "reason": "Overhead plaza scale shrinks distant walkers below 640px detector detail; transient arrival surge inflates W = L / lambda.",
-      "metricNote": "MOT17-04-FRCNN IDF1: 0.562, Wait bias: +59.5 s (non-steady state)."
+      "title": "Distant pedestrian scale loss and Little's law surge overshoot",
+      "reason": "640x640 letterboxing shrinks distant overhead pedestrians to <10 px width, while arrival bursts inflate W = L / lambda far above actual transit dwell (original diagram, MIT).",
+      "metricNote": "Observed on offline MOT17 plaza sequences without redistributing MOT17 pixels."
     }
   ]
 }

@@ -153,7 +153,7 @@ def test_real_benchmark_and_failure_gallery_end_to_end_on_synthetic_fixture(tmp_
     )
     missing_case = FailureCase(
         filename="out_of_range.jpg",
-        clip_id="MOT17-99-FRCNN",
+        clip_id="short_wm",
         detector="motion",
         tracker="bytetrack",
         target_seconds=99.0,
@@ -193,6 +193,79 @@ def test_pixelate_and_anonymize_modify_head_band_in_place() -> None:
     assert np.array_equal(frame, original)
     anonymize_frame_heads(frame, [Box(20.0, 20.0, 70.0, 100.0)], extra_bands=((0.0, 0.0, 0.25, 0.25),))
     assert not np.array_equal(frame[:40, :80], original[:40, :80])
+
+
+def test_failure_gallery_refuses_mot17_pixel_redistribution(tmp_path: Path) -> None:
+    truth_path = tmp_path / "truth.json"
+    truth_path.write_text(
+        json.dumps(
+            {
+                "clips": [
+                    {
+                        "id": "MOT17-04-FRCNN",
+                        "source": "mot17",
+                        "file": "MOT17-04-FRCNN-raw.mp4",
+                        "split": "test",
+                        "polygon": [[0.1, 0.2], [0.9, 0.2], [0.9, 0.9], [0.1, 0.9]],
+                        "exitLine": {"a": [0.7, 0.2], "b": [0.7, 0.9], "serviceSide": "right"},
+                        "lengthsBySecond": {"0": 1},
+                        "events": [],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    mot_case = FailureCase(
+        filename="blocked_mot.jpg",
+        clip_id="MOT17-04-FRCNN",
+        detector="motion",
+        tracker="bytetrack",
+        target_seconds=1.0,
+        title="Should refuse MOT17 frame export",
+        reason="MOT17 cannot be redistributed.",
+        metric_note="Refused",
+    )
+    with pytest.raises(ValueError, match="MOT17"):
+        generate_failure_gallery(
+            tmp_path / "gallery",
+            tmp_path / "results.json",
+            truth_path,
+            root=tmp_path,
+            cases=(mot_case,),
+            person_detector="motion",
+        )
+
+
+def test_default_failure_cases_and_tracked_gallery_omit_mot17() -> None:
+    from queue_analytics.evaluation.failure_gallery import CASES
+
+    assert all(case.clip_id != "MOT17-04-FRCNN" or case.diagram for case in CASES)
+    failures_dir = ROOT / "docs" / "screenshots" / "failures"
+    assert not (failures_dir / "yolox_plaza_scale_miss.jpg").exists()
+
+
+def test_demo_gif_scene_cut_guard_and_closeup_anonymization() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("generate_demo_gif", ROOT / "tools" / "generate_demo_gif.py")
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    steady_a = np.full((90, 160, 3), 40, dtype=np.uint8)
+    steady_b = np.full((90, 160, 3), 48, dtype=np.uint8)
+    cut_frame = np.full((90, 160, 3), 210, dtype=np.uint8)
+    assert mod.is_scene_cut(None, steady_a) is False
+    assert mod.is_scene_cut(steady_a, steady_b) is False
+    assert mod.is_scene_cut(steady_a, cut_frame) is True
+
+    rng = np.random.default_rng(11)
+    closeup = cast(Image, rng.integers(0, 255, size=(120, 160, 3), dtype=np.uint8))
+    before = closeup.copy()
+    anonymize_frame_heads(closeup, [Box(50.0, 5.0, 130.0, 118.0)])
+    assert not np.array_equal(closeup[:60, 40:145], before[:60, 40:145])
 
 
 def test_real_evaluation_and_failure_image_routes(tmp_path: Path) -> None:

@@ -169,6 +169,14 @@ def _draw_overlay(
     cv2.putText(image, status, (10, 19), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (235, 250, 246), 1, cv2.LINE_AA)
 
 
+def is_scene_cut(prev_small: Image | None, curr_small: Image, *, threshold: float = 30.0) -> bool:
+    """Return True when consecutive downscaled frames jump across a shot boundary."""
+    if prev_small is None:
+        return False
+    delta = np.abs(curr_small.astype(np.float32) - prev_small.astype(np.float32))
+    return float(np.mean(delta)) > threshold
+
+
 def generate_gif(out_gif: Path, preview_png: Path | None = None) -> int:
     root = Path.cwd()
     settings = Settings.from_env(root=root)
@@ -186,27 +194,32 @@ def generate_gif(out_gif: Path, preview_png: Path | None = None) -> int:
         confidence=0.30,
         tracker=tracker_for("bytetrack", confidence=0.30),
     )
-    anon_det = detector_for("yolox", settings.model_path, 0.15)
+    anon_det = detector_for("yolox", settings.model_path, 0.12)
     info = probe_video(video, settings.video_limits)
     sx, sy = _WIDTH / info.width, _HEIGHT / info.height
 
     joins, tills, gif_frames = 0, 0, []
-    for step, frame in enumerate(iter_frames(video, settings.video_limits, start=int(19.5 * info.fps), stride=4)):
-        if frame.media_seconds > 26.5 or len(gif_frames) >= 24:
+    prev_small: Image | None = None
+    for step, frame in enumerate(iter_frames(video, settings.video_limits, start=int(20.92 * info.fps), stride=3)):
+        if frame.media_seconds > 25.16 or len(gif_frames) >= 24:
             break
+        raw_small = cast(Image, cv2.resize(frame.image, (_WIDTH, _HEIGHT), interpolation=cv2.INTER_AREA))
+        if is_scene_cut(prev_small, raw_small):
+            break
+        prev_small = raw_small
         result = pipe.accept(frame)
         joins += sum(ev.outcome.value == "ENTERED_QUEUE" for ev in result.reading.events)
         tills += sum(ev.outcome.value == "REACHED_SERVICE" for ev in result.reading.events)
         if step % 2 == 0:
             canvas = cast(Image, frame.image.copy())
             anon = [d.box for d in anon_det.detect(frame).detections]
-            anonymize_frame_heads(canvas, [*[t.box for t in result.tracks], *anon], extra_bands=((0.0, 0.36, 1.0, 0.54),))
+            anonymize_frame_heads(canvas, [*[t.box for t in result.tracks], *anon], extra_bands=((0.0, 0.34, 1.0, 0.55),))
             small = cast(Image, cv2.resize(canvas, (_WIDTH, _HEIGHT), interpolation=cv2.INTER_AREA))
             q_len = result.reading.length if result.reading.length is not None else "-"
             status = f"flying_tiger_queue | YOLOX+ByteTrack | Queue:{q_len} Join:{joins} Till:{tills}"
             _draw_overlay(small, clip, result.tracks, result.in_queue, status, sx, sy)
             gif_frames.append(_quantize_bgr(small))
-            if preview_png is not None and len(gif_frames) == 12:
+            if preview_png is not None and len(gif_frames) == 10:
                 cv2.imwrite(str(preview_png), small)
 
     _write_gif89a(out_gif, gif_frames, delay_cs=22)
@@ -218,6 +231,7 @@ def generate_gif(out_gif: Path, preview_png: Path | None = None) -> int:
 
 if __name__ == "__main__":
     out = Path("docs/screenshots/demo-overlay.gif")
-    sample = Path("docs/screenshots/gif-check-frame.png")
+    sample = Path(".tmp/gif-check-frame.png")
+    sample.parent.mkdir(parents=True, exist_ok=True)
     bytes_written = generate_gif(out, preview_png=sample)
     print(f"wrote {out} ({bytes_written} bytes)")

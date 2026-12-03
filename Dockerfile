@@ -17,8 +17,12 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY backend/pyproject.toml ./backend/pyproject.toml
+COPY backend/requirements.lock.txt ./backend/requirements.lock.txt
 COPY backend/src/ ./backend/src/
-RUN pip install --no-cache-dir ./backend
+RUN python -c "from pathlib import Path; dev={'coverage','httpx2','httpcore2','iniconfig','librt','motmetrics','mypy','mypy_extensions','packaging','pandas','pathspec','pluggy','pygments','pytest','pytest-cov','python-dateutil','ruff','xmltodict'}; lines=[l for l in Path('backend/requirements.lock.txt').read_text().splitlines() if l and l.split('==')[0].lower() not in dev]; Path('/tmp/req-runtime.txt').write_text('\n'.join(lines)+'\n')" \
+    && pip install --no-cache-dir --no-deps -r /tmp/req-runtime.txt \
+    && pip install --no-cache-dir --no-deps ./backend \
+    && rm -f /tmp/req-runtime.txt
 
 COPY --from=web-builder /build/dist ./dist
 COPY tools/fetch_model.py ./tools/fetch_model.py
@@ -26,7 +30,11 @@ COPY tools/fetch_clips.py ./tools/fetch_clips.py
 COPY samples/ ./samples/
 COPY evaluation/results/results.json ./evaluation/results/results.json
 COPY evaluation/results/real-results.json ./evaluation/results/real-results.json
-COPY docs/screenshots/failures/ ./docs/screenshots/failures/
+COPY docs/screenshots/failures/reference_non_empty_reject.jpg \
+     docs/screenshots/failures/motion_global_sway.jpg \
+     docs/screenshots/failures/yolox_dense_occlusion.jpg \
+     docs/screenshots/failures/scale_and_surge_diagram.jpg \
+     ./docs/screenshots/failures/
 
 RUN mkdir -p /app/models /tmp/queue-analytics-demo \
     && python tools/fetch_model.py \
