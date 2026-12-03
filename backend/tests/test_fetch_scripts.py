@@ -2,6 +2,8 @@
 
 import importlib.util
 import json
+import shutil
+import subprocess
 from pathlib import Path
 from types import ModuleType
 
@@ -44,3 +46,23 @@ def test_real_truth_split_is_frozen_and_disjoint() -> None:
     assert by_split["train"]
     assert by_split["test"]
     assert by_split["train"].isdisjoint(by_split["test"])
+
+
+def test_shebang_scripts_have_executable_git_mode() -> None:
+    git = shutil.which("git")
+    assert git is not None
+    listed = subprocess.run(
+        [git, "-C", str(ROOT), "ls-files", "-s", "tools"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    modes = {}
+    for line in listed.stdout.splitlines():
+        meta, path = line.split("\t", 1)
+        modes[path] = meta.split()[0]
+    for path in sorted((ROOT / "tools").glob("*.py")):
+        rel = path.relative_to(ROOT).as_posix()
+        first_line = path.read_text(encoding="utf-8").splitlines()[0]
+        if first_line.startswith("#!"):
+            assert modes.get(rel) == "100755", f"{rel} has shebang but git mode is {modes.get(rel)}"
