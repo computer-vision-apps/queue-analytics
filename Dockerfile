@@ -28,6 +28,7 @@ COPY --from=web-builder /build/dist ./dist
 COPY tools/fetch_model.py ./tools/fetch_model.py
 COPY tools/fetch_clips.py ./tools/fetch_clips.py
 COPY samples/ ./samples/
+COPY evaluation/real_truth.json ./evaluation/real_truth.json
 COPY evaluation/results/results.json ./evaluation/results/results.json
 COPY evaluation/results/real-results.json ./evaluation/results/real-results.json
 COPY docs/screenshots/failures/reference_non_empty_reject.jpg \
@@ -51,6 +52,7 @@ ENV QUEUE_ANALYTICS_MODE=demo \
     QUEUE_ANALYTICS_DATA_DIR=/tmp/queue-analytics-demo \
     QUEUE_ANALYTICS_SAMPLES_DIR=/app/samples \
     QUEUE_ANALYTICS_RESULTS_PATH=/app/evaluation/results/results.json \
+    QUEUE_ANALYTICS_REAL_TRUTH_PATH=/app/evaluation/real_truth.json \
     QUEUE_ANALYTICS_FAILURES_DIR=/app/docs/screenshots/failures \
     QUEUE_ANALYTICS_MODEL_PATH=/app/models/object_detection_yolox_2022nov.onnx \
     QUEUE_ANALYTICS_DEMO_TTL_SECONDS=1800 \
