@@ -19,7 +19,7 @@ Upload checkout footage or run sample clips on CPU to measure queue length, join
 
 ## Quick start
 
-Hosted public demo: `<add public demo URL after deployment>` (see [deployment guide](docs/deploy.md) for Docker Compose + Caddy or Hugging Face Spaces).
+Hosted public demo: not deployed (`QUEUE_ANALYTICS_MODE=demo` setup in [deployment guide](docs/deploy.md)).
 
 Run locally from a clean clone (reachable only from your own computer at `http://127.0.0.1:8020`):
 
@@ -50,26 +50,26 @@ Frames are decoded within strict size and duration limits and sampled at your co
 
 ## Results
 
-Measured on **2026-11-30 UTC** using `python -m queue_analytics.evaluation.real_benchmark --split test --stride 2` (`evaluation/results/real-results.json`, `AMD64 Family 25 Model 116 Stepping 1`, 16 cores CPU-only, Python 3.13.15, OpenCV 4.14.0) across **5 frozen held-out test clips** (79 sampled seconds):
+Measured on **2026-12-03 UTC** (`python -m queue_analytics.evaluation.real_benchmark --split test --stride 2`, `truthHash` `ae843e02a1ee`, `AMD64 Family 25 Model 116 Stepping 1`, 16 CPU cores, Python 3.13.15, OpenCV 4.14.0) across **5 held-out test clips** (79 sampled seconds, 1164 frame steps; pooled observations):
 
-| Detector + Tracker | Usable s | Queue MAE | Till P / R | Dwell MAE (s) | Wait MAE / Bias (s) | IDF1 (MOT17) | p50 / p95 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Motion + Greedy | 72/79 | 12.05 | 0.50 / 0.18 | 11.68 | 6.9 / -5.8 | 0.032 | 17.9 / 49.4 |
-| Motion + ByteTrack | 72/79 | 12.07 | 0.60 / 0.18 | 11.59 | 6.1 / +1.1 | 0.032 | 18.0 / 49.5 |
-| Reference + ByteTrack | 0/79 | — | — / 0.00 | — | — / — | — | 100.5 / 222.8 |
-| YOLOX + Greedy | 79/79 | 8.10 | 0.86 / 0.71 | 0.30 | 22.7 / +22.7 | 0.378 | 93.3 / 180.8 |
-| YOLOX + SORT | 79/79 | 7.88 | 0.93 / 0.76 | 0.16 | 30.3 / +30.3 | 0.404 | 93.5 / 180.7 |
-| **YOLOX + ByteTrack** | **79/79** | **7.08** | **0.92 / 0.71** | **0.13** | **41.5 / +41.5** | **0.449** | **93.8 / 180.9** |
+| Detector + Tracker | Usable s | Queue MAE | Till P / R | Dwell MAE (s) | Entry Wait MAE / Bias | Retro Wait MAE / Bias | IDF1 (MOT17) | Pooled p50 / p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Motion + Greedy | 72/79 | 12.72 | 0.50 / 0.18 | 11.68 | 7.7 / -7.7 (9/9) | 7.2 / -6.2 | 0.045 | 13.3 / 31.1 |
+| Motion + ByteTrack | 72/79 | 12.75 | 0.60 / 0.18 | 11.59 | 12.0 / -5.4 (5/9) | 6.1 / +1.1 | 0.046 | 13.9 / 31.1 |
+| Reference + ByteTrack | 0/79 | — | — / 0.00 | — | — (0/9) | — | 0.000 | 141.7 / 225.2 |
+| YOLOX + Greedy | 79/79 | 8.08 | 1.00 / 0.71 | 0.30 | 24.0 / +24.0 (9/9) | 23.6 / +23.6 | 0.419 | 153.7 / 248.2 |
+| YOLOX + SORT | 79/79 | 7.84 | 1.00 / 0.76 | 0.16 | 31.4 / +31.4 (8/9) | 30.9 / +30.9 | 0.447 | 155.3 / 249.5 |
+| **YOLOX + ByteTrack** | **79/79** | **6.77** | **1.00 / 0.71** | **0.13** | **41.8 / +41.8 (9/9)** | **43.5 / +43.5** | **0.502** | **156.3 / 249.9** |
 
-See [full real evaluation](evaluation/results/real-results.md) (including [failure screenshots](docs/screenshots/failures/)) and separate [synthetic regression results](evaluation/results/results.md).
+> **Label provenance:** MOT17 sequences use independent human bounding boxes (`IDF1`) plus `QueueEngine`-derived queue events; Wikimedia clips use single-author visual 1 s drafts (`unscored` where event labels are absent); independent human queue review is **pending** (blind templates exportable in-app). See [full real evaluation](evaluation/results/real-results.md), [failure screenshots](docs/screenshots/failures/), and separate [synthetic regression results](evaluation/results/results.md).
 
 ## Limitations
 
 - **Oblique occlusion hides rear shoppers:** Shoulder-to-shoulder overlap at eye level raises queue MAE on `minsk_queue_1` to `14.92` even with YOLOX + ByteTrack.
 - **Overhead plaza distance:** Small distant walkers fall below 640 px YOLOX detail on `MOT17-04-FRCNN`.
-- **Non-steady arrival surges break Little's law:** When arrivals outpace exits, `W = L / lambda` over-predicts observed dwell (`+59.5` s bias on `MOT17-04-FRCNN`).
-- **Baseline assumptions:** Fixed reference refuses non-empty initial frames (`0/79` usable seconds), and camera sway causes MOG2 `global_change` drops (`1/7` usable on `tarragona_queue`).
-- **Narrow scope:** Crossing the till line indicates till arrival only; payment completion, face recognition, identity persistence, and staff scoring are excluded.
+- **Non-steady arrival surges break Little's law:** When arrivals outpace exits, `W = L / lambda` over-predicts observed dwell (`+37.4` s entry-time bias / `+59.5` s retrospective exit-time bias on `MOT17-04-FRCNN`).
+- **Pending independent queue-event review:** MOT17 queue events are `QueueEngine`-derived rather than doubly annotated by human reviewers, and Wikimedia clips lack human dwell labels.
+- **Baseline assumptions & scope:** Fixed reference rejects occupied frame 0 (`0/79` usable), camera sway drops MOG2 frames (`1/7` on `tarragona_queue`), and till crossing excludes payment, identity, or staff scoring.
 
 ## Development, documentation, and credits
 

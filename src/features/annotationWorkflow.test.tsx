@@ -175,3 +175,65 @@ it('[EVA-02] records and removes per-second queue length truth and steps clip ti
   await user.click(screen.getByRole('button', { name: 'Forward 1 s' }));
   expect(screen.getByLabelText('Clip second')).toHaveValue(1);
 });
+
+it('[EVA-02] supports blind review mode, custom reviewer name, and run blind-export link', async () => {
+  history.replaceState(null, '', '/?run=run-1');
+  const item = { id: 'note-1', version: 1, actor: 'Alice Chen', createdAt: '2026-12-01T12:00:00Z',
+    outcome: 'ENTERED_QUEUE', mediaSeconds: 2, reason: 'Blind pass join' };
+  let counts: { second: number; length: number; annotator: string; createdAt: string }[] = [];
+  const mock = stubApp({ overrides: {
+    'GET /api/v1/queue-runs/run-1/evaluation': () => json({
+      events: [{ outcome: 'ENTERED_QUEUE', mediaSeconds: 1.5, dwellSeconds: null }],
+    }),
+    'GET /api/v1/queue-runs/run-1/events': () => json({
+      items: [{ outcome: 'LOST', mediaSeconds: 3.0, dwellSeconds: null }], next: null,
+    }),
+    'GET /api/v1/queue-runs/run-1/ground-truth': () => json(counts),
+    'POST /api/v1/queue-runs/run-1/annotations': () => json(item, 201),
+    'PUT /api/v1/queue-runs/run-1/ground-truth/4': () => {
+      const next = { second: 4, length: 6, annotator: 'Alice Chen', createdAt: '2026-12-01T12:01:00Z' };
+      counts = [next];
+      return json(next, 201);
+    },
+  } });
+  const user = userEvent.setup();
+  renderWithContent(<App />);
+  await user.click(screen.getByRole('button', { name: 'Evaluation' }));
+  expect(await screen.findByText(/1.5 s · Joined queue/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Download run blind template (JSON)' })).toHaveAttribute(
+    'href', '/api/v1/evaluation/blind-export?run_id=run-1',
+  );
+
+  await user.click(screen.getByLabelText(/Blind review mode/));
+  expect(screen.queryByText(/1.5 s · Joined queue/)).toBeNull();
+  expect(screen.queryByText(/3 s · Unresolved track loss/)).toBeNull();
+  expect(screen.getByText(/Blind review active/)).toBeVisible();
+
+  await user.type(screen.getByLabelText('Reviewer name (optional)'), 'Alice Chen');
+  await user.type(screen.getByLabelText('Time into clip'), '2');
+  await user.type(screen.getByLabelText('Reason'), 'Blind pass join');
+  await user.click(screen.getByRole('button', { name: 'Save annotation' }));
+
+  const secInput = screen.getByLabelText('Clip second');
+  await user.clear(secInput);
+  await user.type(secInput, '4');
+  const lenInput = screen.getByLabelText('Observed queue length');
+  await user.clear(lenInput);
+  await user.type(lenInput, '6');
+  await user.click(screen.getByRole('button', { name: 'Save second count' }));
+
+  expect(await screen.findByText(/4 s · 6 people/)).toBeVisible();
+  expect(screen.getByText(/\(Alice Chen\)/)).toBeVisible();
+  const postCall = mock.mock.calls.find(
+    ([url, init]) => url === '/api/v1/queue-runs/run-1/annotations' && init?.method === 'POST',
+  );
+  expect(JSON.parse(typeof postCall?.[1]?.body === 'string' ? postCall[1].body : '{}')).toMatchObject({
+    actor: 'Alice Chen',
+  });
+  const putCall = mock.mock.calls.find(
+    ([url, init]) => url === '/api/v1/queue-runs/run-1/ground-truth/4' && init?.method === 'PUT',
+  );
+  expect(JSON.parse(typeof putCall?.[1]?.body === 'string' ? putCall[1].body : '{}')).toMatchObject({
+    annotator: 'Alice Chen',
+  });
+});

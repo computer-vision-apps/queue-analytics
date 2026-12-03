@@ -21,6 +21,8 @@ export function Annotations({ id }: { readonly id: string }): ReactNode {
   const [draft, setDraft] = useState<DraftEvent>();
   const [draftKey, setDraftKey] = useState(0);
   const [reset, setReset] = useState(0);
+  const [blind, setBlind] = useState(false);
+  const [reviewer, setReviewer] = useState('');
   const pickEvent = (seconds: number, outcome: DraftEvent['outcome']): void => {
     setEdit(undefined);
     setDraft({ seconds, outcome });
@@ -34,7 +36,13 @@ export function Annotations({ id }: { readonly id: string }): ReactNode {
     if (!parsed.success || typeof reason !== 'string') return;
     setProblem('');
     setBusy(true);
-    const payload = { mediaSeconds: Number(data.get('time')), outcome: parsed.data, reason };
+    const cleanActor = reviewer.trim();
+    const payload = {
+      mediaSeconds: Number(data.get('time')),
+      outcome: parsed.data,
+      reason,
+      ...(cleanActor ? { actor: cleanActor } : {}),
+    };
     void api.annotate(id, payload, edit).then(() => {
       resource.reload();
       setEdit(undefined);
@@ -45,17 +53,39 @@ export function Annotations({ id }: { readonly id: string }): ReactNode {
   return <section className="surface">
     <h2>{t('adjust.title')}</h2>
     <p>{t('adjust.explainer')}</p>
-    <ResourceState resource={comparison} /><ResourceState resource={observations} />
-    <div className="comparison">
-      <EventList title={t('eval.truth')} events={comparison.data?.events} />
-      <EventList title={t('eval.counter')} events={observations.data?.items} />
-    </div>
+    <ReviewModeBar blind={blind} reviewer={reviewer} exportHref={api.blindExportUrl(id)}
+      onToggleBlind={setBlind} onReviewer={setReviewer} />
+    {blind ? <p className="notice">{t('adjust.blindNotice')}</p> : <>
+      <ResourceState resource={comparison} /><ResourceState resource={observations} />
+      <div className="comparison">
+        <EventList title={t('eval.truth')} events={comparison.data?.events} />
+        <EventList title={t('eval.counter')} events={observations.data?.items} />
+      </div>
+    </>}
     <AnnotationForm key={[edit?.id, edit?.version, draftKey, reset].join(':')}
       edit={edit} draft={draft} busy={busy} problem={problem} onSubmit={submit} onCancel={() => setEdit(undefined)} />
     <ResourceState resource={resource} />
     <AnnotationHistory items={resource.data} onEdit={setEdit} />
-    <GroundTruthLengths id={id} onPickEvent={pickEvent} />
+    <GroundTruthLengths id={id} annotator={reviewer} onPickEvent={pickEvent} />
   </section>;
+}
+
+function ReviewModeBar({ blind, reviewer, exportHref, onToggleBlind, onReviewer }: {
+  readonly blind: boolean; readonly reviewer: string; readonly exportHref: string;
+  readonly onToggleBlind: (next: boolean) => void; readonly onReviewer: (name: string) => void;
+}): ReactNode {
+  const { t } = useContent();
+  return <>
+    <div className="actions">
+      <label className="inline-toggle"><input type="checkbox" checked={blind}
+        onChange={(e) => onToggleBlind(e.currentTarget.checked)} />
+        <span>{t('adjust.blindMode')}</span></label>
+      <a className="download" href={exportHref} download>{t('adjust.blindExport')}</a>
+    </div>
+    <label>{t('adjust.reviewer')}
+      <input type="text" maxLength={80} value={reviewer} onChange={(e) => onReviewer(e.currentTarget.value)} />
+    </label>
+  </>;
 }
 
 function AnnotationForm({ edit, draft, busy, problem, onSubmit, onCancel }: {

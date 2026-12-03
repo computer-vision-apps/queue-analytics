@@ -40,7 +40,7 @@ Code: [`vision/types.py`](../backend/src/queue_analytics/vision/types.py) · [`d
 Camera imagery is a 2D perspective projection of a 3D checkout floor. A person's torso extends upward in image space, while their contact point with the floor stays at `foot = ((x1 + x2) / 2, y2)`. Queue polygons are drawn on the floor plane; using the bounding-box center `((x1 + x2) / 2, (y1 + y2) / 2)` places pedestrians who are standing **below** the polygon edge inside the queue whenever their upper body projects across the floor line, or drops short walkers at the top of the frame.
 
 **Worked example:** On a `640 x 360` camera looking down at `45` degrees (`flying_tiger_queue`), suppose the waiting area spans `y in [0.40, 0.92]` (`144` to `331` px):
-- Pedestrian A walks *behind* the barrier on the back sidewalk (`box = [200, 120, 260, 220]`? Wait: behind is higher up in image `y`! For a passerby walking *in front* closest to the camera, `box = [200, 150, 270, 352]`):
+- Pedestrian A walks *in front* of the barrier closest to the camera (`box = [200, 150, 270, 352]`):
   - **Box center:** `y = (150 + 352) / 2 = 251 px -> 251 / 360 = 0.697` -> **inside** `[0.40, 0.92]` -> false join!
   - **Foot point:** `y2 = 352 px -> 352 / 360 = 0.978` -> **outside** `0.92` -> correctly excluded!
 - Even steeper oblique views amplify height bias: any two shoppers of height `1.55 m` vs `1.90 m` share similar foot floor coordinates while their centers diverge vertically by ~`17%` of box height.
@@ -95,7 +95,7 @@ Single-threshold trackers (`score >= 0.30`) face a hard tradeoff: lowering the t
 **Worked effect from measured test evaluation (`evaluation/results/real-results.md`):**
 Suppose Shopper `#4` stands partially behind `#3` at `t = 5 s` and YOLOX scores `#4` at `0.21` while a poster scores `0.19`:
 - SORT drops `#4` (`0.21 < 0.30`), expires the track after `max_age` frames, and assigns a new ID `#19` later (ID switch, lost dwell).
-- ByteTrack links active `#4` to the `0.21` box via Pass 2 (`IoU = 0.62 >= 0.25`) while ignoring the poster (`0.19`, unmatched, never initialized). On the held-out test split, switching SORT -> ByteTrack raised MOT17 IDF1 (`0.404 -> 0.449`) and lowered Queue MAE (`7.88 -> 7.08`).
+- ByteTrack links active `#4` to the `0.21` box via Pass 2 (`IoU = 0.62 >= 0.25`) while ignoring the poster (`0.19`, unmatched, never initialized). On the held-out test split, switching SORT -> ByteTrack raised pooled MOT17 IDF1 (`0.447 -> 0.502`) and lowered pooled Queue MAE (`7.84 -> 6.77`).
 
 ## 6. Little's law and its steady-state assumption
 
@@ -105,13 +105,13 @@ In queueing theory, a stable stationary queue obeys:
 
 `W = L / lambda`
 
-where `L` is the long-run average number in queue, `lambda` is the average arrival rate, and `W` is expected waiting time. `estimate_wait` approximates this at clip time `t` using instantaneous queue length `L` and rolling join rate `lambda` (joins within `[t - window, t]`), hiding the estimate (`wait_seconds = None`) whenever data is `stale`, `elapsed < window` (`insufficient_window`), or `lambda < 0.5 joins/min` (`low_arrival_rate`).
+where `L` is the long-run average number in queue, `lambda` is the average arrival rate, and `W` is expected waiting time. `estimate_wait` approximates this at clip time `t` using instantaneous queue length `L` and rolling join rate `lambda` (joins within `[t - window, t]`), returning no numeric wait estimate (`wait_seconds = None`) whenever data is `stale`, `elapsed < window` (`insufficient_window`), or `lambda < 0.5 joins/min` (`low_arrival_rate`).
 
 **Worked examples:**
 - **Steady checkout flow:** `L = 6` people waiting, `3` people join over the trailing `60 s` window (`lambda = 3 / 60 = 0.05` people/s):
   `W = 6 / 0.05 = 120.0 s` (`2.0 min`).
-- **Why bursts break Little's law (`MOT17-04-FRCNN`):** Suppose a crowd of `L = 20` walks into the frame during the last `10 s` before any exits occur, giving `lambda = 4 / 60 = 0.067` people/s while actual walking transit time across the box is only `~12 s`:
-  `W = 20 / 0.067 = 300 s`, inflating predicted wait far above reality (measured test bias on `MOT17-04-FRCNN`: **`+59.5 s`**).
+- **Why bursts break Little's law (`MOT17-04-FRCNN`):** Suppose a crowd of `L = 20` walks into the frame during the last `10 s` before any exits occur, giving `lambda = 4 / 60 = 0.067` people/s while actual walking transit time across the box is only `~14 s`:
+  `W = 20 / 0.067 = 300 s`, inflating predicted wait far above reality (measured test bias on `MOT17-04-FRCNN`: **`+37.4 s` at entry time / `+59.5 s` at exit time**).
 
 ## 7. Observed dwell vs predicted wait
 
@@ -121,7 +121,7 @@ Although both are reported in seconds, observed dwell and Little's law answer fu
 
 | Quantity | How it is computed | Who is included | Real test result (`YOLOX + ByteTrack`) |
 | --- | --- | --- | --- |
-| **Observed dwell** (`p50` / `p90`) | Actual measured duration `t_till - t_join` for matched crossings | Only **completed** tracks seen **both** entering outside->inside and crossing the directed till segment | **`0.13 s` Dwell MAE** vs ground-truth completed trips |
-| **Predicted wait** (Little's law) | Ratio `L / lambda` from current headcount and recent join rate | **All current** queued people (`L`), extrapolated assuming future service matches recent arrivals | **`41.5 s` Wait MAE (`+41.5 s` bias)** on short/non-steady test clips |
+| **Observed dwell** (`p50` / `p90`) | Actual measured duration `t_till - t_join` for matched crossings | Only **completed** tracks seen **both** entering outside->inside and crossing the directed till segment | **`0.13 s` Dwell MAE** vs matched completed trips |
+| **Predicted wait** (Little's law) | Ratio `L / lambda` from current headcount and recent join rate | **All current** queued people (`L`), extrapolated assuming future service matches recent arrivals | **`41.8 s` entry-time MAE (`+41.8 s` bias, `9/9`)**; **`43.5 s` retrospective exit-time MAE (`+43.5 s` bias)** |
 
 Because short clips and slow lines censor people who are still waiting when the video ends (or tracks broken mid-queue), observed dwell stays empty (`—`) until the first shopper completes the full line—whereas Little's law renders immediately once `lambda >= 0.5 joins/min` and warns operators whenever steady-state assumptions fail.

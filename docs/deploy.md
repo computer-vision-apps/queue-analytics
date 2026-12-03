@@ -14,7 +14,7 @@ You can deploy Smart Checkout Queue Analytics in public demo mode (`QUEUE_ANALYT
 
 Measured CPU inference timings from [`evaluation/results/real-results.md`](../evaluation/results/real-results.md) on held-out real clips (`YOLOX-s` at 640x640 input with `frameStride=2` + `ByteTrack`, ONNX Runtime CPU):
 
-- **Latency:** `93.8 ms` p50, `180.9 ms` p95 per processed frame step on a desktop AMD64 CPU (no GPU required).
+- **Latency:** `156.3 ms` pooled p50, `249.9 ms` pooled p95 per processed frame step across `1164` steps on a desktop AMD64 CPU (no GPU required).
 - **Recommended container resources:** `2` vCPU cores and `2 GB` RAM (`onnxruntime`, headless OpenCV, NumPy/SciPy, plus temporary decoded frame and upload buffers — no PyTorch installed).
 
 ## Local build status

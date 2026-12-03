@@ -38,7 +38,7 @@ Before registering any clip, remove audio streams and embedded device metadata (
 ffmpeg -i raw-clip.mp4 -an -map_metadata -1 -c:v copy clean-clip.mp4
 ```
 
-Place clips inside your local `data/staged/` directory (never commit video files to Git), record the SHA-256 digest and consent date in [dataset-register.md](dataset-register.md), and annotate per-second queue lengths plus join, leave, and till-arrival timestamps in the **Evaluation** tab.
+Place clips inside your local `data/staged/` directory (never commit video files to Git), record the SHA-256 digest and consent date in [dataset-register.md](dataset-register.md), export a blank template via **Download run blind template (JSON)** (or `/api/v1/evaluation/blind-export`) with **Blind review mode** enabled, and annotate per-second queue lengths plus join, leave, and till-arrival timestamps in the **Evaluation** tab without inspecting predictions first.
 
 ## Train and test split
 

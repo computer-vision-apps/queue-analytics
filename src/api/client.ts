@@ -60,13 +60,16 @@ export function createApi(fetchImpl: typeof fetch = (input, init) => fetch(input
     },
     groundTruth: (id: string, signal: AbortSignal) =>
       http.read(z.array(groundTruthLengthSchema), runPath(id) + '/ground-truth', { signal }),
-    setGroundTruth: (id: string, second: number, length: number) =>
-      http.read(groundTruthLengthSchema, `${runPath(id)}/ground-truth/${second}`, {
-        method: 'PUT', body: { second, length },
-      }),
+    setGroundTruth: (id: string, second: number, length: number, annotator?: string) => http.read(
+      groundTruthLengthSchema, `${runPath(id)}/ground-truth/${second}`,
+      { method: 'PUT', body: annotator?.trim() ? { second, length, annotator: annotator.trim() } : { second, length } },
+    ),
     deleteGroundTruth: (id: string, second: number) =>
       http.send(`${runPath(id)}/ground-truth/${second}`, { method: 'DELETE' }),
     evaluation: (signal: AbortSignal) => http.read(evaluationSchema, `${root}/evaluation/results`, { signal }),
+    blindExportUrl: (runId?: string, split: 'train' | 'test' = 'test') => (runId
+      ? `${root}/evaluation/blind-export?run_id=${encodeURIComponent(runId)}`
+      : `${root}/evaluation/blind-export?split=${split}`),
   };
 }
 

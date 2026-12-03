@@ -52,25 +52,60 @@ export const timelineSchema = z.object({
   joinCount: z.number(), reachedTill: z.number(), leftUnserved: z.number(), lost: z.number(),
 });
 export type Timeline = z.infer<typeof timelineSchema>;
+const outcomeCountsSchema = z.object({ tp: z.number().int(), fp: z.number().int(), fn: z.number().int() });
 export const realMatrixRowSchema = z.object({
   detector: detectorSchema,
   tracker: trackerSchema,
   clipsEvaluated: z.number().int(),
   usableSeconds: z.number().int(),
   totalSeconds: z.number().int(),
+  frameSteps: z.number().int().optional(),
   lengthMae: z.number().nullable(),
   joinPrecision: z.number().nullable(),
   joinRecall: z.number().nullable(),
+  joinCounts: outcomeCountsSchema.optional(),
   leavePrecision: z.number().nullable(),
   leaveRecall: z.number().nullable(),
+  leaveCounts: outcomeCountsSchema.optional(),
   tillPrecision: z.number().nullable(),
   tillRecall: z.number().nullable(),
+  tillCounts: outcomeCountsSchema.optional(),
   dwellMaeSeconds: z.number().nullable(),
+  dwellBiasSeconds: z.number().nullable().optional(),
+  dwellMatched: z.number().int().optional(),
+  truthDwellSamples: z.number().int().optional(),
+  timestampMaeSeconds: z.number().nullable().optional(),
+  timestampBiasSeconds: z.number().nullable().optional(),
+  tillTimestampMaeSeconds: z.number().nullable().optional(),
+  timestampMatched: z.number().int().optional(),
+  arrivalRateMaePerMin: z.number().nullable().optional(),
+  arrivalRateBiasPerMin: z.number().nullable().optional(),
+  arrivalRateClips: z.number().int().optional(),
+  entryWaitMaeSeconds: z.number().nullable().optional(),
+  entryWaitBiasSeconds: z.number().nullable().optional(),
+  entryWaitSamples: z.number().int().optional(),
+  entryWaitEligible: z.number().int().optional(),
+  entryWaitAvailability: z.number().nullable().optional(),
+  retrospectiveWaitMaeSeconds: z.number().nullable().optional(),
+  retrospectiveWaitBiasSeconds: z.number().nullable().optional(),
+  retrospectiveWaitSamples: z.number().int().optional(),
+  retrospectiveWaitEligible: z.number().int().optional(),
   waitMaeSeconds: z.number().nullable(),
   waitBiasSeconds: z.number().nullable(),
   idf1: z.number().nullable(),
+  motGtDetections: z.number().int().optional(),
   p50Ms: z.number(),
   p95Ms: z.number(),
+});
+export const provenanceMatrixRowSchema = realMatrixRowSchema.extend({
+  group: z.string(),
+  label: z.string(),
+});
+export const realProvenanceSchema = z.object({
+  humanQueueReview: z.string(),
+  humanTrajectories: z.array(z.string()),
+  derivedQueueEvents: z.array(z.string()),
+  uncheckedVisualDrafts: z.array(z.string()),
 });
 export const failureGalleryItemSchema = z.object({
   image: z.string(),
@@ -84,10 +119,13 @@ export const failureGalleryItemSchema = z.object({
 export const realEvaluationSchema = z.object({
   environment: z.object({ cpu: z.string(), logicalCores: z.number(), opencv: z.string() }),
   split: z.string(),
+  provenance: realProvenanceSchema.optional(),
   matrix: z.array(realMatrixRowSchema),
+  provenanceBreakdown: z.array(provenanceMatrixRowSchema).optional(),
   failureGallery: z.array(failureGalleryItemSchema),
 });
 export type RealMatrixRow = z.infer<typeof realMatrixRowSchema>;
+export type ProvenanceMatrixRow = z.infer<typeof provenanceMatrixRowSchema>;
 export type FailureGalleryItem = z.infer<typeof failureGalleryItemSchema>;
 export type RealEvaluation = z.infer<typeof realEvaluationSchema>;
 export const evaluationSchema = z.object({
@@ -104,6 +142,7 @@ export const observedEventSchema = z.object({
 });
 export const annotationInput = observedEventSchema.pick({ mediaSeconds: true, outcome: true }).extend({
   reason: z.string(),
+  actor: z.string().optional(),
 });
 export const annotationSchema = annotationInput.extend({
   id: z.string(), version: z.number(), actor: z.string(), createdAt: z.string(),

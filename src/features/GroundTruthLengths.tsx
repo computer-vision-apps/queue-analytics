@@ -17,10 +17,11 @@ const QUICK_KEYS: Record<string, QuickOutcome> = {
 
 interface Props {
   readonly id: string;
+  readonly annotator?: string;
   readonly onPickEvent: (second: number, outcome: QuickOutcome) => void;
 }
 
-export function GroundTruthLengths({ id, onPickEvent }: Props): ReactNode {
+export function GroundTruthLengths({ id, annotator, onPickEvent }: Props): ReactNode {
   const { t, has } = useContent();
   const resource = useResource((signal) => api.groundTruth(id, signal), id);
   const [second, setSecond] = useState(0);
@@ -71,7 +72,10 @@ export function GroundTruthLengths({ id, onPickEvent }: Props): ReactNode {
       onTimeUpdate={(e) => setSecond(Math.floor(e.currentTarget.currentTime))} /> : null}
     <StepBar second={second} onJump={jump} onPick={(outcome) => onPickEvent(second, outcome)} />
     <LengthForm second={second} length={length} busy={busy} onJump={jump} onLength={setLength}
-      onSubmit={(e) => { e.preventDefault(); runMutation(() => api.setGroundTruth(id, second, length)); }} />
+      onSubmit={(e) => {
+        e.preventDefault();
+        runMutation(() => api.setGroundTruth(id, second, length, annotator));
+      }} />
     {problem ? <StatusMessage kind="error">{problem}</StatusMessage> : null}
     <ResourceState resource={resource} />
     <LengthList items={resource.data} busy={busy}
@@ -121,6 +125,7 @@ function LengthList({ items, onRemove, busy }: {
   if (items?.length === 0) return <p>{t('adjust.lengthEmpty')}</p>;
   return <ul>{items?.map((item) => <li key={item.second}>
     {t('adjust.lengthEntry', { second: item.second, length: item.length })}
+    {item.annotator !== 'local operator' ? <span>{` (${item.annotator})`}</span> : null}
     <button type="button" disabled={busy} onClick={() => onRemove(item.second)}>
       {t('adjust.deleteLength', { second: item.second })}
     </button>

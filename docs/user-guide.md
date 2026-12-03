@@ -90,9 +90,9 @@ sequenceDiagram
 **How to use it:**
 1. Set **Arrival-rate window (seconds)** (`10`–`600`, default `60` s) when saving the queue in **Queue setup**.
 2. View **Estimated wait (Little's law)** and the **Rolling arrival rate** line under **Run estimates** on **Monitor**.
-**What you see:** Estimated wait in seconds, or a clear reason explaining why the estimate is hidden (for example `Estimated wait hidden: arrival rate is near zero in the recent window.`).
-**How it works:** [`estimate_wait`](../backend/src/queue_analytics/domain/summary.py) counts joins in the trailing `[t - window, t]` interval to compute `λ` and hides `W` whenever freshness is stale, elapsed time is too short, or `λ < 0.5` joins/min.
-**Limits:** Little's law assumes steady state where arrivals match departures over the window; during sudden crowd rushes it strongly over-predicts actual wait (`+59.5` s bias on `MOT17-04-FRCNN`).
+**What you see:** Estimated wait in seconds, or a clear reason explaining why the estimate is unavailable (for example `Estimated wait unavailable: arrival rate is near zero in the recent window.`).
+**How it works:** [`estimate_wait`](../backend/src/queue_analytics/domain/summary.py) counts joins in the trailing `[t - window, t]` interval to compute `λ` and leaves `W` unavailable whenever freshness is stale, elapsed time is too short, or `λ < 0.5` joins/min.
+**Limits:** Little's law assumes steady state where arrivals match departures over the window; during sudden crowd rushes it strongly over-predicts actual wait (`+37.4` s entry-time bias and `+59.5` s retrospective exit-time bias on `MOT17-04-FRCNN`).
 
 ## 7. History chart, table, and CSV export
 
@@ -108,27 +108,29 @@ sequenceDiagram
 
 ## 8. Annotating a clip
 
-**What it does:** Lets you load a local video in the browser, record exact second-by-second headcount truth, and save append-only event revisions (`Joined queue`, `Reached till`, `Left by another edge`, `Unresolved track loss`) separate from the counter's predictions.
-**When to use it:** Build evaluation labels for new camera angles or document why the counter missed an event.
+**What it does:** Lets you load a local video in the browser, record exact second-by-second headcount truth, and save append-only event revisions (`Joined queue`, `Reached till`, `Left by another edge`, `Unresolved track loss`) separate from the counter's predictions, including a blind-review workflow with exportable templates.
+**When to use it:** Build independent evaluation labels for new camera angles without seeing model predictions, or document why the counter missed an event.
 **How to use it:**
-1. Open the **Evaluation** tab, pick a run under **Run**, and scroll to **Per-second queue length truth** and **Review annotations**.
-2. Select a local clip in **Local video for review (stays in browser)** and step using **Back 1 s** / **Forward 1 s**, or press keyboard shortcuts **`J`** (**Mark join**), **`L`** (**Mark side exit**), and **`T`** (**Mark till arrival**).
-3. Enter **Observed queue length** and click **Save second count**, or record an event reason and click **Save annotation** (or **Revise annotation** to add an immutable revision).
-**What you see:** Saved per-second lengths listed chronologically and versioned revision notes (`Revision 1`, `Revision 2`, ...).
-**How it works:** Local HTML video never leaves your browser in the annotation viewer; structured timestamp counts and versioned notes write to separate SQLite tables via [`backend/src/queue_analytics/api/evaluation.py`](../backend/src/queue_analytics/api/evaluation.py).
-**Limits:** Annotations stay separate from automated predictions and do not automatically re-train YOLOX or re-score historical charts.
+1. Open the **Evaluation** tab, pick a run under **Run**, and scroll to **Review annotations** and **Per-second queue length truth**.
+2. Optionally check **Blind review mode (hide predictions and scripted truth)**, enter **Reviewer name (optional)** (`actor` / `annotator`), or click **Download run blind template (JSON)** (`GET /api/v1/evaluation/blind-export?run_id={id}`) to capture offline blind labels without predictions.
+3. Select a local clip in **Local video for review (stays in browser)** and step using **Back 1 s** / **Forward 1 s**, or press keyboard shortcuts **`J`** (**Mark join**), **`L`** (**Mark side exit**), and **`T`** (**Mark till arrival**).
+4. Enter **Observed queue length** and click **Save second count**, or record an event reason and click **Save annotation** (or **Revise annotation** to add an immutable revision).
+**What you see:** Saved per-second lengths listed chronologically (showing custom reviewer names when set) and versioned revision notes (`Revision 1`, `Revision 2`, ...), while scripted events and counter predictions stay hidden when **Blind review mode** is checked.
+**How it works:** Local HTML video never leaves your browser in the annotation viewer; structured timestamp counts (`annotator`), versioned notes (`actor`), and run/split blind JSON exports use separate SQLite tables and read-only clip geometry via [`backend/src/queue_analytics/api/evaluation.py`](../backend/src/queue_analytics/api/evaluation.py).
+**Limits:** Annotations stay separate from automated predictions and do not automatically overwrite `evaluation/real_truth.json` or re-score historical charts.
 
 ## 9. Evaluation page and failure examples
 
-**What it does:** Displays the held-out real test-split matrix across detector and tracker pairs alongside pixelated real failure screenshots, clearly separated from synthetic regression fixtures.
-**When to use it:** Check measured accuracy, event precision/recall, IDF1, dwell/wait error, and CPU runtime before picking a detector/tracker combination.
+**What it does:** Displays the held-out real test-split matrix and provenance split (`MOT17` derived vs `Wikimedia` drafts) alongside pixelated real failure screenshots and an original scale/surge schematic, clearly separated from synthetic regression fixtures.
+**When to use it:** Check measured accuracy, event P/R, event timing error, arrival-rate error, dwell error, entry-time vs retrospective Little's law wait error, IDF1, and pooled CPU runtime before picking a detector/tracker combination.
 **How to use it:**
 1. Open the **Evaluation** tab without needing an active run selected.
-2. Compare rows in **Real-world test-split evaluation** (`Queue MAE`, `Join P / R`, `Till P / R`, `Dwell MAE`, `Wait MAE / bias`, `IDF1`, `p50 / p95 ms`) and inspect the four **Real failure gallery** cards directly underneath.
-3. Scroll further down to inspect **Synthetic regression fixtures (not real-world accuracy)** if verifying software regression checks.
-**What you see:** Real evaluation tables (`YOLOX + ByteTrack` at `7.08` MAE and `0.449` IDF1), pixelated real failure frames, and separate synthetic fixture metrics. ![Evaluation tab screenshot](screenshots/evaluation.png)
-**How it works:** [`backend/src/queue_analytics/evaluation/real_benchmark.py`](../backend/src/queue_analytics/evaluation/real_benchmark.py) and [`failure_gallery.py`](../backend/src/queue_analytics/evaluation/failure_gallery.py) write `evaluation/results/real-results.json` and pixelate heads before serving via `/api/v1/evaluation/results` and `/api/v1/evaluation/failures/{filename}`.
-**Limits:** Static benchmark files reflect the frozen held-out test split and CPU hardware listed in the report header rather than every future store layout.
+2. Read the **Label provenance** banner (`MOT17` boxes with derived events vs unchecked `Wikimedia` 1 s drafts; human queue review `pending`) and optionally click **Download test-split blind template (JSON)**.
+3. Compare rows in **Real-world test-split evaluation** (`Frames`, `Usable (s)`, `Queue MAE`, `Join P / R`, `Till P / R`, `Event time MAE (s)`, `Arrival MAE (/min)`, `Dwell MAE (s)`, `Entry wait MAE / bias (Avail)`, `Retro wait MAE / bias`, `IDF1`, `p50 / p95 ms`), inspect **Provenance split (MOT17 derived vs Wikimedia draft)**, and review the four **Real failure gallery** cards directly underneath.
+4. Scroll further down to inspect **Synthetic regression fixtures (not real-world accuracy)** if verifying software regression checks.
+**What you see:** Pooled real evaluation tables (`YOLOX + ByteTrack` at `6.77` Queue MAE, `1.00 / 0.71` Till P/R, `0.13 s` Dwell MAE, `41.8 s` entry wait MAE across `9/9` completed entrants, `0.502` MOT17 IDF1), pixelated real failure frames plus schematic diagram, and separate synthetic fixture metrics. ![Evaluation tab screenshot](screenshots/evaluation.png)
+**How it works:** [`backend/src/queue_analytics/evaluation/real_benchmark.py`](../backend/src/queue_analytics/evaluation/real_benchmark.py) and [`failure_gallery.py`](../backend/src/queue_analytics/evaluation/failure_gallery.py) write `evaluation/results/real-results.json` and pixelate heads before serving via `/api/v1/evaluation/results`, `/api/v1/evaluation/blind-export`, and `/api/v1/evaluation/failures/{filename}`.
+**Limits:** Static benchmark files reflect the frozen held-out test split and CPU hardware listed in the report header rather than every future store layout, and independent human queue review remains **pending**.
 
 ## 10. Deleting runs, queues, and local backups
 

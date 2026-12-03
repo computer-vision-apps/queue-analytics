@@ -96,6 +96,11 @@ it('[EVA-01] shows real-world test evaluation and labels synthetic fixtures sepa
   await user.click(screen.getByRole('button', { name: 'Evaluation' }));
   expect(await screen.findByRole('heading', { name: 'Real-world test-split evaluation' })).toBeVisible();
   expect(screen.getByRole('table', { name: 'Real-world detector and tracker benchmark matrix' })).toBeVisible();
+  expect(screen.getByRole('table', { name: 'Provenance split (MOT17 derived vs Wikimedia draft)' })).toBeVisible();
+  expect(screen.getByText(/Independent human queue-event review: pending/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Download test-split blind template (JSON)' })).toHaveAttribute(
+    'href', '/api/v1/evaluation/blind-export?split=test',
+  );
   expect(screen.getByText(/Heavy occlusion in densely packed outdoor queue/)).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Synthetic regression fixtures (not real-world accuracy)' })).toBeVisible();
   expect(screen.getByText(/Synthetic CPU/)).toBeVisible();
@@ -196,5 +201,5 @@ it('shows measured CPU latency percentiles and Little law wait states cleanly', 
   renderWithContent(<App />);
   await screen.findByText('Estimated queue length');
   expect(screen.queryByText(/CPU frame processing time/)).toBeNull();
-  expect(screen.getByText(/arrival rate is near zero in the recent window/)).toBeVisible();
+  expect(screen.getByText(/Estimated wait unavailable: arrival rate is near zero in the recent window/)).toBeVisible();
 });

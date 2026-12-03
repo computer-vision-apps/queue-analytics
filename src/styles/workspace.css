@@ -93,6 +93,7 @@ button.primary, .download { background: var(--accent); color: var(--accent-ink);
 .badge-link { color: var(--quiet); }
 .chart { display: block; width: 100%; height: 9rem; background: var(--wash); fill: var(--accent); border-radius: .35rem; }
 .scroll-table { overflow: auto; max-height: 24rem; max-width: 100%; margin: 1rem 0; }
+.scroll-table th, .scroll-table td { overflow-wrap: normal; white-space: nowrap; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: start; padding: .55rem .5rem; border-block-end: 1px solid var(--edge); }
 .confirm, .status-message { padding: .5rem; border-inline-start: 3px solid var(--accent); }
