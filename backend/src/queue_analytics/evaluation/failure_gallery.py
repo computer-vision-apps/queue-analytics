@@ -302,7 +302,14 @@ def generate_failure_gallery(
     if results_json.is_file():
         data = json.loads(results_json.read_text(encoding="utf-8"))
         data["failureGallery"] = items
-        results_json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        with results_json.open("w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(data, indent=2) + "\n")
+        md_path = results_json.with_suffix(".md")
+        if md_path.is_file():
+            from queue_analytics.evaluation.real_report import render_real_markdown
+
+            with md_path.open("w", encoding="utf-8", newline="\n") as handle:
+                handle.write(render_real_markdown(data))
     return items
 
 

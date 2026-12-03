@@ -80,3 +80,4 @@ class Annotation(Payload):
     mediaSeconds: float = Field(ge=0, le=1800)
     outcome: Literal["ENTERED_QUEUE", "REACHED_SERVICE", "LEFT_UNSERVED", "LOST"]
     reason: str = Field(min_length=1, max_length=300)
+    actor: str = Field(default="local operator", min_length=1, max_length=80)

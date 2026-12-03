@@ -201,7 +201,16 @@
           "outcome": "LOST",
           "dwell": null
         }
-      ]
+      ],
+      "labelProvenance": {
+        "trajectories": "human_mot17",
+        "queueLengths": "derived_from_human_tracks",
+        "events": "derived_from_human_tracks",
+        "eventsAnnotated": true,
+        "tillAnnotated": true,
+        "dwellAnnotated": true,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "MOT17-02-FRCNN",
@@ -504,7 +513,16 @@
           "outcome": "LOST",
           "dwell": null
         }
-      ]
+      ],
+      "labelProvenance": {
+        "trajectories": "human_mot17",
+        "queueLengths": "derived_from_human_tracks",
+        "events": "derived_from_human_tracks",
+        "eventsAnnotated": true,
+        "tillAnnotated": true,
+        "dwellAnnotated": true,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "MOT17-04-FRCNN",
@@ -857,7 +875,16 @@
           "outcome": "LOST",
           "dwell": null
         }
-      ]
+      ],
+      "labelProvenance": {
+        "trajectories": "human_mot17",
+        "queueLengths": "derived_from_human_tracks",
+        "events": "derived_from_human_tracks",
+        "eventsAnnotated": true,
+        "tillAnnotated": true,
+        "dwellAnnotated": true,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "caracas_bank_queue",
@@ -913,7 +940,16 @@
         "28": 14,
         "29": 14
       },
-      "events": []
+      "events": [],
+      "labelProvenance": {
+        "trajectories": "absent",
+        "queueLengths": "author_visual_draft",
+        "events": "absent",
+        "eventsAnnotated": false,
+        "tillAnnotated": false,
+        "dwellAnnotated": false,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "guatire_store_line",
@@ -966,7 +1002,16 @@
         "34": 10,
         "35": 9
       },
-      "events": []
+      "events": [],
+      "labelProvenance": {
+        "trajectories": "absent",
+        "queueLengths": "author_visual_draft",
+        "events": "absent",
+        "eventsAnnotated": false,
+        "tillAnnotated": false,
+        "dwellAnnotated": false,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "nawaka_food_line",
@@ -1021,7 +1066,16 @@
         "57": 9,
         "58": 10
       },
-      "events": []
+      "events": [],
+      "labelProvenance": {
+        "trajectories": "absent",
+        "queueLengths": "author_visual_draft",
+        "events": "absent",
+        "eventsAnnotated": false,
+        "tillAnnotated": false,
+        "dwellAnnotated": false,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "flying_tiger_queue",
@@ -1080,7 +1134,16 @@
           "outcome": "REACHED_SERVICE",
           "dwell": null
         }
-      ]
+      ],
+      "labelProvenance": {
+        "trajectories": "absent",
+        "queueLengths": "author_visual_draft",
+        "events": "author_visual_draft_partial",
+        "eventsAnnotated": false,
+        "tillAnnotated": true,
+        "dwellAnnotated": false,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "tarragona_queue",
@@ -1134,7 +1197,16 @@
         "31": 8,
         "32": 7
       },
-      "events": []
+      "events": [],
+      "labelProvenance": {
+        "trajectories": "absent",
+        "queueLengths": "author_visual_draft",
+        "events": "absent",
+        "eventsAnnotated": false,
+        "tillAnnotated": false,
+        "dwellAnnotated": false,
+        "humanQueueReview": "pending"
+      }
     },
     {
       "id": "minsk_queue_1",
@@ -1193,7 +1265,16 @@
         "10": 18,
         "11": 18
       },
-      "events": []
+      "events": [],
+      "labelProvenance": {
+        "trajectories": "absent",
+        "queueLengths": "author_visual_draft",
+        "events": "absent",
+        "eventsAnnotated": false,
+        "tillAnnotated": false,
+        "dwellAnnotated": false,
+        "humanQueueReview": "pending"
+      }
     }
   ]
 }

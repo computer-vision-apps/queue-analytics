@@ -90,6 +90,7 @@ class Settings:
     demo_rate_limit_window_seconds: float = 60.0
     demo_max_concurrent_uploads: int = 2
     demo_clips_dir: Path | None = None
+    real_truth_path: Path | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None, *, root: Path | None = None) -> "Settings":
@@ -120,6 +121,9 @@ class Settings:
             ),
             model_path=Path(
                 read.text("QUEUE_ANALYTICS_MODEL_PATH", str(base / "models" / "object_detection_yolox_2022nov.onnx"))
+            ),
+            real_truth_path=Path(
+                read.text("QUEUE_ANALYTICS_REAL_TRUTH_PATH", str(base / "evaluation" / "real_truth.json"))
             ),
             max_concurrent_sessions=read.integer("QUEUE_ANALYTICS_MAX_CONCURRENT_SESSIONS", 2, 1, 8),
             max_sessions=read.integer("QUEUE_ANALYTICS_MAX_SESSIONS", 1000, 1, 100_000),

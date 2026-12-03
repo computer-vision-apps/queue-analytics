@@ -8,13 +8,14 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header, Response
+from fastapi import APIRouter, Header, Query, Response
 from fastapi import Path as ApiPath
 from fastapi.responses import FileResponse
 from pydantic import Field
 
 from queue_analytics.api.errors import ApiError
 from queue_analytics.api.present import stamp
+from queue_analytics.evaluation.blind_export import build_blind_template, build_run_blind_template
 from queue_analytics.service.config import Annotation, Payload, QueueConfig, ResourceId
 from queue_analytics.service.runner import Runners
 from queue_analytics.store.repo import found
@@ -30,6 +31,7 @@ class GroundTruthLength(Payload):
 
     second: int = Field(ge=0, le=10800, description="Clip time in whole seconds")
     length: int = Field(ge=0, le=500, description="Observed number of people in the queue")
+    annotator: str = Field(default="local operator", min_length=1, max_length=80)
 
 
 def _read(path: Path) -> Any:
@@ -67,6 +69,30 @@ def _annotation_context(workers: Runners, run: str, payload: Annotation) -> None
         raise ApiError(422, "validation_failed", "annotation lies outside the clip")
 
 
+def _load_results_payload(path: Path) -> Any:
+    baseline = _read(path)
+    for folder in ("sealed", "model-comparison"):
+        artifact = path.parent / folder / "results.json"
+        if artifact.is_file():
+            rows = _read(artifact)["scenes"]
+            baseline["scenes"].extend(
+                row for row in rows if folder == "sealed" or row["experiment"].endswith("stride 4")
+            )
+    real_path = path.parent / "real-results.json"
+    if real_path.is_file():
+        baseline["realEvaluation"] = _read(real_path)
+    return baseline
+
+
+def _build_blind_payload(workers: Runners, split: str | None, run_id: ResourceId | None) -> dict[str, Any]:
+    if run_id is not None:
+        record = workers.repo.run(run_id)
+        config = QueueConfig.model_validate_json(record["config"])
+        return build_run_blind_template(workers.resolve_clip(config.sourceId), config)
+    truth_path = workers.settings.real_truth_path or (workers.settings.results_path.parent.parent / "real_truth.json")
+    return build_blind_template(_read(truth_path), split=split)
+
+
 def evaluation_routes(workers: Runners) -> APIRouter:
     router = APIRouter()
     router.include_router(_annotation_routes(workers))
@@ -74,19 +100,22 @@ def evaluation_routes(workers: Runners) -> APIRouter:
 
     @router.get("/evaluation/results")
     def results() -> Any:
-        path = workers.settings.results_path
-        baseline = _read(path)
-        for folder in ("sealed", "model-comparison"):
-            artifact = path.parent / folder / "results.json"
-            if artifact.is_file():
-                rows = _read(artifact)["scenes"]
-                baseline["scenes"].extend(
-                    row for row in rows if folder == "sealed" or row["experiment"].endswith("stride 4")
-                )
-        real_path = path.parent / "real-results.json"
-        if real_path.is_file():
-            baseline["realEvaluation"] = _read(real_path)
-        return baseline
+        return _load_results_payload(workers.settings.results_path)
+
+    @router.get("/evaluation/blind-export")
+    def blind_export(
+        split: Annotated[str | None, Query(pattern=r"^(train|test)$")] = None,
+        run_id: ResourceId | None = None,
+    ) -> Response:
+        payload = _build_blind_payload(workers, split, run_id)
+        return Response(
+            json.dumps(payload, indent=2) + "\n",
+            media_type="application/json",
+            headers={
+                "Content-Disposition": 'attachment; filename="blind-annotation-template.json"',
+                "Cache-Control": "no-store",
+            },
+        )
 
     @router.get("/evaluation/failures/{filename}")
     def failure_image(filename: str) -> FileResponse:
@@ -163,10 +192,11 @@ def _ground_truth_routes(workers: Runners) -> APIRouter:
             if existing is None and count >= _MAX_LENGTH_ANNOTATIONS:
                 raise ApiError(429, "limit_reached", "ground-truth annotation capacity reached")
             db.execute(
-                """INSERT INTO ground_truth_lengths(id, run_id, second, length, created)
-                VALUES(?,?,?,?,?)
-                ON CONFLICT(run_id, second) DO UPDATE SET length=excluded.length, created=excluded.created""",
-                (uuid.uuid4().hex, run, payload.second, payload.length, time.time()),
+                """INSERT INTO ground_truth_lengths(id, run_id, second, length, annotator, created)
+                VALUES(?,?,?,?,?,?)
+                ON CONFLICT(run_id, second) DO UPDATE SET
+                length=excluded.length, annotator=excluded.annotator, created=excluded.created""",
+                (uuid.uuid4().hex, run, payload.second, payload.length, payload.annotator, time.time()),
             )
             row = db.execute(
                 "SELECT second, length, annotator, created FROM ground_truth_lengths WHERE run_id=? AND second=?",
@@ -228,9 +258,9 @@ def _annotation_routes(workers: Runners) -> APIRouter:
                     raise ApiError(412, "version_conflict", "annotation changed")
                 version = last + 1
             db.execute(
-                """INSERT INTO evaluation_annotations(id,run_id,version,seconds,outcome,reason,created)
-                VALUES(?,?,?,?,?,?,?)""",
-                (item, run, version, payload.mediaSeconds, payload.outcome, payload.reason, time.time()),
+                """INSERT INTO evaluation_annotations(id,run_id,version,seconds,outcome,reason,actor,created)
+                VALUES(?,?,?,?,?,?,?,?)""",
+                (item, run, version, payload.mediaSeconds, payload.outcome, payload.reason, payload.actor, time.time()),
             )
             return found(
                 db.execute("SELECT * FROM evaluation_annotations WHERE id=? AND version=?", (item, version)).fetchone()

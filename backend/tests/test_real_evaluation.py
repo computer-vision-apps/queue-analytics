@@ -69,28 +69,101 @@ def test_real_benchmark_event_wait_and_markdown_aggregation() -> None:
     assert wait_bias is not None
     assert _wait_errors(truth, second_lengths={}, join_times=[]) == (None, None, 0)
 
-    clip_row: dict[str, Any] = {
+    from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
+
+    entry_res = _entry_wait_errors(truth, second_lengths={2: 1, 10: 5}, join_times=[1.0, 4.0, 8.0])
+    assert entry_res["eligible"] == 1
+    assert entry_res["samples"] == 1
+    assert entry_res["availability"] == pytest.approx(1.0)
+    assert entry_res["biasSeconds"] == pytest.approx(-6.0)
+    assert entry_res["maeSeconds"] == pytest.approx(6.0)
+    assert matched["timestampMaeSeconds"] == pytest.approx(0.35)
+    assert matched["dwellMatched"] == 1
+
+    clip_a: dict[str, Any] = {
         "scene": "clip_a",
         "split": "test",
+        "source": "real_clips",
         "detector": "yolox",
         "tracker": "bytetrack",
         "experiment": "yolox + bytetrack",
         "usableSamples": 10,
         "sampledSeconds": 10,
+        "frameSteps": 20,
+        "stepMs": [10.0] * 19 + [100.0],
+        "lengthErrors": [1.0] * 10,
+        "dwellErrors": [1.5],
+        "dwellSignedErrors": [-1.5],
+        "truthDwellSamples": 1,
+        "timestampAbsErrors": [0.2, 0.5],
+        "timestampSignedErrors": [-0.2, 0.5],
+        "tillTimestampAbsErrors": [0.5],
+        "entryWaitAbsErrors": [6.0],
+        "entryWaitSignedErrors": [-6.0],
+        "entryWaitEligible": 1,
+        "retroWaitAbsErrors": [8.7],
+        "retroWaitSignedErrors": [8.7],
+        "retroWaitEligible": 1,
+        "eventsScored": True,
+        "tillScored": True,
         "events": matched["events"],
-        "lengthMae": 1.25,
+        "lengthMae": 1.0,
         "dwellMaeSeconds": 1.5,
-        "waitMaeSeconds": 2.0,
-        "waitBiasSeconds": -2.0,
+        "waitMaeSeconds": 8.7,
+        "waitBiasSeconds": 8.7,
+        "entryWaitMaeSeconds": 6.0,
+        "entryWaitBiasSeconds": -6.0,
+        "entryWaitSamples": 1,
+        "entryWaitAvailability": 1.0,
+        "retrospectiveWaitMaeSeconds": 8.7,
+        "retrospectiveWaitBiasSeconds": 8.7,
+        "retrospectiveWaitSamples": 1,
+        "predArrivalRatePerMin": 3.0,
+        "truthArrivalRatePerMin": 6.0,
+        "arrivalRateErrorPerMin": -3.0,
+        "timestampMaeSeconds": 0.35,
+        "timestampBiasSeconds": 0.15,
         "idf1": 0.75,
-        "p50Ms": 45.0,
-        "p95Ms": 60.0,
+        "gtDetections": 40,
+        "p50Ms": 10.0,
+        "p95Ms": 14.5,
     }
-    matrix_row = _aggregate_combo([clip_row], "yolox", "bytetrack")
-    assert matrix_row["lengthMae"] == pytest.approx(1.25)
+    clip_b: dict[str, Any] = {
+        **clip_a,
+        "scene": "clip_b",
+        "usableSamples": 2,
+        "sampledSeconds": 2,
+        "frameSteps": 2,
+        "stepMs": [90.0, 90.0],
+        "lengthErrors": [4.0, 4.0],
+        "dwellErrors": [],
+        "dwellSignedErrors": [],
+        "truthDwellSamples": 0,
+        "timestampAbsErrors": [],
+        "timestampSignedErrors": [],
+        "tillTimestampAbsErrors": [],
+        "entryWaitAbsErrors": [],
+        "entryWaitSignedErrors": [],
+        "entryWaitEligible": 0,
+        "retroWaitAbsErrors": [],
+        "retroWaitSignedErrors": [],
+        "retroWaitEligible": 0,
+        "idf1": None,
+        "gtDetections": 0,
+        "p50Ms": 90.0,
+        "p95Ms": 90.0,
+    }
+    matrix_row = _aggregate_combo([clip_a, clip_b], "yolox", "bytetrack")
+    # Pooled across 22 frames ([10]*19 + [90, 90, 100]), NOT unweighted clip mean (10+90)/2 = 50.
+    assert matrix_row["p50Ms"] == pytest.approx(10.0)
+    assert matrix_row["p95Ms"] == pytest.approx(90.0)
+    # Pooled length MAE across 12 usable seconds ((10*1 + 2*4)/12 = 1.5), NOT unweighted (1+4)/2 = 2.5.
+    assert matrix_row["lengthMae"] == pytest.approx(1.5)
+    assert matrix_row["entryWaitMaeSeconds"] == pytest.approx(6.0)
+    assert matrix_row["retrospectiveWaitMaeSeconds"] == pytest.approx(8.7)
     assert matrix_row["idf1"] == pytest.approx(0.75)
     env = {"cpu": "TestCPU", "logicalCores": 8, "python": "3.13", "opencv": "4.14", "date": "2026-11-30"}
-    md = _to_markdown({"environment": env, "matrix": [matrix_row], "clips": [clip_row]})
+    md = _to_markdown({"environment": env, "matrix": [matrix_row], "clips": [clip_a]})
     assert "## Detector by Tracker Summary" in md
     assert "yolox + bytetrack" in md
 
@@ -266,6 +339,116 @@ def test_demo_gif_scene_cut_guard_and_closeup_anonymization() -> None:
     before = closeup.copy()
     anonymize_frame_heads(closeup, [Box(50.0, 5.0, 130.0, 118.0)])
     assert not np.array_equal(closeup[:60, 40:145], before[:60, 40:145])
+
+
+def test_blind_export_cli_and_route_omit_predictions_and_draft_truth(tmp_path: Path) -> None:
+    from queue_analytics.evaluation.blind_export import build_blind_template
+    from queue_analytics.evaluation.blind_export import main as blind_main
+
+    truth_path = ROOT / "evaluation" / "real_truth.json"
+    truth = json.loads(truth_path.read_text(encoding="utf-8"))
+    template = build_blind_template(truth, split="test")
+    assert template["humanReviewStatus"] == "pending"
+    assert len(template["clips"]) == 5
+    for clip in template["clips"]:
+        assert clip["events"] == []
+        assert clip["eventsAnnotated"] is None
+        assert clip["dwellAnnotated"] is None
+        assert clip["lengthsBySecond"]
+        assert all(v is None for v in clip["lengthsBySecond"].values())
+
+    out_file = tmp_path / "blind.json"
+    assert blind_main(["--truth", str(truth_path), "--split", "test", "--out", str(out_file)]) == 0
+    assert json.loads(out_file.read_text(encoding="utf-8")) == template
+
+    results = tmp_path / "results.json"
+    results.write_text(
+        json.dumps({"environment": {"cpu": "CPU", "logicalCores": 4, "opencv": "4.14"}, "scenes": []}),
+        encoding="utf-8",
+    )
+    settings = Settings.from_env(
+        {
+            "QUEUE_ANALYTICS_DATA_DIR": str(tmp_path / "db"),
+            "QUEUE_ANALYTICS_RESULTS_PATH": str(results),
+            "QUEUE_ANALYTICS_REAL_TRUTH_PATH": str(truth_path),
+        },
+        root=ROOT,
+    )
+    with TestClient(create_app(settings), base_url="http://127.0.0.1:8020") as client:
+        resp = client.get(f"{URL}/evaluation/blind-export?split=test")
+        assert resp.status_code == 200
+        assert "blind-annotation-template.json" in resp.headers["content-disposition"]
+        assert resp.json()["clips"][0]["events"] == []
+        assert all(v is None for v in resp.json()["clips"][0]["lengthsBySecond"].values())
+
+        queue = client.post(
+            f"{URL}/queues",
+            json={
+                "sourceId": "orderly",
+                "name": "Blind QA",
+                "timezone": "UTC",
+                "detector": "frozen",
+                "roiPolygon": [
+                    {"x": 0.24, "y": 0.53},
+                    {"x": 0.80, "y": 0.53},
+                    {"x": 0.80, "y": 0.92},
+                    {"x": 0.24, "y": 0.92},
+                ],
+                "exitLine": {"a": {"x": 0.80, "y": 0.52}, "b": {"x": 0.80, "y": 0.93}, "serviceSide": "left"},
+            },
+        ).json()
+        run_resp = client.post(
+            f"{URL}/queue-runs",
+            json={"queueId": queue["id"], "clipId": "orderly", "speed": 32},
+        ).json()
+        run_id = run_resp["id"]
+        run_blind = client.get(f"{URL}/evaluation/blind-export?run_id={run_id}")
+        assert run_blind.status_code == 200
+        assert run_blind.json()["clips"][0]["id"] == "orderly"
+        assert run_blind.json()["clips"][0]["events"] == []
+        assert all(v is None for v in run_blind.json()["clips"][0]["lengthsBySecond"].values())
+
+
+def test_absent_event_labels_are_unscored_and_provenance_groups_separate(tmp_path: Path) -> None:
+    _write_test_clip(tmp_path / "data" / "wikimedia" / "unannotated.mp4", frames=16)
+    truth_path = tmp_path / "truth.json"
+    truth_path.write_text(
+        json.dumps(
+            {
+                "clips": [
+                    {
+                        "id": "unannotated",
+                        "source": "wikimedia",
+                        "file": "unannotated.mp4",
+                        "split": "test",
+                        "startSeconds": 0.0,
+                        "endSeconds": 1.0,
+                        "polygon": [[0.1, 0.2], [0.9, 0.2], [0.9, 0.9], [0.1, 0.9]],
+                        "exitLine": {"a": [0.7, 0.2], "b": [0.7, 0.9], "serviceSide": "right"},
+                        "lengthsBySecond": {"0": 1},
+                        "events": [],
+                        "labelProvenance": {
+                            "trajectories": "absent",
+                            "queueLengths": "author_visual_draft",
+                            "events": "absent",
+                            "eventsAnnotated": False,
+                            "tillAnnotated": False,
+                            "dwellAnnotated": False,
+                            "humanQueueReview": "pending",
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    payload = run_benchmark(truth_path, tmp_path / "out", split="test", stride=1, detectors=("motion",), root=tmp_path)
+    assert payload["provenance"]["humanQueueReview"] == "pending"
+    assert payload["clips"][0]["eventsScored"] is False
+    assert payload["clips"][0]["events"]["LEFT_UNSERVED"]["scored"] is False
+    assert payload["clips"][0]["events"]["LEFT_UNSERVED"]["fp"] == 0
+    assert payload["matrix"][0]["leavePrecision"] is None
+    assert payload["provenanceBreakdown"][0]["group"] == "wikimedia_draft"
 
 
 def test_real_evaluation_and_failure_image_routes(tmp_path: Path) -> None:
