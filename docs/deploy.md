@@ -20,7 +20,7 @@ Measured CPU inference timings from [`evaluation/results/real-results.md`](../ev
 ## Local build status
 
 > [!NOTE]
-> `docker build` and `docker compose up` were **not run** on this workstation because Docker Desktop / daemon is not installed in the verification environment. Validate the image build cleanly before publishing to production infrastructure.
+> Multi-stage `docker build` and single-container smoke checks were verified locally via WSL `Ubuntu-24.04` (`Docker 29.1.3`) on a `2` vCPU / `2 GB` limit with `--tmpfs`: `1.08 GB` non-root (`appuser`) image with zero MOT17 assets, `3.9 s` to `/health/ready`, `85.4 MiB` idle memory, and `245.6 MiB` memory during ONNX YOLOX-s inference (`/api/v1/evaluation/results`, `/api/v1/evaluation/blind-export?split=test`, and `scale_and_surge_diagram.jpg` returned `200`; `yolox_plaza_scale_miss.jpg` returned `404`). Live multi-host `docker compose up` + Caddy TLS against a public domain remains unverified until provisioned.
 
 ## Option A: Small Linux VPS with Docker Compose and Caddy (recommended)
 
@@ -33,7 +33,7 @@ Use this option when you want predictable CPU performance, HTTPS termination, an
    cd queue-analytics
    QUEUE_ANALYTICS_ALLOWED_HOSTS=queue-demo.example.com docker compose up -d --build
    ```
-   *(Not run here — Docker unavailable on this machine.)*
+   *(For local port mapping on another host port such as `127.0.0.1:18020:8020`, include `127.0.0.1:18020` in `QUEUE_ANALYTICS_ALLOWED_HOSTS`.)*
 3. **Terminate TLS with Caddy** (`/etc/caddy/Caddyfile`):
    ```caddyfile
    queue-demo.example.com {
