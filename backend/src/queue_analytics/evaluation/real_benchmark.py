@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import hashlib
 import json
+import math
 import statistics
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -18,6 +20,7 @@ from queue_analytics.domain.engine import Frame, Observation, Outcome, QueueEngi
 from queue_analytics.domain.geometry import EntrySide, OrientedLine, Point
 from queue_analytics.domain.summary import estimate_wait, observed_dwell
 from queue_analytics.evaluation.environment import describe
+from queue_analytics.evaluation.failure_gallery import catalog_entries
 from queue_analytics.evaluation.mot_eval import load_mot17_truth, summarize_accumulator, update_accumulator
 from queue_analytics.evaluation.real_report import render_real_markdown
 from queue_analytics.settings import Settings
@@ -73,6 +76,7 @@ class _ComboAccum:
     seen_seconds: set[int]
     length_errors: list[float]
     second_lengths: dict[int, int]
+    readings: list[tuple[float, int]]
     events: list[Transition]
     step_ms: list[float]
     acc: Any | None
@@ -202,9 +206,23 @@ def _finalize_matches(
     }
 
 
+# A headcount may inform an entry-time forecast only if it was observed at or before the entry, and is no older
+# than this. One second matches the resolution the per-second queue-length comparison always used.
+_ENTRY_READING_MAX_AGE_S = 1.0
+
+
+def _latest_reading(readings: Sequence[tuple[float, int]], entry_s: float) -> int | None:
+    """Headcount from the latest reading observed in [entry_s - max age, entry_s]; later readings are ignored."""
+    index = bisect.bisect_right(readings, (entry_s, math.inf)) - 1
+    if index < 0:
+        return None
+    seen_s, length = readings[index]
+    return length if entry_s - seen_s <= _ENTRY_READING_MAX_AGE_S else None
+
+
 def _wait_eval(
     truth_events: Sequence[dict[str, Any]],
-    second_lengths: dict[int, int],
+    length_at: Callable[[float], int | None],
     join_times: list[float],
     *,
     at_entry: bool,
@@ -222,7 +240,7 @@ def _wait_eval(
         query_s = (
             float(raw_entry) if raw_entry is not None else max(0.0, exit_s - float(true_dwell))
         ) if at_entry else exit_s
-        wait = estimate_wait("live", second_lengths.get(int(query_s)), query_s, join_times, window_seconds=60.0)
+        wait = estimate_wait("live", length_at(query_s), query_s, join_times, window_seconds=60.0)
         if wait.wait_seconds is not None:
             diff = wait.wait_seconds - float(true_dwell)
             abs_err.append(abs(diff))
@@ -239,17 +257,22 @@ def _wait_eval(
 
 
 def _entry_wait_errors(
-    truth_events: Sequence[dict[str, Any]], second_lengths: dict[int, int], join_times: list[float]
+    truth_events: Sequence[dict[str, Any]], readings: Sequence[tuple[float, int]], join_times: list[float]
 ) -> dict[str, Any]:
-    """Forecast wait at each completed entrant's entry timestamp and compare to their final observed dwell."""
-    return _wait_eval(truth_events, second_lengths, join_times, at_entry=True)
+    """Forecast wait at each completed entrant's entry timestamp and compare to their final observed dwell.
+
+    ``readings`` are (observed seconds, headcount) in time order. Only a reading at or before the entry (and within
+    the freshness limit) is used; arrivals with no such reading stay eligible but are unavailable. Arrival-rate joins
+    are already limited to the 60 s ending at the entry by ``estimate_wait``.
+    """
+    return _wait_eval(truth_events, lambda entry_s: _latest_reading(readings, entry_s), join_times, at_entry=True)
 
 
 def _wait_errors(
     truth_events: Sequence[dict[str, Any]], second_lengths: dict[int, int], join_times: list[float]
 ) -> tuple[float | None, float | None, int]:
-    """Retrospective Little's law error evaluated when an entrant exits at the till."""
-    retro = _wait_eval(truth_events, second_lengths, join_times, at_entry=False)
+    """Retrospective Little's law error evaluated when an entrant exits at the till, from that second's headcount."""
+    retro = _wait_eval(truth_events, lambda exit_s: second_lengths.get(int(exit_s)), join_times, at_entry=False)
     return retro["maeSeconds"], retro["biasSeconds"], retro["samples"]
 
 
@@ -301,6 +324,8 @@ def _step_combo_frame(
     reading = state.engine.accept(Frame(frame.index, frame.media_seconds, obs, detected.usable))
     state.step_ms.append(d_ms + 1_000.0 * (time.perf_counter() - t0))
     state.events.extend(reading.events)
+    if reading.length is not None:
+        state.readings.append((frame.media_seconds, reading.length))
     sec = int(frame.media_seconds)
     if sec in state.by_second and sec not in state.seen_seconds and reading.length is not None:
         state.seen_seconds.add(sec)
@@ -339,7 +364,7 @@ def _evaluate_combo(clip: dict[str, Any], cached: CachedPass, spec: ComboSpec) -
     engine = QueueEngine(_clip_rules(clip))
     acc = mm.MOTAccumulator(auto_id=True) if spec.mot_truth is not None else None
     by_second = {int(k): int(v) for k, v in clip["lengthsBySecond"].items()}
-    state = _ComboAccum(spec, tracker, engine, by_second, set(), [], {}, [], [], acc)
+    state = _ComboAccum(spec, tracker, engine, by_second, set(), [], {}, [], [], [], acc)
     for frame, detected, d_ms in zip(cached.frames, cached.detections, cached.det_ms, strict=True):
         _step_combo_frame(frame, detected, d_ms, state)
     state.events.extend(engine.finish())
@@ -353,8 +378,8 @@ def _build_clip_row(
     truth_events = clip.get("events", [])
     matched = _match_events(state.events, truth_events, annotated_outcomes=_annotated_outcomes(prov))
     join_times = [e.seconds for e in state.events if e.outcome is Outcome.ENTERED_QUEUE]
-    entry_wait = _wait_eval(truth_events, state.second_lengths, join_times, at_entry=True)
-    retro_wait = _wait_eval(truth_events, state.second_lengths, join_times, at_entry=False)
+    entry_wait = _entry_wait_errors(truth_events, state.readings, join_times)
+    retro_wait = _wait_eval(truth_events, lambda s: state.second_lengths.get(int(s)), join_times, at_entry=False)
     pred_rate, truth_rate, rate_err = _arrival_rate_stats(
         clip, join_times, truth_events, join_annotated=bool(prov.get("eventsAnnotated"))
     )
@@ -573,7 +598,7 @@ def run_benchmark(
         "matrix": matrix,
         "provenanceBreakdown": _provenance_summary(raw_rows, detectors),
         "clips": [_public_clip_row(r) for r in raw_rows],
-        "failureGallery": [],
+        "failureGallery": catalog_entries(settings.failures_dir),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "real-results.json").open("w", encoding="utf-8", newline="\n") as handle:

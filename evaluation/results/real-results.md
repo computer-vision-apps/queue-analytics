@@ -1,7 +1,7 @@
 # Real Test-Split Evaluation
 
 CPU: AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD (16 logical cores). Python 3.13.15, OpenCV 4.14.0.
-Measurement UTC: 2026-12-03T05:26:49+00:00. Frozen test split from `evaluation/real_truth.json`.
+Measurement UTC: 2026-12-04T07:11:00+00:00. Frozen test split from `evaluation/real_truth.json`.
 
 ## Label Provenance and Review Status
 
@@ -16,88 +16,88 @@ All percentiles (`p50`/`p95 ms`), Queue MAE, Dwell MAE, Entry Wait MAE/Bias, and
 
 | Detector | Tracker | Usable s | Frames | Queue MAE | Join P/R | Till P/R | Timestamp MAE | Arrival MAE | Dwell MAE | Entry Wait MAE/Bias (Avail) | Retro Wait MAE/Bias | IDF1 | Pooled p50/p95 ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| motion | greedy | 72/79 | 1164 | 12.722 | 0.500/0.389 | 0.500/0.176 | 1.090 | 4.07 | 11.678 | 7.733/-7.733 (9/9) | 7.222/-6.200 | 0.045 | 13.3/31.1 |
-| motion | sort | 72/79 | 1164 | 12.806 | 0.571/0.222 | 0.600/0.176 | 1.019 | 10.71 | 11.589 | 11.953/-5.420 (5/9) | 8.927/-1.740 | 0.045 | 13.7/31.1 |
-| motion | bytetrack | 72/79 | 1164 | 12.750 | 0.571/0.222 | 0.600/0.176 | 1.019 | 10.71 | 11.589 | 11.953/-5.420 (5/9) | 6.127/+1.060 | 0.046 | 13.9/31.1 |
-| reference | greedy | 0/79 | 1164 | - | -/0.000 | -/0.000 | - | 18.00 | - | - (0/9) | -/- | 0.000 | 141.8/225.2 |
-| reference | sort | 0/79 | 1164 | - | -/0.000 | -/0.000 | - | 18.00 | - | - (0/9) | -/- | 0.000 | 141.7/225.2 |
-| reference | bytetrack | 0/79 | 1164 | - | -/0.000 | -/0.000 | - | 18.00 | - | - (0/9) | -/- | 0.000 | 141.7/225.2 |
-| yolox | greedy | 79/79 | 1164 | 8.076 | 0.727/0.444 | 1.000/0.706 | 0.271 | 13.07 | 0.300 | 24.033/+24.033 (9/9) | 23.600/+23.600 | 0.419 | 153.7/248.2 |
-| yolox | sort | 79/79 | 1164 | 7.835 | 1.000/0.444 | 1.000/0.765 | 0.108 | 8.57 | 0.158 | 31.375/+31.375 (8/9) | 30.900/+30.900 | 0.447 | 155.3/249.5 |
-| yolox | bytetrack | 79/79 | 1164 | 6.772 | 0.800/0.444 | 1.000/0.706 | 0.223 | 11.57 | 0.133 | 41.789/+41.789 (9/9) | 43.478/+43.478 | 0.502 | 156.3/249.9 |
+| motion | greedy | 72/79 | 1164 | 12.722 | 0.500/0.389 | 0.500/0.176 | 1.090 | 4.07 | 11.678 | 7.733/-7.733 (9/9) | 7.222/-6.200 | 0.045 | 8.0/16.7 |
+| motion | sort | 72/79 | 1164 | 12.806 | 0.571/0.222 | 0.600/0.176 | 1.019 | 10.71 | 11.589 | 11.953/-5.420 (5/9) | 8.927/-1.740 | 0.045 | 8.2/16.7 |
+| motion | bytetrack | 72/79 | 1164 | 12.750 | 0.571/0.222 | 0.600/0.176 | 1.019 | 10.71 | 11.589 | 11.953/-5.420 (5/9) | 6.127/+1.060 | 0.046 | 8.2/16.7 |
+| reference | greedy | 0/79 | 1164 | - | -/0.000 | -/0.000 | - | 18.00 | - | - (0/9) | -/- | 0.000 | 74.9/80.1 |
+| reference | sort | 0/79 | 1164 | - | -/0.000 | -/0.000 | - | 18.00 | - | - (0/9) | -/- | 0.000 | 74.9/80.1 |
+| reference | bytetrack | 0/79 | 1164 | - | -/0.000 | -/0.000 | - | 18.00 | - | - (0/9) | -/- | 0.000 | 74.9/80.1 |
+| yolox | greedy | 79/79 | 1164 | 8.076 | 0.727/0.444 | 1.000/0.706 | 0.271 | 13.07 | 0.300 | 22.389/+22.389 (9/9) | 23.600/+23.600 | 0.419 | 74.6/78.9 |
+| yolox | sort | 79/79 | 1164 | 7.835 | 1.000/0.444 | 1.000/0.765 | 0.108 | 8.57 | 0.158 | 28.288/+28.288 (8/9) | 30.900/+30.900 | 0.447 | 74.7/79.1 |
+| yolox | bytetrack | 79/79 | 1164 | 6.772 | 0.800/0.444 | 1.000/0.706 | 0.223 | 11.57 | 0.133 | 37.956/+37.956 (9/9) | 43.478/+43.478 | 0.502 | 75.0/79.3 |
 
 ## Breakdown by Label Provenance
 
 | Source group | Combination | Usable s | Queue MAE | Till P/R | Entry Wait MAE/Bias | IDF1 | Pooled p50/p95 ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| MOT17 (human boxes + QueueEngine-derived labels) | motion + greedy | 55/55 | 11.909 | 0.500/0.188 | 7.733/-7.733 | 0.045 | 12.9/18.5 |
-| MOT17 (human boxes + QueueEngine-derived labels) | motion + sort | 55/55 | 12.018 | 0.600/0.188 | 11.953/-5.420 | 0.045 | 13.3/18.8 |
-| MOT17 (human boxes + QueueEngine-derived labels) | motion + bytetrack | 55/55 | 11.945 | 0.600/0.188 | 11.953/-5.420 | 0.046 | 13.5/19.4 |
-| MOT17 (human boxes + QueueEngine-derived labels) | reference + greedy | 0/55 | - | -/0.000 | -/- | 0.000 | 137.1/216.1 |
-| MOT17 (human boxes + QueueEngine-derived labels) | reference + sort | 0/55 | - | -/0.000 | -/- | 0.000 | 137.1/216.1 |
-| MOT17 (human boxes + QueueEngine-derived labels) | reference + bytetrack | 0/55 | - | -/0.000 | -/- | 0.000 | 137.1/216.1 |
-| MOT17 (human boxes + QueueEngine-derived labels) | yolox + greedy | 55/55 | 6.673 | 1.000/0.750 | 24.033/+24.033 | 0.419 | 154.4/229.3 |
-| MOT17 (human boxes + QueueEngine-derived labels) | yolox + sort | 55/55 | 6.436 | 1.000/0.812 | 31.375/+31.375 | 0.447 | 155.8/231.0 |
-| MOT17 (human boxes + QueueEngine-derived labels) | yolox + bytetrack | 55/55 | 5.291 | 1.000/0.750 | 41.789/+41.789 | 0.502 | 157.2/234.2 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | motion + greedy | 17/24 | 15.353 | -/0.000 | -/- | - | 17.1/50.0 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | motion + sort | 17/24 | 15.353 | -/0.000 | -/- | - | 17.1/50.5 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | motion + bytetrack | 17/24 | 15.353 | -/0.000 | -/- | - | 17.1/50.8 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | reference + greedy | 0/24 | - | -/0.000 | -/- | - | 150.4/248.9 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | reference + sort | 0/24 | - | -/0.000 | -/- | - | 150.4/248.9 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | reference + bytetrack | 0/24 | - | -/0.000 | -/- | - | 150.4/248.9 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | yolox + greedy | 24/24 | 11.292 | -/0.000 | -/- | - | 151.4/284.0 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | yolox + sort | 24/24 | 11.042 | -/0.000 | -/- | - | 152.6/286.6 |
-| Wikimedia (unchecked visual 1s drafts; no dwell truth) | yolox + bytetrack | 24/24 | 10.167 | -/0.000 | -/- | - | 153.8/284.9 |
+| MOT17 (human boxes + QueueEngine-derived labels) | motion + greedy | 55/55 | 11.909 | 0.500/0.188 | 7.733/-7.733 | 0.045 | 7.8/8.7 |
+| MOT17 (human boxes + QueueEngine-derived labels) | motion + sort | 55/55 | 12.018 | 0.600/0.188 | 11.953/-5.420 | 0.045 | 7.9/8.9 |
+| MOT17 (human boxes + QueueEngine-derived labels) | motion + bytetrack | 55/55 | 11.945 | 0.600/0.188 | 11.953/-5.420 | 0.046 | 7.9/8.9 |
+| MOT17 (human boxes + QueueEngine-derived labels) | reference + greedy | 0/55 | - | -/0.000 | -/- | 0.000 | 74.3/79.7 |
+| MOT17 (human boxes + QueueEngine-derived labels) | reference + sort | 0/55 | - | -/0.000 | -/- | 0.000 | 74.3/79.7 |
+| MOT17 (human boxes + QueueEngine-derived labels) | reference + bytetrack | 0/55 | - | -/0.000 | -/- | 0.000 | 74.3/79.7 |
+| MOT17 (human boxes + QueueEngine-derived labels) | yolox + greedy | 55/55 | 6.673 | 1.000/0.750 | 22.389/+22.389 | 0.419 | 74.5/79.2 |
+| MOT17 (human boxes + QueueEngine-derived labels) | yolox + sort | 55/55 | 6.436 | 1.000/0.812 | 28.288/+28.288 | 0.447 | 74.6/79.4 |
+| MOT17 (human boxes + QueueEngine-derived labels) | yolox + bytetrack | 55/55 | 5.291 | 1.000/0.750 | 37.956/+37.956 | 0.502 | 75.0/79.6 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | motion + greedy | 17/24 | 15.353 | -/0.000 | -/- | - | 9.7/30.8 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | motion + sort | 17/24 | 15.353 | -/0.000 | -/- | - | 9.8/31.0 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | motion + bytetrack | 17/24 | 15.353 | -/0.000 | -/- | - | 9.7/30.9 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | reference + greedy | 0/24 | - | -/0.000 | -/- | - | 76.2/81.3 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | reference + sort | 0/24 | - | -/0.000 | -/- | - | 76.2/81.3 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | reference + bytetrack | 0/24 | - | -/0.000 | -/- | - | 76.2/81.3 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | yolox + greedy | 24/24 | 11.292 | -/0.000 | -/- | - | 74.7/78.6 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | yolox + sort | 24/24 | 11.042 | -/0.000 | -/- | - | 74.8/78.7 |
+| Wikimedia (unchecked visual 1s drafts; no dwell truth) | yolox + bytetrack | 24/24 | 10.167 | -/0.000 | -/- | - | 74.9/78.9 |
 
 ## Per-Clip Results and Denominators
 
 | Clip | Combination | Usable s | Frames | Queue MAE | Till TP/FP/FN | Ts MAE (n) | Rate Pred/Truth | Dwell MAE (n/N) | Entry Wait (n/N) | Retro Wait | IDF1 (gtBoxes) | p50/p95 ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| MOT17-02-FRCNN | motion + greedy | 20/20 | 300 | 6.850 | 0/0/9 | - (0) | 9.0/12.0 | - (0/4) | 4.175/-4.175 (4/4) | 4.200/-1.900 | 0.003 (9289) | 12.3/14.7 |
-| MOT17-02-FRCNN | motion + sort | 20/20 | 300 | 7.000 | 0/0/9 | - (0) | 6.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.003 (9289) | 12.6/15.2 |
-| MOT17-02-FRCNN | motion + bytetrack | 20/20 | 300 | 7.000 | 0/0/9 | - (0) | 6.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.003 (9289) | 12.6/15.3 |
-| MOT17-02-FRCNN | reference + greedy | 0/20 | 300 | - | 0/0/9 | - (0) | 0.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.000 (9289) | 119.4/173.9 |
-| MOT17-02-FRCNN | reference + sort | 0/20 | 300 | - | 0/0/9 | - (0) | 0.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.000 (9289) | 119.4/173.9 |
-| MOT17-02-FRCNN | reference + bytetrack | 0/20 | 300 | - | 0/0/9 | - (0) | 0.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.000 (9289) | 119.4/173.9 |
-| MOT17-02-FRCNN | yolox + greedy | 20/20 | 300 | 1.500 | 7/0/2 | 0.353 (12) | 21.0/12.0 | 0.300 (1/4) | 32.300/+32.300 (4/4) | 14.375/+14.375 | 0.289 (9289) | 137.3/212.6 |
-| MOT17-02-FRCNN | yolox + sort | 20/20 | 300 | 1.450 | 8/0/1 | 0.110 (13) | 12.0/12.0 | 0.158 (4/4) | 39.267/+39.267 (3/4) | 25.100/+25.100 | 0.312 (9289) | 137.3/212.7 |
-| MOT17-02-FRCNN | yolox + bytetrack | 20/20 | 300 | 1.750 | 7/0/2 | 0.186 (12) | 18.0/12.0 | 0.133 (3/4) | 47.325/+47.325 (4/4) | 23.450/+23.450 | 0.336 (9289) | 139.0/214.8 |
-| MOT17-04-FRCNN | motion + greedy | 35/35 | 525 | 14.800 | 3/3/4 | 1.090 (10) | 18.9/24.0 | 11.678 (3/5) | 10.580/-10.580 (5/5) | 9.640/-9.640 | 0.060 (23772) | 13.5/20.0 |
-| MOT17-04-FRCNN | motion + sort | 35/35 | 525 | 14.886 | 3/2/4 | 1.019 (7) | 8.6/24.0 | 11.589 (3/5) | 11.953/-5.420 (5/5) | 8.927/-1.740 | 0.059 (23772) | 14.0/20.2 |
-| MOT17-04-FRCNN | motion + bytetrack | 35/35 | 525 | 14.771 | 3/2/4 | 1.019 (7) | 8.6/24.0 | 11.589 (3/5) | 11.953/-5.420 (5/5) | 6.127/+1.060 | 0.061 (23772) | 14.2/21.0 |
-| MOT17-04-FRCNN | reference + greedy | 0/35 | 525 | - | 0/0/7 | - (0) | 0.0/24.0 | - (0/5) | -/- (0/5) | -/- | 0.000 (23772) | 155.0/225.2 |
-| MOT17-04-FRCNN | reference + sort | 0/35 | 525 | - | 0/0/7 | - (0) | 0.0/24.0 | - (0/5) | -/- (0/5) | -/- | 0.000 (23772) | 155.0/225.2 |
-| MOT17-04-FRCNN | reference + bytetrack | 0/35 | 525 | - | 0/0/7 | - (0) | 0.0/24.0 | - (0/5) | -/- (0/5) | -/- | 0.000 (23772) | 155.0/225.1 |
-| MOT17-04-FRCNN | yolox + greedy | 35/35 | 525 | 9.629 | 5/0/2 | 0.163 (9) | 6.9/24.0 | - (0/5) | 17.420/+17.420 (5/5) | 30.980/+30.980 | 0.467 (23772) | 162.2/235.9 |
-| MOT17-04-FRCNN | yolox + sort | 35/35 | 525 | 9.286 | 5/0/2 | 0.104 (9) | 6.9/24.0 | - (0/5) | 26.640/+26.640 (5/5) | 35.540/+35.540 | 0.496 (23772) | 164.5/239.1 |
-| MOT17-04-FRCNN | yolox + bytetrack | 35/35 | 525 | 7.314 | 5/0/2 | 0.264 (11) | 6.9/24.0 | - (0/5) | 37.360/+37.360 (5/5) | 59.500/+59.500 | 0.562 (23772) | 165.1/238.3 |
-| flying_tiger_queue | motion + greedy | 5/5 | 60 | 10.600 | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 47.8/61.4 |
-| flying_tiger_queue | motion + sort | 5/5 | 60 | 10.600 | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 47.9/61.8 |
-| flying_tiger_queue | motion + bytetrack | 5/5 | 60 | 10.600 | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 48.9/61.5 |
-| flying_tiger_queue | reference + greedy | 0/5 | 60 | - | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 164.1/243.3 |
-| flying_tiger_queue | reference + sort | 0/5 | 60 | - | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 164.1/243.3 |
-| flying_tiger_queue | reference + bytetrack | 0/5 | 60 | - | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 164.1/243.3 |
-| flying_tiger_queue | yolox + greedy | 5/5 | 60 | 8.600 | 0/0/1 | - (0) | 53.3/- | - (0/0) | -/- (0/0) | -/- | - | 118.2/178.5 |
-| flying_tiger_queue | yolox + sort | 5/5 | 60 | 8.600 | 0/0/1 | - (0) | 26.7/- | - (0/0) | -/- (0/0) | -/- | - | 118.7/179.7 |
-| flying_tiger_queue | yolox + bytetrack | 5/5 | 60 | 7.400 | 0/0/1 | - (0) | 13.3/- | - (0/0) | -/- (0/0) | -/- | - | 120.2/179.8 |
-| tarragona_queue | motion + greedy | 1/7 | 102 | 10.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 22.8/27.9 |
-| tarragona_queue | motion + sort | 1/7 | 102 | 10.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 22.8/27.9 |
-| tarragona_queue | motion + bytetrack | 1/7 | 102 | 10.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 22.8/28.9 |
-| tarragona_queue | reference + greedy | 0/7 | 102 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 125.4/206.3 |
-| tarragona_queue | reference + sort | 0/7 | 102 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 125.4/206.3 |
-| tarragona_queue | reference + bytetrack | 0/7 | 102 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 125.4/206.3 |
-| tarragona_queue | yolox + greedy | 7/7 | 102 | 4.286 | unscored | - (0) | 129.2/- | - (0/0) | -/- (0/0) | -/- | - | 132.5/194.7 |
-| tarragona_queue | yolox + sort | 7/7 | 102 | 3.714 | unscored | - (0) | 73.8/- | - (0/0) | -/- (0/0) | -/- | - | 133.6/194.2 |
-| tarragona_queue | yolox + bytetrack | 7/7 | 102 | 4.000 | unscored | - (0) | 129.2/- | - (0/0) | -/- (0/0) | -/- | - | 133.6/193.8 |
-| minsk_queue_1 | motion + greedy | 11/12 | 177 | 18.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 13.5/19.4 |
-| minsk_queue_1 | motion + sort | 11/12 | 177 | 18.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 13.6/19.6 |
-| minsk_queue_1 | motion + bytetrack | 11/12 | 177 | 18.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 13.5/19.5 |
-| minsk_queue_1 | reference + greedy | 0/12 | 177 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 160.2/277.0 |
-| minsk_queue_1 | reference + sort | 0/12 | 177 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 160.2/277.0 |
-| minsk_queue_1 | reference + bytetrack | 0/12 | 177 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 160.2/277.0 |
-| minsk_queue_1 | yolox + greedy | 12/12 | 177 | 16.500 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 178.8/322.3 |
-| minsk_queue_1 | yolox + sort | 12/12 | 177 | 16.333 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 179.9/319.3 |
-| minsk_queue_1 | yolox + bytetrack | 12/12 | 177 | 14.917 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 182.1/319.4 |
+| MOT17-02-FRCNN | motion + greedy | 20/20 | 300 | 6.850 | 0/0/9 | - (0) | 9.0/12.0 | - (0/4) | 4.175/-4.175 (4/4) | 4.200/-1.900 | 0.003 (9289) | 7.6/8.4 |
+| MOT17-02-FRCNN | motion + sort | 20/20 | 300 | 7.000 | 0/0/9 | - (0) | 6.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.003 (9289) | 7.7/8.4 |
+| MOT17-02-FRCNN | motion + bytetrack | 20/20 | 300 | 7.000 | 0/0/9 | - (0) | 6.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.003 (9289) | 7.7/8.4 |
+| MOT17-02-FRCNN | reference + greedy | 0/20 | 300 | - | 0/0/9 | - (0) | 0.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.000 (9289) | 71.9/76.3 |
+| MOT17-02-FRCNN | reference + sort | 0/20 | 300 | - | 0/0/9 | - (0) | 0.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.000 (9289) | 71.9/76.3 |
+| MOT17-02-FRCNN | reference + bytetrack | 0/20 | 300 | - | 0/0/9 | - (0) | 0.0/12.0 | - (0/4) | -/- (0/4) | -/- | 0.000 (9289) | 71.9/76.3 |
+| MOT17-02-FRCNN | yolox + greedy | 20/20 | 300 | 1.500 | 7/0/2 | 0.353 (12) | 21.0/12.0 | 0.300 (1/4) | 31.875/+31.875 (4/4) | 14.375/+14.375 | 0.289 (9289) | 73.6/76.9 |
+| MOT17-02-FRCNN | yolox + sort | 20/20 | 300 | 1.450 | 8/0/1 | 0.110 (13) | 12.0/12.0 | 0.158 (4/4) | 39.000/+39.000 (3/4) | 25.100/+25.100 | 0.312 (9289) | 73.8/77.1 |
+| MOT17-02-FRCNN | yolox + bytetrack | 20/20 | 300 | 1.750 | 7/0/2 | 0.186 (12) | 18.0/12.0 | 0.133 (3/4) | 45.175/+45.175 (4/4) | 23.450/+23.450 | 0.336 (9289) | 74.1/77.5 |
+| MOT17-04-FRCNN | motion + greedy | 35/35 | 525 | 14.800 | 3/3/4 | 1.090 (10) | 18.9/24.0 | 11.678 (3/5) | 10.580/-10.580 (5/5) | 9.640/-9.640 | 0.060 (23772) | 8.0/8.8 |
+| MOT17-04-FRCNN | motion + sort | 35/35 | 525 | 14.886 | 3/2/4 | 1.019 (7) | 8.6/24.0 | 11.589 (3/5) | 11.953/-5.420 (5/5) | 8.927/-1.740 | 0.059 (23772) | 8.1/9.0 |
+| MOT17-04-FRCNN | motion + bytetrack | 35/35 | 525 | 14.771 | 3/2/4 | 1.019 (7) | 8.6/24.0 | 11.589 (3/5) | 11.953/-5.420 (5/5) | 6.127/+1.060 | 0.061 (23772) | 8.1/9.0 |
+| MOT17-04-FRCNN | reference + greedy | 0/35 | 525 | - | 0/0/7 | - (0) | 0.0/24.0 | - (0/5) | -/- (0/5) | -/- | 0.000 (23772) | 75.9/80.0 |
+| MOT17-04-FRCNN | reference + sort | 0/35 | 525 | - | 0/0/7 | - (0) | 0.0/24.0 | - (0/5) | -/- (0/5) | -/- | 0.000 (23772) | 75.9/80.0 |
+| MOT17-04-FRCNN | reference + bytetrack | 0/35 | 525 | - | 0/0/7 | - (0) | 0.0/24.0 | - (0/5) | -/- (0/5) | -/- | 0.000 (23772) | 75.9/80.0 |
+| MOT17-04-FRCNN | yolox + greedy | 35/35 | 525 | 9.629 | 5/0/2 | 0.163 (9) | 6.9/24.0 | - (0/5) | 14.800/+14.800 (5/5) | 30.980/+30.980 | 0.467 (23772) | 75.2/80.1 |
+| MOT17-04-FRCNN | yolox + sort | 35/35 | 525 | 9.286 | 5/0/2 | 0.104 (9) | 6.9/24.0 | - (0/5) | 21.860/+21.860 (5/5) | 35.540/+35.540 | 0.496 (23772) | 75.2/80.0 |
+| MOT17-04-FRCNN | yolox + bytetrack | 35/35 | 525 | 7.314 | 5/0/2 | 0.264 (11) | 6.9/24.0 | - (0/5) | 32.180/+32.180 (5/5) | 59.500/+59.500 | 0.562 (23772) | 75.7/80.4 |
+| flying_tiger_queue | motion + greedy | 5/5 | 60 | 10.600 | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 30.0/32.0 |
+| flying_tiger_queue | motion + sort | 5/5 | 60 | 10.600 | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 30.2/32.2 |
+| flying_tiger_queue | motion + bytetrack | 5/5 | 60 | 10.600 | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 30.2/32.2 |
+| flying_tiger_queue | reference + greedy | 0/5 | 60 | - | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 79.4/82.6 |
+| flying_tiger_queue | reference + sort | 0/5 | 60 | - | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 79.4/82.6 |
+| flying_tiger_queue | reference + bytetrack | 0/5 | 60 | - | 0/0/1 | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 79.4/82.6 |
+| flying_tiger_queue | yolox + greedy | 5/5 | 60 | 8.600 | 0/0/1 | - (0) | 53.3/- | - (0/0) | -/- (0/0) | -/- | - | 74.3/77.9 |
+| flying_tiger_queue | yolox + sort | 5/5 | 60 | 8.600 | 0/0/1 | - (0) | 26.7/- | - (0/0) | -/- (0/0) | -/- | - | 74.4/77.9 |
+| flying_tiger_queue | yolox + bytetrack | 5/5 | 60 | 7.400 | 0/0/1 | - (0) | 13.3/- | - (0/0) | -/- (0/0) | -/- | - | 74.5/78.0 |
+| tarragona_queue | motion + greedy | 1/7 | 102 | 10.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 14.3/17.1 |
+| tarragona_queue | motion + sort | 1/7 | 102 | 10.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 14.3/17.1 |
+| tarragona_queue | motion + bytetrack | 1/7 | 102 | 10.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 14.3/17.1 |
+| tarragona_queue | reference + greedy | 0/7 | 102 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 76.6/80.4 |
+| tarragona_queue | reference + sort | 0/7 | 102 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 76.6/80.4 |
+| tarragona_queue | reference + bytetrack | 0/7 | 102 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 76.6/80.4 |
+| tarragona_queue | yolox + greedy | 7/7 | 102 | 4.286 | unscored | - (0) | 129.2/- | - (0/0) | -/- (0/0) | -/- | - | 75.3/78.6 |
+| tarragona_queue | yolox + sort | 7/7 | 102 | 3.714 | unscored | - (0) | 73.8/- | - (0/0) | -/- (0/0) | -/- | - | 75.5/78.7 |
+| tarragona_queue | yolox + bytetrack | 7/7 | 102 | 4.000 | unscored | - (0) | 129.2/- | - (0/0) | -/- (0/0) | -/- | - | 75.6/78.9 |
+| minsk_queue_1 | motion + greedy | 11/12 | 177 | 18.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 8.7/10.0 |
+| minsk_queue_1 | motion + sort | 11/12 | 177 | 18.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 8.8/10.1 |
+| minsk_queue_1 | motion + bytetrack | 11/12 | 177 | 18.000 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 8.8/10.1 |
+| minsk_queue_1 | reference + greedy | 0/12 | 177 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 75.2/78.7 |
+| minsk_queue_1 | reference + sort | 0/12 | 177 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 75.2/78.7 |
+| minsk_queue_1 | reference + bytetrack | 0/12 | 177 | - | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 75.2/78.7 |
+| minsk_queue_1 | yolox + greedy | 12/12 | 177 | 16.500 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 74.3/78.4 |
+| minsk_queue_1 | yolox + sort | 12/12 | 177 | 16.333 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 74.5/78.6 |
+| minsk_queue_1 | yolox + bytetrack | 12/12 | 177 | 14.917 | unscored | - (0) | 0.0/- | - (0/0) | -/- (0/0) | -/- | - | 74.6/78.7 |
 
 ## Failure Gallery (Cleared Frames and Original Diagram)
 

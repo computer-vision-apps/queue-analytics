@@ -111,7 +111,7 @@ where `L` is the long-run average number in queue, `lambda` is the average arriv
 - **Steady checkout flow:** `L = 6` people waiting, `3` people join over the trailing `60 s` window (`lambda = 3 / 60 = 0.05` people/s):
   `W = 6 / 0.05 = 120.0 s` (`2.0 min`).
 - **Why bursts break Little's law (`MOT17-04-FRCNN`):** Suppose a crowd of `L = 20` walks into the frame during the last `10 s` before any exits occur, giving `lambda = 4 / 60 = 0.067` people/s while actual walking transit time across the box is only `~14 s`:
-  `W = 20 / 0.067 = 300 s`, inflating predicted wait far above reality (measured test bias on `MOT17-04-FRCNN`: **`+37.4 s` at entry time / `+59.5 s` at exit time**).
+  `W = 20 / 0.067 = 300 s`, inflating predicted wait far above reality (measured test bias on `MOT17-04-FRCNN`: **`+32.2 s` at entry time / `+59.5 s` at exit time**).
 
 ## 7. Observed dwell vs predicted wait
 
@@ -122,6 +122,6 @@ Although both are reported in seconds, observed dwell and Little's law answer fu
 | Quantity | How it is computed | Who is included | Real test result (`YOLOX + ByteTrack`) |
 | --- | --- | --- | --- |
 | **Observed dwell** (`p50` / `p90`) | Actual measured duration `t_till - t_join` for matched crossings | Only **completed** tracks seen **both** entering outside->inside and crossing the directed till segment | **`0.13 s` Dwell MAE** vs matched completed trips |
-| **Predicted wait** (Little's law) | Ratio `L / lambda` from current headcount and recent join rate | **All current** queued people (`L`), extrapolated assuming future service matches recent arrivals | **`41.8 s` entry-time MAE (`+41.8 s` bias, `9/9`)**; **`43.5 s` retrospective exit-time MAE (`+43.5 s` bias)** |
+| **Predicted wait** (Little's law) | Ratio `L / lambda` from current headcount and recent join rate | **All current** queued people (`L`), extrapolated assuming future service matches recent arrivals | **`38.0 s` entry-time MAE (`+38.0 s` bias, `9/9`)**; **`43.5 s` retrospective exit-time MAE (`+43.5 s` bias)** |
 
 Because short clips and slow lines censor people who are still waiting when the video ends (or tracks broken mid-queue), observed dwell stays empty (`—`) until the first shopper completes the full line—whereas Little's law renders immediately once `lambda >= 0.5 joins/min` and warns operators whenever steady-state assumptions fail.
