@@ -14,8 +14,10 @@ from test_http_workflow import ROOT, URL
 from queue_analytics.api.app import create_app
 from queue_analytics.domain.engine import Outcome, Transition
 from queue_analytics.evaluation.failure_gallery import (
+    CASES,
     FailureCase,
     anonymize_frame_heads,
+    catalog_entries,
     generate_failure_gallery,
     pixelate_region,
 )
@@ -41,6 +43,54 @@ def _write_test_clip(path: Path, *, frames: int = 16) -> None:
         cv2.rectangle(image, (x, 30), (x + 20, 90), (235, 235, 235), -1)
         writer.write(image)
     writer.release()
+
+
+_ARRIVAL = [{"seconds": 20.2, "entrySeconds": 10.2, "outcome": "REACHED_SERVICE", "dwell": 10.0}]
+_JOINS = [5.0, 8.0, 9.5]  # all before the 10.2 s entry, so the arrival rate is known at that moment
+
+
+def test_entry_forecast_never_uses_a_headcount_observed_after_entry() -> None:
+    """[QUEUE-P1-1] The only headcount arrives at 10.8 s, after the 10.2 s entry: no forecast, still eligible."""
+    from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
+
+    result = _entry_wait_errors(_ARRIVAL, readings=[(10.8, 3)], join_times=_JOINS)
+    assert result["eligible"] == 1
+    assert result["samples"] == 0
+    assert result["availability"] == pytest.approx(0.0)
+    assert result["maeSeconds"] is None
+    assert result["absErrors"] == []
+
+
+def test_entry_forecast_uses_the_earlier_of_an_earlier_and_a_later_headcount() -> None:
+    from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
+
+    earlier = _entry_wait_errors(_ARRIVAL, readings=[(10.0, 2)], join_times=_JOINS)
+    both = _entry_wait_errors(_ARRIVAL, readings=[(10.0, 2), (10.8, 9)], join_times=_JOINS)
+    assert both["samples"] == 1
+    assert both["signedErrors"] == earlier["signedErrors"]  # the 10.8 s reading of 9 people changed nothing
+
+
+def test_entry_forecast_accepts_a_headcount_observed_exactly_at_entry() -> None:
+    from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
+
+    result = _entry_wait_errors(_ARRIVAL, readings=[(10.2, 2)], join_times=_JOINS)
+    assert result["eligible"] == result["samples"] == 1
+    assert result["availability"] == pytest.approx(1.0)
+
+
+def test_entry_forecast_ignores_a_headcount_that_is_too_old() -> None:
+    from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
+
+    result = _entry_wait_errors(_ARRIVAL, readings=[(8.0, 2)], join_times=_JOINS)
+    assert (result["eligible"], result["samples"]) == (1, 0)
+
+
+def test_the_retrospective_exit_measure_still_uses_the_exit_second() -> None:
+    """Retrospective by definition: evaluated when the entrant reaches the till, from that second's headcount."""
+    mae, bias, samples = _wait_errors(_ARRIVAL, second_lengths={20: 3}, join_times=[10.5, 15.0, 19.0])
+    assert samples == 1
+    assert mae is not None
+    assert bias is not None
 
 
 def test_real_benchmark_event_wait_and_markdown_aggregation() -> None:
@@ -71,7 +121,7 @@ def test_real_benchmark_event_wait_and_markdown_aggregation() -> None:
 
     from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
 
-    entry_res = _entry_wait_errors(truth, second_lengths={2: 1, 10: 5}, join_times=[1.0, 4.0, 8.0])
+    entry_res = _entry_wait_errors(truth, readings=[(2.0, 1), (10.0, 5)], join_times=[1.0, 4.0, 8.0])
     assert entry_res["eligible"] == 1
     assert entry_res["samples"] == 1
     assert entry_res["availability"] == pytest.approx(1.0)
@@ -168,7 +218,8 @@ def test_real_benchmark_event_wait_and_markdown_aggregation() -> None:
     assert "yolox + bytetrack" in md
 
 
-def test_real_benchmark_and_failure_gallery_end_to_end_on_synthetic_fixture(tmp_path: Path) -> None:
+def _synthetic_truth(tmp_path: Path) -> Path:
+    """Write two tiny clips, MOT labels and a truth file under ``tmp_path``; return the truth path."""
     _write_test_clip(tmp_path / "data" / "mot17" / "MOT17-99-FRCNN-raw.mp4", frames=24)
     _write_test_clip(tmp_path / "data" / "wikimedia" / "short_wm.mp4", frames=16)
     labels_zip = tmp_path / "data" / "mot17" / "MOT17Labels.zip"
@@ -206,6 +257,11 @@ def test_real_benchmark_and_failure_gallery_end_to_end_on_synthetic_fixture(tmp_
         ]
     }
     truth_path.write_text(json.dumps(truth_payload), encoding="utf-8")
+    return truth_path
+
+
+def test_real_benchmark_and_failure_gallery_end_to_end_on_synthetic_fixture(tmp_path: Path) -> None:
+    truth_path = _synthetic_truth(tmp_path)
 
     out_dir = tmp_path / "out"
     payload = run_benchmark(truth_path, out_dir, split="test", stride=2, detectors=("motion",), root=tmp_path)
@@ -256,6 +312,69 @@ def test_real_benchmark_and_failure_gallery_end_to_end_on_synthetic_fixture(tmp_
         person_detector="motion",
     )
     assert no_json == []
+
+
+def _touch_gallery_images(failures_dir: Path, names: list[str]) -> None:
+    failures_dir.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        (failures_dir / name).write_bytes(b"\xff\xd8\xff\xd9")
+
+
+def test_catalog_entries_list_only_approved_cases_whose_image_exists(tmp_path: Path) -> None:
+    _touch_gallery_images(tmp_path, [CASES[0].filename, CASES[3].filename, "unrelated.jpg"])
+    entries = catalog_entries(tmp_path)
+    assert [e["image"] for e in entries] == [CASES[0].filename, CASES[3].filename]
+    assert entries[0] == {
+        "image": CASES[0].filename,
+        "clipId": CASES[0].clip_id,
+        "detector": CASES[0].detector,
+        "tracker": CASES[0].tracker,
+        "title": CASES[0].title,
+        "reason": CASES[0].reason,
+        "metricNote": CASES[0].metric_note,
+    }
+    assert catalog_entries(tmp_path / "absent") == []
+
+
+def test_rebuilding_results_keeps_the_approved_failure_gallery(tmp_path: Path) -> None:
+    truth_path = _synthetic_truth(tmp_path)
+    _touch_gallery_images(tmp_path / "docs" / "screenshots" / "failures", [c.filename for c in CASES])
+    payload = run_benchmark(truth_path, tmp_path / "out", split="test", stride=2, detectors=("motion",), root=tmp_path)
+    assert [e["image"] for e in payload["failureGallery"]] == [c.filename for c in CASES]
+    saved = json.loads((tmp_path / "out" / "real-results.json").read_text(encoding="utf-8"))
+    assert saved["failureGallery"] == payload["failureGallery"]
+    assert "scale_and_surge_diagram.jpg" in (tmp_path / "out" / "real-results.md").read_text(encoding="utf-8")
+
+
+def test_published_results_list_all_four_failure_examples_and_their_images_load(tmp_path: Path) -> None:
+    settings = Settings.from_env({"QUEUE_ANALYTICS_DATA_DIR": str(tmp_path / "db")}, root=ROOT)
+    with TestClient(create_app(settings), base_url="http://127.0.0.1:8020") as client:
+        gallery = client.get(f"{URL}/evaluation/results").json()["realEvaluation"]["failureGallery"]
+        assert [item["image"] for item in gallery] == [case.filename for case in CASES]
+        assert len(gallery) == 4
+        for item in gallery:
+            image = client.get(f"{URL}/evaluation/failures/{item['image']}")
+            assert image.status_code == 200
+            assert image.headers["content-type"] == "image/jpeg"
+            decoded = cv2.imdecode(np.frombuffer(image.content, dtype=np.uint8), cv2.IMREAD_COLOR)
+            assert decoded is not None
+            assert min(decoded.shape[:2]) > 100
+
+
+def test_readme_results_table_quotes_the_saved_artifact_run() -> None:
+    artifact = json.loads((ROOT / "evaluation" / "results" / "real-results.json").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"Measured on **{artifact['environment']['date'][:10]} UTC**" in readme
+    names = {"motion": "Motion", "reference": "Reference", "yolox": "YOLOX", "greedy": "Greedy", "sort": "SORT",
+             "bytetrack": "ByteTrack"}  # fmt: skip
+    by_label = {f"{names[r['detector']]} + {names[r['tracker']]}": r for r in artifact["matrix"]}
+    quoted = [ln.replace("*", "") for ln in readme.splitlines() if ln.startswith("| ")]
+    quoted = [ln for ln in quoted if ln.split("|")[1].strip() in by_label]
+    assert len(quoted) >= 6
+    for line in quoted:
+        row = by_label[line.split("|")[1].strip()]
+        assert line.rstrip(" |").endswith(f"{row['p50Ms']:.1f} / {row['p95Ms']:.1f}"), line
+        assert f"{row['usableSeconds']}/{row['totalSeconds']}" in line, line
 
 
 def test_pixelate_and_anonymize_modify_head_band_in_place() -> None:

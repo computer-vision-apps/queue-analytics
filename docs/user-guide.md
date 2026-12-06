@@ -92,7 +92,7 @@ sequenceDiagram
 2. View **Estimated wait (Little's law)** and the **Rolling arrival rate** line under **Run estimates** on **Monitor**.
 **What you see:** Estimated wait in seconds, or a clear reason explaining why the estimate is unavailable (for example `Estimated wait unavailable: arrival rate is near zero in the recent window.`).
 **How it works:** [`estimate_wait`](../backend/src/queue_analytics/domain/summary.py) counts joins in the trailing `[t - window, t]` interval to compute `λ` and leaves `W` unavailable whenever freshness is stale, elapsed time is too short, or `λ < 0.5` joins/min.
-**Limits:** Little's law assumes steady state where arrivals match departures over the window; during sudden crowd rushes it strongly over-predicts actual wait (`+37.4` s entry-time bias and `+59.5` s retrospective exit-time bias on `MOT17-04-FRCNN`).
+**Limits:** Little's law assumes steady state where arrivals match departures over the window; during sudden crowd rushes it strongly over-predicts actual wait (`+32.2` s entry-time bias and `+59.5` s retrospective exit-time bias on `MOT17-04-FRCNN`).
 
 ## 7. History chart, table, and CSV export
 
@@ -128,7 +128,7 @@ sequenceDiagram
 2. Read the **Label provenance** banner (`MOT17` boxes with derived events vs unchecked `Wikimedia` 1 s drafts; human queue review `pending`) and optionally click **Download test-split blind template (JSON)**.
 3. Compare rows in **Real-world test-split evaluation** (`Frames`, `Usable (s)`, `Queue MAE`, `Join P / R`, `Till P / R`, `Event time MAE (s)`, `Arrival MAE (/min)`, `Dwell MAE (s)`, `Entry wait MAE / bias (Avail)`, `Retro wait MAE / bias`, `IDF1`, `p50 / p95 ms`), inspect **Provenance split (MOT17 derived vs Wikimedia draft)**, and review the four **Real failure gallery** cards directly underneath.
 4. Scroll further down to inspect **Synthetic regression fixtures (not real-world accuracy)** if verifying software regression checks.
-**What you see:** Pooled real evaluation tables (`YOLOX + ByteTrack` at `6.77` Queue MAE, `1.00 / 0.71` Till P/R, `0.13 s` Dwell MAE, `41.8 s` entry wait MAE across `9/9` completed entrants, `0.502` MOT17 IDF1), pixelated real failure frames plus schematic diagram, and separate synthetic fixture metrics. ![Evaluation tab screenshot](screenshots/evaluation.png)
+**What you see:** Pooled real evaluation tables (`YOLOX + ByteTrack` at `6.77` Queue MAE, `1.00 / 0.71` Till P/R, `0.13 s` Dwell MAE, `38.0 s` entry wait MAE across `9/9` completed entrants, `0.502` MOT17 IDF1), pixelated real failure frames plus schematic diagram, and separate synthetic fixture metrics. ![Evaluation tab screenshot](screenshots/evaluation.png)
 **How it works:** [`backend/src/queue_analytics/evaluation/real_benchmark.py`](../backend/src/queue_analytics/evaluation/real_benchmark.py) and [`failure_gallery.py`](../backend/src/queue_analytics/evaluation/failure_gallery.py) write `evaluation/results/real-results.json` and pixelate heads before serving via `/api/v1/evaluation/results`, `/api/v1/evaluation/blind-export`, and `/api/v1/evaluation/failures/{filename}`.
 **Limits:** Static benchmark files reflect the frozen held-out test split and CPU hardware listed in the report header rather than every future store layout, and independent human queue review remains **pending**.
 

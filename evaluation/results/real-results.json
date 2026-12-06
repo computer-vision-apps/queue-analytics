@@ -13,9 +13,9 @@
       "vision/pipeline.py": "4e0592d444e26a19d80fb7a1e160c80f7aace7a1032b3e09d7a95b1b435c2d5f",
       "vision/yolox.py": "55981be69d93b81d0be5183fc1f92fb87da952d953f2e66170b043831be7b011"
     },
-    "date": "2026-12-03T05:26:49+00:00",
+    "date": "2026-12-04T07:11:00+00:00",
     "command": "python -m queue_analytics.evaluation.real_benchmark --split test --stride 2",
-    "revision": "a865e26+uncommitted",
+    "revision": "da04623+uncommitted",
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
     "logicalCores": 16,
@@ -97,8 +97,8 @@
       "waitBiasSeconds": -7.733,
       "idf1": 0.0451,
       "motGtDetections": 33061,
-      "p50Ms": 13.32,
-      "p95Ms": 31.1
+      "p50Ms": 8.03,
+      "p95Ms": 16.68
     },
     {
       "detector": "motion",
@@ -153,8 +153,8 @@
       "waitBiasSeconds": -5.42,
       "idf1": 0.0446,
       "motGtDetections": 33061,
-      "p50Ms": 13.72,
-      "p95Ms": 31.1
+      "p50Ms": 8.17,
+      "p95Ms": 16.68
     },
     {
       "detector": "motion",
@@ -209,8 +209,8 @@
       "waitBiasSeconds": -5.42,
       "idf1": 0.046,
       "motGtDetections": 33061,
-      "p50Ms": 13.94,
-      "p95Ms": 31.11
+      "p50Ms": 8.19,
+      "p95Ms": 16.68
     },
     {
       "detector": "reference",
@@ -265,8 +265,8 @@
       "waitBiasSeconds": null,
       "idf1": 0.0,
       "motGtDetections": 33061,
-      "p50Ms": 141.75,
-      "p95Ms": 225.19
+      "p50Ms": 74.92,
+      "p95Ms": 80.1
     },
     {
       "detector": "reference",
@@ -321,8 +321,8 @@
       "waitBiasSeconds": null,
       "idf1": 0.0,
       "motGtDetections": 33061,
-      "p50Ms": 141.66,
-      "p95Ms": 225.15
+      "p50Ms": 74.92,
+      "p95Ms": 80.1
     },
     {
       "detector": "reference",
@@ -377,8 +377,8 @@
       "waitBiasSeconds": null,
       "idf1": 0.0,
       "motGtDetections": 33061,
-      "p50Ms": 141.65,
-      "p95Ms": 225.15
+      "p50Ms": 74.92,
+      "p95Ms": 80.1
     },
     {
       "detector": "yolox",
@@ -420,8 +420,8 @@
       "arrivalRateMaePerMin": 13.07,
       "arrivalRateBiasPerMin": -4.07,
       "arrivalRateClips": 2,
-      "entryWaitMaeSeconds": 24.033,
-      "entryWaitBiasSeconds": 24.033,
+      "entryWaitMaeSeconds": 22.389,
+      "entryWaitBiasSeconds": 22.389,
       "entryWaitSamples": 9,
       "entryWaitEligible": 9,
       "entryWaitAvailability": 1.0,
@@ -429,12 +429,12 @@
       "retrospectiveWaitBiasSeconds": 23.6,
       "retrospectiveWaitSamples": 9,
       "retrospectiveWaitEligible": 9,
-      "waitMaeSeconds": 24.033,
-      "waitBiasSeconds": 24.033,
+      "waitMaeSeconds": 22.389,
+      "waitBiasSeconds": 22.389,
       "idf1": 0.4193,
       "motGtDetections": 33061,
-      "p50Ms": 153.73,
-      "p95Ms": 248.21
+      "p50Ms": 74.56,
+      "p95Ms": 78.94
     },
     {
       "detector": "yolox",
@@ -476,8 +476,8 @@
       "arrivalRateMaePerMin": 8.57,
       "arrivalRateBiasPerMin": -8.57,
       "arrivalRateClips": 2,
-      "entryWaitMaeSeconds": 31.375,
-      "entryWaitBiasSeconds": 31.375,
+      "entryWaitMaeSeconds": 28.288,
+      "entryWaitBiasSeconds": 28.288,
       "entryWaitSamples": 8,
       "entryWaitEligible": 9,
       "entryWaitAvailability": 0.8889,
@@ -485,12 +485,12 @@
       "retrospectiveWaitBiasSeconds": 30.9,
       "retrospectiveWaitSamples": 9,
       "retrospectiveWaitEligible": 9,
-      "waitMaeSeconds": 31.375,
-      "waitBiasSeconds": 31.375,
+      "waitMaeSeconds": 28.288,
+      "waitBiasSeconds": 28.288,
       "idf1": 0.4467,
       "motGtDetections": 33061,
-      "p50Ms": 155.32,
-      "p95Ms": 249.48
+      "p50Ms": 74.65,
+      "p95Ms": 79.13
     },
     {
       "detector": "yolox",
@@ -532,8 +532,8 @@
       "arrivalRateMaePerMin": 11.57,
       "arrivalRateBiasPerMin": -5.57,
       "arrivalRateClips": 2,
-      "entryWaitMaeSeconds": 41.789,
-      "entryWaitBiasSeconds": 41.789,
+      "entryWaitMaeSeconds": 37.956,
+      "entryWaitBiasSeconds": 37.956,
       "entryWaitSamples": 9,
       "entryWaitEligible": 9,
       "entryWaitAvailability": 1.0,
@@ -541,12 +541,12 @@
       "retrospectiveWaitBiasSeconds": 43.478,
       "retrospectiveWaitSamples": 9,
       "retrospectiveWaitEligible": 9,
-      "waitMaeSeconds": 41.789,
-      "waitBiasSeconds": 41.789,
+      "waitMaeSeconds": 37.956,
+      "waitBiasSeconds": 37.956,
       "idf1": 0.5018,
       "motGtDetections": 33061,
-      "p50Ms": 156.29,
-      "p95Ms": 249.88
+      "p50Ms": 74.97,
+      "p95Ms": 79.35
     }
   ],
   "provenanceBreakdown": [
@@ -605,8 +605,8 @@
       "waitBiasSeconds": -7.733,
       "idf1": 0.0451,
       "motGtDetections": 33061,
-      "p50Ms": 12.91,
-      "p95Ms": 18.52
+      "p50Ms": 7.81,
+      "p95Ms": 8.72
     },
     {
       "group": "mot17_derived",
@@ -663,8 +663,8 @@
       "waitBiasSeconds": -5.42,
       "idf1": 0.0446,
       "motGtDetections": 33061,
-      "p50Ms": 13.33,
-      "p95Ms": 18.8
+      "p50Ms": 7.92,
+      "p95Ms": 8.92
     },
     {
       "group": "mot17_derived",
@@ -721,8 +721,8 @@
       "waitBiasSeconds": -5.42,
       "idf1": 0.046,
       "motGtDetections": 33061,
-      "p50Ms": 13.53,
-      "p95Ms": 19.39
+      "p50Ms": 7.94,
+      "p95Ms": 8.9
     },
     {
       "group": "mot17_derived",
@@ -779,8 +779,8 @@
       "waitBiasSeconds": null,
       "idf1": 0.0,
       "motGtDetections": 33061,
-      "p50Ms": 137.1,
-      "p95Ms": 216.12
+      "p50Ms": 74.32,
+      "p95Ms": 79.71
     },
     {
       "group": "mot17_derived",
@@ -837,8 +837,8 @@
       "waitBiasSeconds": null,
       "idf1": 0.0,
       "motGtDetections": 33061,
-      "p50Ms": 137.09,
-      "p95Ms": 216.13
+      "p50Ms": 74.32,
+      "p95Ms": 79.71
     },
     {
       "group": "mot17_derived",
@@ -895,8 +895,8 @@
       "waitBiasSeconds": null,
       "idf1": 0.0,
       "motGtDetections": 33061,
-      "p50Ms": 137.12,
-      "p95Ms": 216.12
+      "p50Ms": 74.32,
+      "p95Ms": 79.71
     },
     {
       "group": "mot17_derived",
@@ -940,8 +940,8 @@
       "arrivalRateMaePerMin": 13.07,
       "arrivalRateBiasPerMin": -4.07,
       "arrivalRateClips": 2,
-      "entryWaitMaeSeconds": 24.033,
-      "entryWaitBiasSeconds": 24.033,
+      "entryWaitMaeSeconds": 22.389,
+      "entryWaitBiasSeconds": 22.389,
       "entryWaitSamples": 9,
       "entryWaitEligible": 9,
       "entryWaitAvailability": 1.0,
@@ -949,12 +949,12 @@
       "retrospectiveWaitBiasSeconds": 23.6,
       "retrospectiveWaitSamples": 9,
       "retrospectiveWaitEligible": 9,
-      "waitMaeSeconds": 24.033,
-      "waitBiasSeconds": 24.033,
+      "waitMaeSeconds": 22.389,
+      "waitBiasSeconds": 22.389,
       "idf1": 0.4193,
       "motGtDetections": 33061,
-      "p50Ms": 154.45,
-      "p95Ms": 229.28
+      "p50Ms": 74.49,
+      "p95Ms": 79.23
     },
     {
       "group": "mot17_derived",
@@ -998,8 +998,8 @@
       "arrivalRateMaePerMin": 8.57,
       "arrivalRateBiasPerMin": -8.57,
       "arrivalRateClips": 2,
-      "entryWaitMaeSeconds": 31.375,
-      "entryWaitBiasSeconds": 31.375,
+      "entryWaitMaeSeconds": 28.288,
+      "entryWaitBiasSeconds": 28.288,
       "entryWaitSamples": 8,
       "entryWaitEligible": 9,
       "entryWaitAvailability": 0.8889,
@@ -1007,12 +1007,12 @@
       "retrospectiveWaitBiasSeconds": 30.9,
       "retrospectiveWaitSamples": 9,
       "retrospectiveWaitEligible": 9,
-      "waitMaeSeconds": 31.375,
-      "waitBiasSeconds": 31.375,
+      "waitMaeSeconds": 28.288,
+      "waitBiasSeconds": 28.288,
       "idf1": 0.4467,
       "motGtDetections": 33061,
-      "p50Ms": 155.8,
-      "p95Ms": 231.03
+      "p50Ms": 74.63,
+      "p95Ms": 79.36
     },
     {
       "group": "mot17_derived",
@@ -1056,8 +1056,8 @@
       "arrivalRateMaePerMin": 11.57,
       "arrivalRateBiasPerMin": -5.57,
       "arrivalRateClips": 2,
-      "entryWaitMaeSeconds": 41.789,
-      "entryWaitBiasSeconds": 41.789,
+      "entryWaitMaeSeconds": 37.956,
+      "entryWaitBiasSeconds": 37.956,
       "entryWaitSamples": 9,
       "entryWaitEligible": 9,
       "entryWaitAvailability": 1.0,
@@ -1065,12 +1065,12 @@
       "retrospectiveWaitBiasSeconds": 43.478,
       "retrospectiveWaitSamples": 9,
       "retrospectiveWaitEligible": 9,
-      "waitMaeSeconds": 41.789,
-      "waitBiasSeconds": 41.789,
+      "waitMaeSeconds": 37.956,
+      "waitBiasSeconds": 37.956,
       "idf1": 0.5018,
       "motGtDetections": 33061,
-      "p50Ms": 157.22,
-      "p95Ms": 234.15
+      "p50Ms": 75.0,
+      "p95Ms": 79.56
     },
     {
       "group": "wikimedia_draft",
@@ -1127,8 +1127,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 17.1,
-      "p95Ms": 49.98
+      "p50Ms": 9.71,
+      "p95Ms": 30.82
     },
     {
       "group": "wikimedia_draft",
@@ -1185,8 +1185,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 17.1,
-      "p95Ms": 50.55
+      "p50Ms": 9.76,
+      "p95Ms": 30.99
     },
     {
       "group": "wikimedia_draft",
@@ -1243,8 +1243,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 17.1,
-      "p95Ms": 50.81
+      "p50Ms": 9.73,
+      "p95Ms": 30.95
     },
     {
       "group": "wikimedia_draft",
@@ -1301,8 +1301,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 150.41,
-      "p95Ms": 248.9
+      "p50Ms": 76.18,
+      "p95Ms": 81.33
     },
     {
       "group": "wikimedia_draft",
@@ -1359,8 +1359,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 150.41,
-      "p95Ms": 248.9
+      "p50Ms": 76.18,
+      "p95Ms": 81.33
     },
     {
       "group": "wikimedia_draft",
@@ -1417,8 +1417,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 150.41,
-      "p95Ms": 248.9
+      "p50Ms": 76.18,
+      "p95Ms": 81.33
     },
     {
       "group": "wikimedia_draft",
@@ -1475,8 +1475,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 151.44,
-      "p95Ms": 284.01
+      "p50Ms": 74.69,
+      "p95Ms": 78.59
     },
     {
       "group": "wikimedia_draft",
@@ -1533,8 +1533,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 152.55,
-      "p95Ms": 286.6
+      "p50Ms": 74.77,
+      "p95Ms": 78.72
     },
     {
       "group": "wikimedia_draft",
@@ -1591,8 +1591,8 @@
       "waitBiasSeconds": null,
       "idf1": null,
       "motGtDetections": 0,
-      "p50Ms": 153.77,
-      "p95Ms": 284.94
+      "p50Ms": 74.92,
+      "p95Ms": 78.89
     }
   ],
   "clips": [
@@ -1680,8 +1680,8 @@
       "waitSamples": 4,
       "idf1": 0.0034,
       "gtDetections": 9289,
-      "p50Ms": 12.257,
-      "p95Ms": 14.736
+      "p50Ms": 7.6,
+      "p95Ms": 8.353
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -1767,8 +1767,8 @@
       "waitSamples": 0,
       "idf1": 0.0032,
       "gtDetections": 9289,
-      "p50Ms": 12.551,
-      "p95Ms": 15.221
+      "p50Ms": 7.686,
+      "p95Ms": 8.403
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -1854,8 +1854,8 @@
       "waitSamples": 0,
       "idf1": 0.003,
       "gtDetections": 9289,
-      "p50Ms": 12.575,
-      "p95Ms": 15.274
+      "p50Ms": 7.694,
+      "p95Ms": 8.448
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -1941,8 +1941,8 @@
       "waitSamples": 0,
       "idf1": 0.0,
       "gtDetections": 9289,
-      "p50Ms": 119.371,
-      "p95Ms": 173.896
+      "p50Ms": 71.925,
+      "p95Ms": 76.257
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -2028,8 +2028,8 @@
       "waitSamples": 0,
       "idf1": 0.0,
       "gtDetections": 9289,
-      "p50Ms": 119.369,
-      "p95Ms": 173.895
+      "p50Ms": 71.925,
+      "p95Ms": 76.257
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -2115,8 +2115,8 @@
       "waitSamples": 0,
       "idf1": 0.0,
       "gtDetections": 9289,
-      "p50Ms": 119.383,
-      "p95Ms": 173.893
+      "p50Ms": 71.925,
+      "p95Ms": 76.257
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -2188,8 +2188,8 @@
       "predArrivalRatePerMin": 21.0,
       "truthArrivalRatePerMin": 12.0,
       "arrivalRateErrorPerMin": 9.0,
-      "entryWaitMaeSeconds": 32.3,
-      "entryWaitBiasSeconds": 32.3,
+      "entryWaitMaeSeconds": 31.875,
+      "entryWaitBiasSeconds": 31.875,
       "entryWaitSamples": 4,
       "entryWaitEligible": 4,
       "entryWaitAvailability": 1.0,
@@ -2197,13 +2197,13 @@
       "retrospectiveWaitBiasSeconds": 14.375,
       "retrospectiveWaitSamples": 4,
       "retroWaitEligible": 4,
-      "waitMaeSeconds": 32.3,
-      "waitBiasSeconds": 32.3,
+      "waitMaeSeconds": 31.875,
+      "waitBiasSeconds": 31.875,
       "waitSamples": 4,
       "idf1": 0.2893,
       "gtDetections": 9289,
-      "p50Ms": 137.288,
-      "p95Ms": 212.627
+      "p50Ms": 73.608,
+      "p95Ms": 76.928
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -2275,8 +2275,8 @@
       "predArrivalRatePerMin": 12.0,
       "truthArrivalRatePerMin": 12.0,
       "arrivalRateErrorPerMin": 0.0,
-      "entryWaitMaeSeconds": 39.267,
-      "entryWaitBiasSeconds": 39.267,
+      "entryWaitMaeSeconds": 39.0,
+      "entryWaitBiasSeconds": 39.0,
       "entryWaitSamples": 3,
       "entryWaitEligible": 4,
       "entryWaitAvailability": 0.75,
@@ -2284,13 +2284,13 @@
       "retrospectiveWaitBiasSeconds": 25.1,
       "retrospectiveWaitSamples": 4,
       "retroWaitEligible": 4,
-      "waitMaeSeconds": 39.267,
-      "waitBiasSeconds": 39.267,
+      "waitMaeSeconds": 39.0,
+      "waitBiasSeconds": 39.0,
       "waitSamples": 3,
       "idf1": 0.312,
       "gtDetections": 9289,
-      "p50Ms": 137.285,
-      "p95Ms": 212.729
+      "p50Ms": 73.787,
+      "p95Ms": 77.077
     },
     {
       "scene": "MOT17-02-FRCNN",
@@ -2362,8 +2362,8 @@
       "predArrivalRatePerMin": 18.0,
       "truthArrivalRatePerMin": 12.0,
       "arrivalRateErrorPerMin": 6.0,
-      "entryWaitMaeSeconds": 47.325,
-      "entryWaitBiasSeconds": 47.325,
+      "entryWaitMaeSeconds": 45.175,
+      "entryWaitBiasSeconds": 45.175,
       "entryWaitSamples": 4,
       "entryWaitEligible": 4,
       "entryWaitAvailability": 1.0,
@@ -2371,13 +2371,13 @@
       "retrospectiveWaitBiasSeconds": 23.45,
       "retrospectiveWaitSamples": 4,
       "retroWaitEligible": 4,
-      "waitMaeSeconds": 47.325,
-      "waitBiasSeconds": 47.325,
+      "waitMaeSeconds": 45.175,
+      "waitBiasSeconds": 45.175,
       "waitSamples": 4,
       "idf1": 0.3359,
       "gtDetections": 9289,
-      "p50Ms": 138.987,
-      "p95Ms": 214.816
+      "p50Ms": 74.104,
+      "p95Ms": 77.453
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2463,8 +2463,8 @@
       "waitSamples": 5,
       "idf1": 0.0598,
       "gtDetections": 23772,
-      "p50Ms": 13.525,
-      "p95Ms": 19.954
+      "p50Ms": 7.974,
+      "p95Ms": 8.821
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2550,8 +2550,8 @@
       "waitSamples": 5,
       "idf1": 0.0592,
       "gtDetections": 23772,
-      "p50Ms": 13.985,
-      "p95Ms": 20.22
+      "p50Ms": 8.13,
+      "p95Ms": 8.989
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2637,8 +2637,8 @@
       "waitSamples": 5,
       "idf1": 0.0612,
       "gtDetections": 23772,
-      "p50Ms": 14.209,
-      "p95Ms": 20.993
+      "p50Ms": 8.143,
+      "p95Ms": 8.996
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2724,8 +2724,8 @@
       "waitSamples": 0,
       "idf1": 0.0,
       "gtDetections": 23772,
-      "p50Ms": 154.985,
-      "p95Ms": 225.187
+      "p50Ms": 75.868,
+      "p95Ms": 80.023
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2811,8 +2811,8 @@
       "waitSamples": 0,
       "idf1": 0.0,
       "gtDetections": 23772,
-      "p50Ms": 154.963,
-      "p95Ms": 225.151
+      "p50Ms": 75.868,
+      "p95Ms": 80.023
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2898,8 +2898,8 @@
       "waitSamples": 0,
       "idf1": 0.0,
       "gtDetections": 23772,
-      "p50Ms": 154.971,
-      "p95Ms": 225.149
+      "p50Ms": 75.868,
+      "p95Ms": 80.025
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -2971,8 +2971,8 @@
       "predArrivalRatePerMin": 6.86,
       "truthArrivalRatePerMin": 24.0,
       "arrivalRateErrorPerMin": -17.14,
-      "entryWaitMaeSeconds": 17.42,
-      "entryWaitBiasSeconds": 17.42,
+      "entryWaitMaeSeconds": 14.8,
+      "entryWaitBiasSeconds": 14.8,
       "entryWaitSamples": 5,
       "entryWaitEligible": 5,
       "entryWaitAvailability": 1.0,
@@ -2980,13 +2980,13 @@
       "retrospectiveWaitBiasSeconds": 30.98,
       "retrospectiveWaitSamples": 5,
       "retroWaitEligible": 5,
-      "waitMaeSeconds": 17.42,
-      "waitBiasSeconds": 17.42,
+      "waitMaeSeconds": 14.8,
+      "waitBiasSeconds": 14.8,
       "waitSamples": 5,
       "idf1": 0.4668,
       "gtDetections": 23772,
-      "p50Ms": 162.218,
-      "p95Ms": 235.889
+      "p50Ms": 75.225,
+      "p95Ms": 80.109
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -3058,8 +3058,8 @@
       "predArrivalRatePerMin": 6.86,
       "truthArrivalRatePerMin": 24.0,
       "arrivalRateErrorPerMin": -17.14,
-      "entryWaitMaeSeconds": 26.64,
-      "entryWaitBiasSeconds": 26.64,
+      "entryWaitMaeSeconds": 21.86,
+      "entryWaitBiasSeconds": 21.86,
       "entryWaitSamples": 5,
       "entryWaitEligible": 5,
       "entryWaitAvailability": 1.0,
@@ -3067,13 +3067,13 @@
       "retrospectiveWaitBiasSeconds": 35.54,
       "retrospectiveWaitSamples": 5,
       "retroWaitEligible": 5,
-      "waitMaeSeconds": 26.64,
-      "waitBiasSeconds": 26.64,
+      "waitMaeSeconds": 21.86,
+      "waitBiasSeconds": 21.86,
       "waitSamples": 5,
       "idf1": 0.4958,
       "gtDetections": 23772,
-      "p50Ms": 164.519,
-      "p95Ms": 239.064
+      "p50Ms": 75.239,
+      "p95Ms": 79.983
     },
     {
       "scene": "MOT17-04-FRCNN",
@@ -3145,8 +3145,8 @@
       "predArrivalRatePerMin": 6.86,
       "truthArrivalRatePerMin": 24.0,
       "arrivalRateErrorPerMin": -17.14,
-      "entryWaitMaeSeconds": 37.36,
-      "entryWaitBiasSeconds": 37.36,
+      "entryWaitMaeSeconds": 32.18,
+      "entryWaitBiasSeconds": 32.18,
       "entryWaitSamples": 5,
       "entryWaitEligible": 5,
       "entryWaitAvailability": 1.0,
@@ -3154,13 +3154,13 @@
       "retrospectiveWaitBiasSeconds": 59.5,
       "retrospectiveWaitSamples": 5,
       "retroWaitEligible": 5,
-      "waitMaeSeconds": 37.36,
-      "waitBiasSeconds": 37.36,
+      "waitMaeSeconds": 32.18,
+      "waitBiasSeconds": 32.18,
       "waitSamples": 5,
       "idf1": 0.5617,
       "gtDetections": 23772,
-      "p50Ms": 165.102,
-      "p95Ms": 238.294
+      "p50Ms": 75.71,
+      "p95Ms": 80.376
     },
     {
       "scene": "flying_tiger_queue",
@@ -3246,8 +3246,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 47.784,
-      "p95Ms": 61.427
+      "p50Ms": 30.02,
+      "p95Ms": 32.024
     },
     {
       "scene": "flying_tiger_queue",
@@ -3333,8 +3333,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 47.916,
-      "p95Ms": 61.83
+      "p50Ms": 30.158,
+      "p95Ms": 32.154
     },
     {
       "scene": "flying_tiger_queue",
@@ -3420,8 +3420,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 48.853,
-      "p95Ms": 61.486
+      "p50Ms": 30.176,
+      "p95Ms": 32.194
     },
     {
       "scene": "flying_tiger_queue",
@@ -3507,8 +3507,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 164.1,
-      "p95Ms": 243.28
+      "p50Ms": 79.397,
+      "p95Ms": 82.647
     },
     {
       "scene": "flying_tiger_queue",
@@ -3594,8 +3594,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 164.099,
-      "p95Ms": 243.279
+      "p50Ms": 79.396,
+      "p95Ms": 82.647
     },
     {
       "scene": "flying_tiger_queue",
@@ -3681,8 +3681,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 164.1,
-      "p95Ms": 243.279
+      "p50Ms": 79.396,
+      "p95Ms": 82.647
     },
     {
       "scene": "flying_tiger_queue",
@@ -3768,8 +3768,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 118.195,
-      "p95Ms": 178.516
+      "p50Ms": 74.336,
+      "p95Ms": 77.914
     },
     {
       "scene": "flying_tiger_queue",
@@ -3855,8 +3855,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 118.654,
-      "p95Ms": 179.739
+      "p50Ms": 74.444,
+      "p95Ms": 77.89
     },
     {
       "scene": "flying_tiger_queue",
@@ -3942,8 +3942,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 120.25,
-      "p95Ms": 179.815
+      "p50Ms": 74.525,
+      "p95Ms": 78.023
     },
     {
       "scene": "tarragona_queue",
@@ -4029,8 +4029,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 22.828,
-      "p95Ms": 27.942
+      "p50Ms": 14.339,
+      "p95Ms": 17.061
     },
     {
       "scene": "tarragona_queue",
@@ -4116,8 +4116,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 22.823,
-      "p95Ms": 27.942
+      "p50Ms": 14.338,
+      "p95Ms": 17.06
     },
     {
       "scene": "tarragona_queue",
@@ -4203,8 +4203,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 22.824,
-      "p95Ms": 28.874
+      "p50Ms": 14.338,
+      "p95Ms": 17.06
     },
     {
       "scene": "tarragona_queue",
@@ -4290,8 +4290,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 125.394,
-      "p95Ms": 206.301
+      "p50Ms": 76.593,
+      "p95Ms": 80.385
     },
     {
       "scene": "tarragona_queue",
@@ -4377,8 +4377,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 125.395,
-      "p95Ms": 206.304
+      "p50Ms": 76.593,
+      "p95Ms": 80.385
     },
     {
       "scene": "tarragona_queue",
@@ -4464,8 +4464,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 125.408,
-      "p95Ms": 206.302
+      "p50Ms": 76.593,
+      "p95Ms": 80.385
     },
     {
       "scene": "tarragona_queue",
@@ -4551,8 +4551,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 132.521,
-      "p95Ms": 194.67
+      "p50Ms": 75.289,
+      "p95Ms": 78.595
     },
     {
       "scene": "tarragona_queue",
@@ -4638,8 +4638,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 133.597,
-      "p95Ms": 194.222
+      "p50Ms": 75.494,
+      "p95Ms": 78.716
     },
     {
       "scene": "tarragona_queue",
@@ -4725,8 +4725,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 133.643,
-      "p95Ms": 193.757
+      "p50Ms": 75.597,
+      "p95Ms": 78.894
     },
     {
       "scene": "minsk_queue_1",
@@ -4812,8 +4812,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 13.535,
-      "p95Ms": 19.413
+      "p50Ms": 8.74,
+      "p95Ms": 10.037
     },
     {
       "scene": "minsk_queue_1",
@@ -4899,8 +4899,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 13.623,
-      "p95Ms": 19.618
+      "p50Ms": 8.765,
+      "p95Ms": 10.06
     },
     {
       "scene": "minsk_queue_1",
@@ -4986,8 +4986,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 13.535,
-      "p95Ms": 19.465
+      "p50Ms": 8.767,
+      "p95Ms": 10.062
     },
     {
       "scene": "minsk_queue_1",
@@ -5073,8 +5073,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 160.188,
-      "p95Ms": 276.994
+      "p50Ms": 75.151,
+      "p95Ms": 78.687
     },
     {
       "scene": "minsk_queue_1",
@@ -5160,8 +5160,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 160.188,
-      "p95Ms": 276.993
+      "p50Ms": 75.151,
+      "p95Ms": 78.687
     },
     {
       "scene": "minsk_queue_1",
@@ -5247,8 +5247,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 160.188,
-      "p95Ms": 276.993
+      "p50Ms": 75.151,
+      "p95Ms": 78.687
     },
     {
       "scene": "minsk_queue_1",
@@ -5334,8 +5334,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 178.761,
-      "p95Ms": 322.265
+      "p50Ms": 74.32,
+      "p95Ms": 78.402
     },
     {
       "scene": "minsk_queue_1",
@@ -5421,8 +5421,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 179.869,
-      "p95Ms": 319.297
+      "p50Ms": 74.465,
+      "p95Ms": 78.559
     },
     {
       "scene": "minsk_queue_1",
@@ -5508,8 +5508,8 @@
       "waitSamples": 0,
       "idf1": null,
       "gtDetections": 0,
-      "p50Ms": 182.07,
-      "p95Ms": 319.387
+      "p50Ms": 74.637,
+      "p95Ms": 78.681
     }
   ],
   "failureGallery": [

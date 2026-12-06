@@ -94,6 +94,26 @@ CASES: tuple[FailureCase, ...] = (
 )
 
 
+def _entry(case: FailureCase) -> dict[str, str]:
+    return {
+        "image": case.filename,
+        "clipId": case.clip_id,
+        "detector": case.detector,
+        "tracker": case.tracker,
+        "title": case.title,
+        "reason": case.reason,
+        "metricNote": case.metric_note,
+    }
+
+
+def catalog_entries(failures_dir: Path, cases: Sequence[FailureCase] = CASES) -> list[dict[str, str]]:
+    """List the approved gallery cases whose image is already in ``failures_dir``, without rendering anything.
+
+    A rebuilt results file carries these forward so the Evaluation screen never loses curated examples.
+    """
+    return [_entry(case) for case in cases if (failures_dir / case.filename).is_file()]
+
+
 def pixelate_region(image: Image, bounds: tuple[int, int, int, int], *, block: int = 12) -> None:
     """Apply coarse block mosaic in-place to anonymize head/face regions."""
     x1, y1, x2, y2 = bounds
@@ -287,17 +307,7 @@ def generate_failure_gallery(
         rendered = _render_case(case, clip, settings, person_det, workspace=workspace)
         if rendered is not None:
             cv2.imwrite(str(out_dir / case.filename), rendered, [cv2.IMWRITE_JPEG_QUALITY, 85])
-            items.append(
-                {
-                    "image": case.filename,
-                    "clipId": case.clip_id,
-                    "detector": case.detector,
-                    "tracker": case.tracker,
-                    "title": case.title,
-                    "reason": case.reason,
-                    "metricNote": case.metric_note,
-                }
-            )
+            items.append(_entry(case))
 
     if results_json.is_file():
         data = json.loads(results_json.read_text(encoding="utf-8"))
