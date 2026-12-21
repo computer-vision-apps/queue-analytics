@@ -14,7 +14,7 @@ interface Settled<T> {
   readonly error?: ApiError;
 }
 
-const toApiError = (failure: unknown): ApiError =>
+export const toApiError = (failure: unknown): ApiError =>
   failure instanceof ApiError ? failure : new ApiError(0, 'network', 'the server could not be reached');
 
 /**
@@ -38,6 +38,8 @@ export function useResource<T>(
     loadRef.current = load; // written in an effect, never during render
   });
 
+  const enabled = load !== null; // loading may be switched on without the thing being loaded changing
+
   useEffect(() => {
     const run = loadRef.current;
     if (run === null) return undefined;
@@ -51,7 +53,7 @@ export function useResource<T>(
       },
     );
     return () => controller.abort();
-  }, [key, refresh, attempt]);
+  }, [key, refresh, attempt, enabled]);
 
   const current = load !== null && settled?.key === key ? settled : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);

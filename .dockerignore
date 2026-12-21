@@ -27,5 +27,7 @@ test-results
 .env.*
 !.env.example
 samples/*.mp4
+samples/*.webm
+samples/playback.json
 models/*.onnx
 models/*.part

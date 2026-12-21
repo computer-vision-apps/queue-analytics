@@ -17,8 +17,8 @@ def prepared(root: Path) -> tuple[Path, Database, Repository, str]:
     db = Database(file)
     db.migrate()
     repo = Repository(db)
-    queue = repo.create_queue("{}", 3)
-    run = repo.create_run(repo.queue(queue), "clip hash", 1, limit=3)
+    queue = repo.create_queue("{}", 3, owner="")
+    run = repo.create_run(repo.queue(queue, owner=""), "clip hash", 1, limit=3)
     return file, db, repo, run
 
 
@@ -51,7 +51,7 @@ def test_backup_rejects_foreign_and_corrupt_files_without_touching_target(tmp_pa
     corrupt.write_bytes(b"invalid database")
     with pytest.raises(BackupError):
         restore(corrupt, path, overwrite=True)
-    assert ReadModel(db).summary(run).run["status"] == "RUNNING"
+    assert ReadModel(db).summary(run, owner="").run["status"] == "RUNNING"
 
 
 # Scenario [REL-04] (docs/testing.md)
@@ -61,7 +61,7 @@ def test_retention_reaps_expired_terminal_run_only(tmp_path: Path) -> None:
     with db.connect() as conn:
         queue = conn.execute("SELECT queue_id FROM queue_runs").fetchone()[0]
         conn.execute("UPDATE queue_runs SET ended=? WHERE id=?", (time.time() - 31 * 86400, old))
-    new = repo.create_run(repo.queue(queue), "same hash", 1, limit=3)
+    new = repo.create_run(repo.queue(queue, owner=""), "same hash", 1, limit=3)
     repo.recover(30)
-    rows = repo.list_runs(10, 0)
+    rows = repo.list_runs(10, 0, owner="")
     assert [(r["id"], r["status"]) for r in rows] == [(new, "INTERRUPTED")]

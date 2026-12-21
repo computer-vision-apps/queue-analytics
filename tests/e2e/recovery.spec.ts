@@ -1,11 +1,13 @@
-import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
+import { promisify } from 'node:util';
 import { z } from 'zod';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
 const origin = 'http://127.0.0.1:8022';
+const run = promisify(execFile);
 
 async function ready(): Promise<boolean> {
   try {
@@ -27,14 +29,22 @@ function start(data: string): ChildProcess {
 
 async function kill(server: ChildProcess): Promise<void> {
   if (!server.pid || server.exitCode !== null || server.signalCode !== null) return;
-  const exited = once(server, 'exit');
+  // Windows can report a disappearing tree member while the owned process is already exiting.
+  // The caller also checks that the server stopped listening before restarting it.
+  const exited = once(server, 'exit', { signal: AbortSignal.timeout(8000) });
   if (process.platform === 'win32') {
-    const process = spawnSync('taskkill.exe', ['/PID', String(server.pid), '/T', '/F'], { windowsHide: true });
-    if (process.status !== 0) throw new Error('The owned server process could not be terminated');
+    const request = run('taskkill.exe', ['/PID', String(server.pid), '/T', '/F'], { windowsHide: true, timeout: 5000 })
+      .catch((error: unknown) => error);
+    const [result, processExit] = await Promise.allSettled([request, exited]);
+    if (processExit.status === 'rejected') {
+      throw new Error('The owned server process could not be terminated', {
+        cause: result.status === 'fulfilled' ? result.value : processExit.reason,
+      });
+    }
   } else {
     server.kill('SIGKILL');
+    await exited;
   }
-  await exited;
 }
 
 test('[REL-01] [OV-03] server killed while a live page stays open', async ({ page }) => {

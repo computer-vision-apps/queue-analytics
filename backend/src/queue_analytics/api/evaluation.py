@@ -15,6 +15,7 @@ from pydantic import Field
 
 from queue_analytics.api.errors import ApiError
 from queue_analytics.api.present import stamp
+from queue_analytics.api.session import Owner
 from queue_analytics.evaluation.blind_export import build_blind_template, build_run_blind_template
 from queue_analytics.service.config import Annotation, Payload, QueueConfig, ResourceId
 from queue_analytics.service.runner import Runners
@@ -59,12 +60,12 @@ def _row(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _annotation_context(workers: Runners, run: str, payload: Annotation) -> None:
-    record = workers.repo.run(run)
+def _annotation_context(workers: Runners, run: str, payload: Annotation, owner: str) -> None:
+    record = workers.repo.run(run, owner=owner)
     if record["status"] == "RUNNING":
         raise ApiError(409, "conflict", "wait until the run stops")
     config = QueueConfig.model_validate_json(record["config"])
-    clip = workers.catalog.get(config.sourceId)
+    clip = workers.resolve_clip(config.sourceId, owner=owner)
     if payload.mediaSeconds >= clip.duration_seconds:
         raise ApiError(422, "validation_failed", "annotation lies outside the clip")
 
@@ -84,11 +85,13 @@ def _load_results_payload(path: Path) -> Any:
     return baseline
 
 
-def _build_blind_payload(workers: Runners, split: str | None, run_id: ResourceId | None) -> dict[str, Any]:
+def _build_blind_payload(
+    workers: Runners, split: str | None, run_id: ResourceId | None, owner: str
+) -> dict[str, Any]:
     if run_id is not None:
-        record = workers.repo.run(run_id)
+        record = workers.repo.run(run_id, owner=owner)
         config = QueueConfig.model_validate_json(record["config"])
-        return build_run_blind_template(workers.resolve_clip(config.sourceId), config)
+        return build_run_blind_template(workers.resolve_clip(config.sourceId, owner=owner), config)
     truth_path = workers.settings.real_truth_path or (workers.settings.results_path.parent.parent / "real_truth.json")
     return build_blind_template(_read(truth_path), split=split)
 
@@ -104,10 +107,11 @@ def evaluation_routes(workers: Runners) -> APIRouter:
 
     @router.get("/evaluation/blind-export")
     def blind_export(
+        owner: Owner,
         split: Annotated[str | None, Query(pattern=r"^(train|test)$")] = None,
         run_id: ResourceId | None = None,
     ) -> Response:
-        payload = _build_blind_payload(workers, split, run_id)
+        payload = _build_blind_payload(workers, split, run_id, owner)
         return Response(
             json.dumps(payload, indent=2) + "\n",
             media_type="application/json",
@@ -128,8 +132,8 @@ def evaluation_routes(workers: Runners) -> APIRouter:
         return FileResponse(target, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
     @router.get("/queue-runs/{run}/evaluation")
-    def comparison(run: ResourceId) -> Any:
-        record = workers.repo.run(run)
+    def comparison(run: ResourceId, owner: Owner) -> Any:
+        record = workers.repo.run(run, owner=owner)
         config = QueueConfig.model_validate_json(record["config"])
         clip = workers.catalog.get(config.sourceId)
         if record["clip_hash"] != clip.sha256:
@@ -152,8 +156,8 @@ def _ground_truth_routes(workers: Runners) -> APIRouter:
     database = workers.repo.db
 
     @router.get("/queue-runs/{run}/ground-truth")
-    def list_lengths(run: ResourceId) -> list[dict[str, Any]]:
-        workers.repo.run(run)
+    def list_lengths(run: ResourceId, owner: Owner) -> list[dict[str, Any]]:
+        workers.repo.run(run, owner=owner)
         with database.connect() as db:
             rows = db.execute(
                 "SELECT second, length, annotator, created FROM ground_truth_lengths "
@@ -175,11 +179,13 @@ def _ground_truth_routes(workers: Runners) -> APIRouter:
         run: ResourceId,
         second: Annotated[int, ApiPath(ge=0, le=10800)],
         payload: GroundTruthLength,
+        *,
         response: Response,
+        owner: Owner,
     ) -> dict[str, Any]:
         if second != payload.second:
             raise ApiError(422, "validation_failed", "path second must match body second")
-        record = workers.repo.run(run)
+        record = workers.repo.run(run, owner=owner)
         if record["status"] == "RUNNING":
             raise ApiError(409, "conflict", "wait until the run stops")
         with database.connect() as db:
@@ -211,8 +217,10 @@ def _ground_truth_routes(workers: Runners) -> APIRouter:
         }
 
     @router.delete("/queue-runs/{run}/ground-truth/{second}", status_code=204)
-    def delete_length(run: ResourceId, second: Annotated[int, ApiPath(ge=0, le=10800)]) -> Response:
-        record = workers.repo.run(run)
+    def delete_length(
+        run: ResourceId, second: Annotated[int, ApiPath(ge=0, le=10800)], owner: Owner
+    ) -> Response:
+        record = workers.repo.run(run, owner=owner)
         if record["status"] == "RUNNING":
             raise ApiError(409, "conflict", "wait until the run stops")
         with database.connect() as db:
@@ -227,8 +235,8 @@ def _annotation_routes(workers: Runners) -> APIRouter:
     database = workers.repo.db
 
     @router.get("/queue-runs/{run}/annotations")
-    def annotations(run: ResourceId) -> list[dict[str, Any]]:
-        workers.repo.run(run)
+    def annotations(run: ResourceId, owner: Owner) -> list[dict[str, Any]]:
+        workers.repo.run(run, owner=owner)
         with database.connect() as db:
             return [
                 _row(row)
@@ -238,8 +246,8 @@ def _annotation_routes(workers: Runners) -> APIRouter:
                 )
             ]
 
-    def record(run: str, item: str, payload: Annotation, prior: str | None) -> sqlite3.Row:
-        _annotation_context(workers, run, payload)
+    def record(run: str, item: str, payload: Annotation, *, prior: str | None, owner: str) -> sqlite3.Row:
+        _annotation_context(workers, run, payload, owner)
         with database.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             count = db.execute("SELECT count(*) FROM evaluation_annotations WHERE run_id=?", (run,)).fetchone()[0]
@@ -267,8 +275,8 @@ def _annotation_routes(workers: Runners) -> APIRouter:
             )
 
     @router.post("/queue-runs/{run}/annotations", status_code=201)
-    def annotate(run: ResourceId, payload: Annotation, response: Response) -> dict[str, Any]:
-        row = record(run, uuid.uuid4().hex, payload, None)
+    def annotate(run: ResourceId, payload: Annotation, response: Response, owner: Owner) -> dict[str, Any]:
+        row = record(run, uuid.uuid4().hex, payload, prior=None, owner=owner)
         response.headers["ETag"] = '"1"'
         return _row(row)
 
@@ -279,11 +287,12 @@ def _annotation_routes(workers: Runners) -> APIRouter:
         payload: Annotation,
         response: Response,
         *,
+        owner: Owner,
         if_match: Annotated[str | None, Header()] = None,
     ) -> dict[str, Any]:
         if if_match is None:
             raise ApiError(428, "precondition_required", "If-Match is required")
-        row = record(run, item, payload, if_match)
+        row = record(run, item, payload, prior=if_match, owner=owner)
         response.headers["ETag"] = f'"{row["version"]}"'
         return _row(row)
 

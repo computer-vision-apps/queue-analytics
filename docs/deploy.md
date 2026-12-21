@@ -4,6 +4,9 @@ You can deploy Smart Checkout Queue Analytics in public demo mode (`QUEUE_ANALYT
 
 ## What public demo mode changes
 
+- **One session per visitor:** The browser gets an `HttpOnly`, `SameSite=Strict` cookie, `Secure` for any non-loopback host, so a public demo must be served over HTTPS. Queues, runs, uploads, media and exports belong to that session. It ends after 30 idle minutes or 24 hours, and its data is then removed. Built-in samples are shared.
+- **Uploads off by default:** Set `QUEUE_ANALYTICS_DEMO_UPLOADS=1` to accept visitor files. Without it, uploads are refused with `403 uploads_disabled` and the file control is hidden.
+- **Capacity:** `QUEUE_ANALYTICS_DEMO_MAX_VISITORS` (200) and `QUEUE_ANALYTICS_DEMO_NEW_VISITORS_PER_WINDOW` (30 per network peer). Behind a reverse proxy every visitor shares one peer, so raise the second value for a busy demo, and remember that a flood of new sessions can fill the visitor limit until they expire. Worker slots, live streams and total upload slots are also shared.
 - **Non-local host binding:** Allows `0.0.0.0` alongside reverse-proxy hosts (`QUEUE_ANALYTICS_ALLOWED_HOSTS`) with same-origin checks enabled.
 - **No webcam capture:** Video input comes only from built-in samples, optional licensed demo clips, or bounded `.mp4` / `.webm` file uploads.
 - **Short retention (30 minutes or less):** Uploaded clips, in-memory track overlays, and completed runs expire automatically within `QUEUE_ANALYTICS_DEMO_TTL_SECONDS` (capped at `1800` s) using an in-memory `tmpfs` mount so nothing persists across container restarts.
@@ -58,4 +61,5 @@ Use this option when you prefer managed hosting without maintaining a VPS:
    app_port: 8020
    ```
 3. Set Space variables (`QUEUE_ANALYTICS_MODE=demo`, `QUEUE_ANALYTICS_HOST=0.0.0.0`, `QUEUE_ANALYTICS_ALLOWED_HOSTS=*`, `QUEUE_ANALYTICS_DEMO_TTL_SECONDS=1800`).
-4. **Check CPU and memory availability before deploying:** YOLOX + OpenCV needs >=2 GB RAM and steady CPU headroom. Free `cpu-basic` Spaces can sleep cleanly or throttle under concurrent 640x640 CPU inference; select an upgraded CPU Space tier if p95 latency stays above interactive targets.
+4. **Use the Space's direct address** (`https://<user>-<space>.hf.space`). The view embedded in `huggingface.co` is a cross-site frame, where the browser withholds the `SameSite=Strict` session cookie. This has not been tried on a live Space.
+5. **Check CPU and memory availability before deploying:** YOLOX + OpenCV needs >=2 GB RAM and steady CPU headroom. Free `cpu-basic` Spaces can sleep cleanly or throttle under concurrent 640x640 CPU inference; select an upgraded CPU Space tier if p95 latency stays above interactive targets.

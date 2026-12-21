@@ -6,7 +6,7 @@ import sqlite3
 import time
 from typing import Any
 
-from queue_analytics.domain.summary import dwell_samples, estimate_wait
+from queue_analytics.domain.summary import WaitHistory, dwell_samples, forecast_wait
 from queue_analytics.store.read import RunView
 from queue_analytics.version import ALGORITHM_VERSION
 
@@ -56,11 +56,11 @@ def summary(view: RunView, max_age: float, *, latency: tuple[float, float] | Non
     usable = health if freshness in {"live", "final"} else None
     dwell = dwell_samples(view.dwell)
     window_s = float(json.loads(view.run["config"]).get("waitWindowSeconds", 60.0))
-    wait = estimate_wait(
+    wait = forecast_wait(
         freshness,
         usable["length"] if usable else None,
         health["seconds"] if health else None,
-        view.join_times,
+        WaitHistory(view.join_times, view.till_times),
         window_seconds=window_s,
     )
     return {

@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from queue_analytics.api.errors import register_handlers
 from queue_analytics.api.guard import GuardMiddleware
 from queue_analytics.api.routes import routes
+from queue_analytics.api.session import session_routes
 from queue_analytics.catalog import Catalog
 from queue_analytics.service.runner import Runners
 from queue_analytics.settings import Settings
@@ -28,8 +29,11 @@ def create_app(settings: Settings) -> FastAPI:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         database.migrate()
         repository.recover(settings.retention_days)
+        workers.uploads.clear()  # uploads are indexed in memory, so files left by a previous process are orphans
         if settings.mode == "demo":
             repository.purge_expired(settings.demo_ttl_seconds, clear_orphans=True)
+            workers.purge(force=True)
+            workers.keep_tidy()
         try:
             yield
         finally:
@@ -42,7 +46,9 @@ def create_app(settings: Settings) -> FastAPI:
         openapi_url="/api/v1/openapi.json",
         lifespan=lifespan,
     )
+    app.state.workers = workers
     register_handlers(app)
+    app.include_router(session_routes(workers), prefix="/api/v1")
     app.include_router(routes(workers, ReadModel(database)))
     hosts = {f"{host}:{settings.port}" for host in ("127.0.0.1", "localhost", "[::1]")}
     if settings.mode == "demo":

@@ -9,6 +9,7 @@ import json
 import math
 import statistics
 import time
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,7 +19,7 @@ import motmetrics as mm  # type: ignore[import-untyped]
 
 from queue_analytics.domain.engine import Frame, Observation, Outcome, QueueEngine, QueueRules, Transition
 from queue_analytics.domain.geometry import EntrySide, OrientedLine, Point
-from queue_analytics.domain.summary import estimate_wait, observed_dwell
+from queue_analytics.domain.summary import WaitEstimate, WaitHistory, estimate_wait, forecast_wait, observed_dwell
 from queue_analytics.evaluation.environment import describe
 from queue_analytics.evaluation.failure_gallery import catalog_entries
 from queue_analytics.evaluation.mot_eval import load_mot17_truth, summarize_accumulator, update_accumulator
@@ -222,13 +223,13 @@ def _latest_reading(readings: Sequence[tuple[float, int]], entry_s: float) -> in
 
 def _wait_eval(
     truth_events: Sequence[dict[str, Any]],
-    length_at: Callable[[float], int | None],
-    join_times: list[float],
+    predict: Callable[[float], WaitEstimate],
     *,
     at_entry: bool,
 ) -> dict[str, Any]:
     abs_err: list[float] = []
     signed_err: list[float] = []
+    excluded: Counter[str] = Counter()
     eligible = 0
     for ev in truth_events:
         true_dwell = ev.get("dwell")
@@ -240,15 +241,18 @@ def _wait_eval(
         query_s = (
             float(raw_entry) if raw_entry is not None else max(0.0, exit_s - float(true_dwell))
         ) if at_entry else exit_s
-        wait = estimate_wait("live", length_at(query_s), query_s, join_times, window_seconds=60.0)
+        wait = predict(query_s)
         if wait.wait_seconds is not None:
             diff = wait.wait_seconds - float(true_dwell)
             abs_err.append(abs(diff))
             signed_err.append(diff)
+        else:
+            excluded[wait.reason or "unavailable"] += 1
     return {
         "eligible": eligible,
         "samples": len(abs_err),
         "availability": round(len(abs_err) / eligible, 4) if eligible > 0 else None,
+        "excluded": dict(excluded),
         "maeSeconds": round(statistics.mean(abs_err), 3) if abs_err else None,
         "biasSeconds": round(statistics.mean(signed_err), 3) if signed_err else None,
         "absErrors": abs_err,
@@ -257,23 +261,34 @@ def _wait_eval(
 
 
 def _entry_wait_errors(
-    truth_events: Sequence[dict[str, Any]], readings: Sequence[tuple[float, int]], join_times: list[float]
+    truth_events: Sequence[dict[str, Any]], readings: Sequence[tuple[float, int]], history: WaitHistory
 ) -> dict[str, Any]:
     """Forecast wait at each completed entrant's entry timestamp and compare to their final observed dwell.
 
     ``readings`` are (observed seconds, headcount) in time order. Only a reading at or before the entry (and within
-    the freshness limit) is used; arrivals with no such reading stay eligible but are unavailable. Arrival-rate joins
-    are already limited to the 60 s ending at the entry by ``estimate_wait``.
+    the freshness limit) is used. The forecast filters both transition streams at the entry timestamp.
     """
-    return _wait_eval(truth_events, lambda entry_s: _latest_reading(readings, entry_s), join_times, at_entry=True)
+    return _wait_eval(
+        truth_events,
+        lambda s: forecast_wait("live", _latest_reading(readings, s), s, history),
+        at_entry=True,
+    )
 
 
 def _wait_errors(
     truth_events: Sequence[dict[str, Any]], second_lengths: dict[int, int], join_times: list[float]
 ) -> tuple[float | None, float | None, int]:
     """Retrospective Little's law error evaluated when an entrant exits at the till, from that second's headcount."""
-    retro = _wait_eval(truth_events, lambda exit_s: second_lengths.get(int(exit_s)), join_times, at_entry=False)
+    retro = _retrospective_wait(truth_events, second_lengths, join_times)
     return retro["maeSeconds"], retro["biasSeconds"], retro["samples"]
+
+
+def _retrospective_wait(
+    truth_events: Sequence[dict[str, Any]], second_lengths: dict[int, int], join_times: list[float]
+) -> dict[str, Any]:
+    return _wait_eval(
+        truth_events, lambda s: estimate_wait("live", second_lengths.get(int(s)), s, join_times), at_entry=False,
+    )
 
 
 def _run_detector_pass(
@@ -378,8 +393,10 @@ def _build_clip_row(
     truth_events = clip.get("events", [])
     matched = _match_events(state.events, truth_events, annotated_outcomes=_annotated_outcomes(prov))
     join_times = [e.seconds for e in state.events if e.outcome is Outcome.ENTERED_QUEUE]
-    entry_wait = _entry_wait_errors(truth_events, state.readings, join_times)
-    retro_wait = _wait_eval(truth_events, lambda s: state.second_lengths.get(int(s)), join_times, at_entry=False)
+    till_times = [e.seconds for e in state.events if e.outcome is Outcome.REACHED_SERVICE]
+    origin = cached.frames[0].media_seconds if cached.frames else 0.0
+    entry_wait = _entry_wait_errors(truth_events, state.readings, WaitHistory(join_times, till_times, origin))
+    retro_wait = _retrospective_wait(truth_events, state.second_lengths, join_times)
     pred_rate, truth_rate, rate_err = _arrival_rate_stats(
         clip, join_times, truth_events, join_annotated=bool(prov.get("eventsAnnotated"))
     )
@@ -415,6 +432,7 @@ def _build_clip_row(
         "entryWaitMaeSeconds": entry_wait["maeSeconds"], "entryWaitBiasSeconds": entry_wait["biasSeconds"],
         "entryWaitSamples": entry_wait["samples"], "entryWaitEligible": entry_wait["eligible"],
         "entryWaitAvailability": entry_wait["availability"],
+        "entryWaitExcluded": entry_wait["excluded"],
         "entryWaitAbsErrors": entry_wait["absErrors"], "entryWaitSignedErrors": entry_wait["signedErrors"],
         "retrospectiveWaitMaeSeconds": retro_wait["maeSeconds"],
         "retrospectiveWaitBiasSeconds": retro_wait["biasSeconds"],
@@ -470,6 +488,9 @@ def _mean_or_none(values: Sequence[float], *, digits: int = 3) -> float | None:
 
 
 def _wait_and_rate_summary(part: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    excluded: Counter[str] = Counter()
+    for row in part:
+        excluded.update(row.get("entryWaitExcluded", {}))
     entry_abs, entry_signed = _pool(part, "entryWaitAbsErrors"), _pool(part, "entryWaitSignedErrors")
     retro_abs, retro_signed = _pool(part, "retroWaitAbsErrors"), _pool(part, "retroWaitSignedErrors")
     entry_elig = sum(int(r.get("entryWaitEligible", 0)) for r in part)
@@ -482,6 +503,7 @@ def _wait_and_rate_summary(part: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "entryWaitBiasSeconds": _mean_or_none(entry_signed),
         "entryWaitSamples": len(entry_abs),
         "entryWaitEligible": entry_elig,
+        "entryWaitExcluded": dict(excluded),
         "entryWaitAvailability": round(len(entry_abs) / entry_elig, 4) if entry_elig > 0 else None,
         "retrospectiveWaitMaeSeconds": _mean_or_none(retro_abs),
         "retrospectiveWaitBiasSeconds": _mean_or_none(retro_signed),

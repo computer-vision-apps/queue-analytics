@@ -1,4 +1,7 @@
-"""Bounded in-process queue workers. Recovery replays the verified clip from frame zero."""
+"""Bounded in-process queue workers. Recovery replays the verified clip from frame zero.
+
+In public-demo mode every queue, run and upload belongs to a visitor, and a visitor's data goes when their session does.
+"""
 
 import logging
 import threading
@@ -10,8 +13,10 @@ from typing import Any
 from queue_analytics.catalog import Catalog, CatalogError, ClipEntry
 from queue_analytics.service.config import QueueConfig, StartRun
 from queue_analytics.service.demo_limits import DemoLimiter
+from queue_analytics.service.visitors import Visit, Visitors
 from queue_analytics.settings import Settings
-from queue_analytics.store.repo import ConflictError, LimitError, Progress, Repository
+from queue_analytics.store.repo import ConflictError, LimitError, Operation, Progress, Repository
+from queue_analytics.store.visitors import VisitorStore
 from queue_analytics.vision.decode import DecodeError, iter_frames
 from queue_analytics.vision.pipeline import (
     FrameResult,
@@ -32,6 +37,10 @@ _MAX_LATENCY_SAMPLES = 2000
 _MAX_OVERLAY_RUNS = 16
 _MAX_OVERLAY_FRAMES = 3600
 _MAX_OVERLAY_TTL_S = 1800.0
+_VISITOR_CACHED_RUNS = 4  # pictures, timings and overlays one demo visitor may hold at once
+_VISITOR_UPLOADS = 3
+_VISITOR_QUEUES = 20
+_SWEEP_SECONDS = 30.0
 
 
 class RateLimitError(LimitError):
@@ -71,7 +80,22 @@ class Runners:
             settings.track_id_ttl_hours * 3600.0,
             float(settings.demo_ttl_seconds) if self._demo else _MAX_OVERLAY_TTL_S,
         )
-        self.uploads = UploadStore(settings.data_dir / "uploads", ttl_seconds=self._overlay_ttl)
+        self.uploads = UploadStore(
+            settings.data_dir / "uploads",
+            ttl_seconds=self._overlay_ttl,
+            per_owner=_VISITOR_UPLOADS if self._demo else None,
+        )
+        self._owners: dict[str, str] = {}
+        self._visitor_store = VisitorStore(repo.db)
+        self.visitors = Visitors(
+            self._visitor_store, idle_seconds=settings.demo_ttl_seconds, limit=settings.demo_max_visitors
+        ) if self._demo else None
+        self._newcomers = DemoLimiter(
+            rate_limit_requests=settings.demo_new_visitors_per_window,
+            rate_limit_window_seconds=settings.demo_rate_limit_window_seconds,
+            max_concurrent_uploads=1,
+        )
+        self._purge_lock = threading.Lock()
         self._limiter = DemoLimiter(
             rate_limit_requests=settings.demo_rate_limit_requests,
             rate_limit_window_seconds=settings.demo_rate_limit_window_seconds,
@@ -79,15 +103,58 @@ class Runners:
         )
         self._closing = threading.Event()
 
-    def _purge_demo(self) -> None:
-        if self._demo and self._limiter.should_purge():
-            self.uploads.list()
+    @property
+    def queue_limit_per_owner(self) -> int | None:
+        return max(1, min(_VISITOR_QUEUES, self.settings.max_sources // 2)) if self._demo else None
+
+    def new_visit(self, client_key: str) -> Visit:
+        """A session for a newcomer. The peer address only bounds how fast sessions are made; it identifies no one."""
+        assert self.visitors is not None
+        retry = self._newcomers.check_rate(client_key)
+        if retry is not None:
+            raise RateLimitError("too many new demo visitors, try again shortly", retry_after=retry)
+        visit = self.visitors.start()
+        if visit is None:
+            raise RateLimitError("the public demo is full, try again later", retry_after=60)
+        return visit
+
+    def purge(self, *, force: bool = False) -> None:
+        """Public demo only: drop expired runs and uploads, then everything departed visitors owned."""
+        if not self._demo or not (force or self._limiter.should_purge()):
+            return
+        with self._purge_lock:
             self.repo.purge_expired(self.settings.demo_ttl_seconds)
+            for owner in self._visitor_store.departed(time.time(), holding=self.uploads.owners()):
+                self._evict(owner)
+
+    def _evict(self, owner: str) -> None:
+        runs = self._visitor_store.run_ids(owner)
+        with self._lock:
+            active = [self._workers[run] for run in runs if run in self._workers]
+        for _, cancel in active:
+            cancel.set()
+        for thread, _ in active:
+            thread.join(timeout=5)
+        self._visitor_store.remove(owner)
+        self.uploads.discard(owner)
+        for run in runs:
+            self._forget(run)
+
+    def keep_tidy(self) -> None:
+        """Sweep on a timer too, so an abandoned visitor's data is removed even if nobody else calls."""
+        if self._demo:
+            threading.Thread(target=self._sweep, name="demo-cleanup", daemon=True).start()
+
+    def _sweep(self) -> None:
+        while not self._closing.wait(_SWEEP_SECONDS):
+            try:
+                self.purge(force=True)
+            except Exception as error:
+                _log.error("demo cleanup failed: %s", type(error).__name__)
 
     def admit_demo_upload(self, client_key: str) -> None:
         if not self._demo:
             return
-        self._purge_demo()
         with self._lock:
             if self._closing.is_set() or len(self._workers) >= self.settings.max_concurrent_sessions:
                 raise RateLimitError("public demo busy: active run capacity reached", retry_after=5)
@@ -102,25 +169,41 @@ class Runners:
     def check_demo_rate(self, client_key: str) -> None:
         if not self._demo:
             return
-        self._purge_demo()
         retry = self._limiter.check_rate(client_key)
         if retry is not None:
             raise RateLimitError("demo request rate limit reached", retry_after=retry)
 
-    def all_clips(self) -> list[ClipEntry]:
-        self._purge_demo()
-        return [*self.catalog.clips, *self.uploads.list()]
+    def all_clips(self, *, owner: str) -> list[ClipEntry]:
+        """The built-in samples, shared by everyone, then this owner's own uploads."""
+        return [*self.catalog.clips, *self.uploads.list(owner=owner)]
 
-    def resolve_clip(self, source_id: str) -> ClipEntry:
-        return self.uploads.get(source_id) if source_id.startswith("up_") else self.catalog.get(source_id)
+    def resolve_clip(self, source_id: str, *, owner: str) -> ClipEntry:
+        if source_id.startswith("up_"):
+            return self.uploads.get(source_id, owner=owner)
+        return self.catalog.get(source_id)
 
-    def delete_run_state(self, run: str, *, source_id: str | None = None) -> None:
+    def _forget(self, run: str) -> None:
         with self._lock:
             self._pictures.pop(run, None)
             self._latencies.pop(run, None)
             self._overlays.pop(run, None)
+            self._owners.pop(run, None)
+
+    def delete_run_state(self, run: str, *, owner: str, source_id: str | None = None) -> None:
+        self._forget(run)
         if self._demo and source_id and source_id.startswith("up_"):
-            self.uploads.delete(source_id)
+            self.uploads.delete(source_id, owner=owner)
+
+    def _make_room(self, cache: dict[str, Any], run: str, capacity: int) -> None:
+        """Before a new run enters a bounded cache: a demo visitor displaces their own runs, not other people's."""
+        if run in cache:
+            return
+        owner = self._owners.get(run, "")
+        mine = [key for key in cache if self._owners.get(key, "") == owner]
+        if self._demo and len(mine) >= _VISITOR_CACHED_RUNS:
+            cache.pop(mine[0])
+        elif len(cache) >= capacity:
+            cache.pop(next(iter(cache)))
 
     def _admit(self) -> None:
         if self._closing.is_set() or len(self._workers) >= self.settings.max_concurrent_sessions:
@@ -134,29 +217,36 @@ class Runners:
         if config.detector == "yolox":
             verify_model(self.settings.model_path)
 
-    def start(self, request: StartRun) -> str:
+    def start(self, request: StartRun, *, owner: str, operation: Operation | None = None) -> tuple[str, bool]:
+        """Start a run, or return the one this intent already started. The flag says which happened."""
         with self._lock:
+            prior = self.repo.replayed(owner, "run", operation)
+            if prior is not None:
+                return prior, True
             self._admit()
-            queue = self.repo.queue(request.queueId)
+            queue = self.repo.queue(request.queueId, owner=owner)
             config = QueueConfig.model_validate_json(queue["payload"])
             if config.sourceId != request.clipId:
                 raise ConflictError("clip does not match queue configuration")
-            clip = self.resolve_clip(config.sourceId)
+            clip = self.resolve_clip(config.sourceId, owner=owner)
             self._check(config, clip)
-            run = self.repo.create_run(queue, clip.sha256, request.speed, limit=self.settings.max_sessions)
+            limit = self.settings.max_sessions
+            run = self.repo.create_run(queue, clip.sha256, request.speed, limit=limit, operation=operation)
+            self._owners[run] = owner
             self._launch(run, config, clip, speed=request.speed)
-            return run
+            return run, False
 
-    def resume(self, run: str) -> None:
+    def resume(self, run: str, *, owner: str) -> None:
         with self._lock:
+            row = self.repo.run(run, owner=owner)
             self._admit()
-            row = self.repo.run(run)
             config = QueueConfig.model_validate_json(row["config"])
-            clip = self.resolve_clip(config.sourceId)
+            clip = self.resolve_clip(config.sourceId, owner=owner)
             if clip.sha256 != row["clip_hash"]:
                 raise ConflictError("sample changed since this run started")
             self._check(config, clip)
-            self.repo.resume(run)
+            self.repo.resume(run, owner=owner)
+            self._owners[run] = owner
             self._launch(run, config, clip, speed=row["speed"])
 
     def _launch(self, run: str, config: QueueConfig, clip: ClipEntry, *, speed: float) -> None:
@@ -172,8 +262,8 @@ class Runners:
             self.repo.finish(run, "FAILED", error="worker_unavailable")
             raise
 
-    def stop(self, run: str) -> None:
-        self.repo.run(run)
+    def stop(self, run: str, *, owner: str) -> None:
+        self.repo.run(run, owner=owner)
         with self._lock:
             found = self._workers.get(run)
             if found is not None:
@@ -192,18 +282,16 @@ class Runners:
         with self._lock:
             samples = self._latencies.get(run)
             if samples is None:
-                if len(self._latencies) >= _MAX_LATENCY_RUNS:
-                    self._latencies.pop(next(iter(self._latencies)))
+                self._make_room(self._latencies, run, _MAX_LATENCY_RUNS)
                 samples = deque(maxlen=_MAX_LATENCY_SAMPLES)
                 self._latencies[run] = samples
             samples.append(latency_ms)
 
     def _set_picture(self, run: str, picture: bytes) -> None:
         with self._lock:
-            self._pictures.pop(run, None)
+            self._make_room(self._pictures, run, _MAX_PICTURES)
+            self._pictures.pop(run, None)  # re-inserted, so the newest picture is the last to be displaced
             self._pictures[run] = picture
-            if len(self._pictures) > _MAX_PICTURES:
-                self._pictures.pop(next(iter(self._pictures)))
 
     def shutdown(self) -> None:
         self._closing.set()
@@ -231,8 +319,7 @@ class Runners:
 
     def _init_overlay(self, run: str, config: QueueConfig, clip: ClipEntry) -> None:
         with self._lock:
-            while len(self._overlays) >= _MAX_OVERLAY_RUNS:
-                self._overlays.pop(next(iter(self._overlays)))
+            self._make_room(self._overlays, run, _MAX_OVERLAY_RUNS)
             data: dict[str, Any] = {
                 "clipId": config.sourceId,
                 "width": clip.width,

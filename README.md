@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/computer-vision-apps/queue-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/computer-vision-apps/queue-analytics/actions/workflows/ci.yml)
 
-Upload checkout footage or run sample clips on CPU to measure queue length, joins, side exits, till arrivals, observed dwell percentiles, and Little's law wait estimates.
+Upload checkout footage or run sample clips on CPU to measure queue length, joins, side exits, till arrivals, observed dwell percentiles, and wait forecasts when the observed flow supports them.
 
 ![Overlay playback on a pixelated real retail queue clip](docs/screenshots/demo-overlay.gif)
 
@@ -10,7 +10,7 @@ Upload checkout footage or run sample clips on CPU to measure queue length, join
 
 ## What you can do
 
-- **Upload `.mp4` or `.webm` clips** or choose built-in samples and verified demo clips in **Queue setup**.
+- **Try demo** runs Orderly checkout from the Monitor with its preset geometry and motion detector. Upload `.mp4` or `.webm` clips and choose other sources in **Queue setup**.
 - **Draw a queue polygon and directed till line** using pointer dragging or keyboard percentage coordinates.
 - **Run CPU person detection and multi-object tracking** with OpenCV Zoo YOLOX-s (`onnxruntime`), ByteTrack, SORT, adaptive MOG2, or fixed-reference baselines.
 - **Inspect frame-by-frame overlay playback** with hatched green in-queue boxes, ephemeral track IDs, timeline event pins, and an accessible summary table.
@@ -19,11 +19,13 @@ Upload checkout footage or run sample clips on CPU to measure queue length, join
 
 ## Quick start
 
-Hosted public demo: not deployed (`QUEUE_ANALYTICS_MODE=demo` setup in [deployment guide](docs/deploy.md)).
+Hosted public demo: not deployed (`QUEUE_ANALYTICS_MODE=demo` setup in [deployment guide](docs/deploy.md)). In demo mode each browser gets its own session: queues, runs, uploads and exports are visible to that visitor only, samples are shared, and uploads stay off unless the operator turns them on.
 
 Run locally from a clean clone (reachable only from your own computer at `http://127.0.0.1:8020`):
 
 ```powershell
+git clone --branch main https://github.com/computer-vision-apps/queue-analytics.git
+cd queue-analytics
 npm ci
 python -m venv .venv; .venv\Scripts\python.exe -m pip install --no-deps -r backend/requirements.lock.txt
 node tools/run-python.mjs tools/fetch_model.py; npm run samples; npm run build
@@ -31,6 +33,8 @@ $env:QUEUE_ANALYTICS_STATIC_DIR = 'dist'; npm run serve
 ```
 
 In bash, join commands with `&&` and export `QUEUE_ANALYTICS_STATIC_DIR=dist`.
+
+Open the Monitor and select **Try demo**. Orderly checkout uses adaptive motion and ByteTrack on the generated synthetic video. The sample command also generates WebM copies for browser playback. Rerun it and restart the local server if your checkout has an older sample catalog. In **Queue setup**, uploaded clips default to YOLOX-s unless you choose another detector. Tracker, confidence, NMS, stride and the forecast window are under **Advanced settings**.
 
 ## How it works
 
@@ -46,11 +50,13 @@ flowchart LR
     O --> W
 ```
 
-Frames are decoded within strict size and duration limits and sampled at your configured `frameStride`. On CPU, YOLOX-s outputs person boxes (class 0 only), and ByteTrack links detections across frames into temporary integer track IDs that never reach SQLite or CSV exports. Each person's foot point `(bottom-center)` must stay past a boundary hysteresis band for two frames before entering or leaving the polygon, and must cross the finite till segment from its approach side to count as reaching the till. When updates settle over your arrival-rate window, the dashboard shows observed dwell (`p50`/`p90`) alongside `W = L / lambda` (Little's law).
+Frames are decoded within strict size and duration limits and sampled at your configured `frameStride`. On CPU, YOLOX-s outputs person boxes (class 0 only), and ByteTrack links detections across frames into temporary integer track IDs that never reach SQLite or CSV exports. Each person's foot point `(bottom-center)` must stay past a boundary hysteresis band for two frames before entering or leaving the polygon, and must cross the finite till segment from its approach side to count as reaching the till. Observed dwell (`p50`/`p90`) uses completed tracks. The wait forecast uses queue length and recent observed joins only when at least two joins and two till arrivals support roughly balanced flow. The dashboard explains why forecasts are unavailable.
 
 ## Results
 
-Measured on **2026-12-04 UTC** (`python -m queue_analytics.evaluation.real_benchmark --split test --stride 2`, `truthHash` `ae843e02a1ee`, `AMD64 Family 25 Model 116 Stepping 1`, 16 CPU cores, Python 3.13.15, OpenCV 4.14.0) across **5 held-out test clips** (79 sampled seconds, 1164 frame steps; pooled observations):
+On the December 13 held-out rerun, the guarded YOLOX-s + ByteTrack forecast had **24.6 s MAE and +24.6 s bias on 4 of 9 eligible entries**. The guard withheld three unbalanced-flow cases and two low-arrival cases. The earlier run below covered 9 of 9 entries, so the errors describe different sets of cases. The remaining overestimate is substantial. [Full comparison](docs/architecture.md#forecast-verification)
+
+Measured on **2026-12-04 UTC** (`python -m queue_analytics.evaluation.real_benchmark --split test --stride 2`, `truthHash` `ae843e02a1ee`, `AMD64 Family 25 Model 116 Stepping 1`, 16 CPU cores, Python 3.13.15, OpenCV 4.14.0) across **5 held-out test clips**. This historical baseline pools 79 sampled seconds over 1164 frame steps.
 
 | Detector + Tracker | Usable s | Queue MAE | Till P / R | Dwell MAE (s) | Entry Wait MAE / Bias | Retro Wait MAE / Bias | IDF1 (MOT17) | Pooled p50 / p95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -71,6 +77,7 @@ Measured on **2026-12-04 UTC** (`python -m queue_analytics.evaluation.real_bench
 - **Overhead plaza distance:** Small distant walkers fall below 640 px YOLOX detail on `MOT17-04-FRCNN`.
 - **Non-steady arrival surges break Little's law:** When arrivals outpace exits, `W = L / lambda` over-predicts observed dwell (`+32.2` s entry-time bias / `+59.5` s retrospective exit-time bias on `MOT17-04-FRCNN`).
 - **Pending independent queue-event review:** MOT17 queue events are `QueueEngine`-derived rather than doubly annotated by human reviewers, and Wikimedia clips lack human dwell labels.
+- **Demo visitors are anonymous.** Tabs in the same browser profile share a session cookie. Clearing it, 30 minutes of inactivity by default, or the 24-hour session limit ends access. Worker slots, live streams and total upload slots are shared across visitors. The isolation checks used separate Edge profiles on loopback. Hosted operation and multi-user load remain unverified.
 - **Baseline assumptions & scope:** Fixed reference rejects occupied frame 0 (`0/79` usable), camera sway drops MOG2 frames (`1/7` on `tarragona_queue`), and till crossing excludes payment, identity, or staff scoring.
 
 ## Development, documentation, and credits

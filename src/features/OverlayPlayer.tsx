@@ -5,6 +5,7 @@ import { useContent } from '../content/context';
 import { formatMediaTime } from '../lib/time';
 import { useResource } from '../lib/useResource';
 import { directionEnd } from './geometry';
+import { StatusMessage } from '../components/StatusMessage';
 
 const MARKER_GLYPH: Record<string, string> = {
   ENTERED_QUEUE: '+', REACHED_SERVICE: '✓', LEFT_UNSERVED: '×', LOST: '?',
@@ -182,20 +183,46 @@ function refreshToken(summary?: Summary): number {
   return summary?.status === 'RUNNING' ? seconds : seconds + 100_000;
 }
 
-function OverlayStage({ overlay, videoRef, canvasRef, onTime, onEnded, onSeeked }: {
+function OverlayStage({ overlay, videoRef, canvasRef, onTime, onEnded, onSeeked, onError }: {
   readonly overlay: OverlayTimeline;
   readonly videoRef: React.RefObject<HTMLVideoElement | null>;
   readonly canvasRef: React.RefObject<HTMLCanvasElement | null>;
   readonly onTime: (t: number) => void;
   readonly onEnded: () => void;
   readonly onSeeked: (t: number) => void;
+  readonly onError: () => void;
 }): ReactNode {
   return <div className="overlay-stage" style={{ aspectRatio: `${overlay.width} / ${overlay.height}` }}>
     <video ref={videoRef} src={api.videoUrl(overlay.clipId)} preload="metadata" playsInline muted
       onTimeUpdate={(e) => onTime(e.currentTarget.currentTime)}
-      onEnded={onEnded} onSeeked={(e) => onSeeked(e.currentTarget.currentTime)} />
+      onEnded={onEnded} onSeeked={(e) => onSeeked(e.currentTarget.currentTime)} onError={onError} />
     <canvas ref={canvasRef} width={overlay.width} height={overlay.height} aria-hidden="true" />
   </div>;
+}
+
+function useVideoPlayback(videoRef: React.RefObject<HTMLVideoElement | null>) {
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [rate, setRate] = useState(1);
+  const stopPlaying = (): void => setPlaying(false);
+  const failedToPlay = (): void => { setPlaying(false); setFailed(true); };
+  const togglePlay = (): void => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (playing) {
+      video.pause();
+      stopPlaying();
+      return;
+    }
+    setFailed(false);
+    video.playbackRate = rate;
+    void video.play().then(() => setPlaying(true), failedToPlay);
+  };
+  const changeRate = (value: number): void => {
+    setRate(value);
+    if (videoRef.current) videoRef.current.playbackRate = value;
+  };
+  return { playing, failed, rate, stopPlaying, failedToPlay, togglePlay, changeRate };
 }
 
 export function OverlayPlayer({ id, summary }: { readonly id: string; readonly summary?: Summary }): ReactNode {
@@ -206,10 +233,9 @@ export function OverlayPlayer({ id, summary }: { readonly id: string; readonly s
   const overlay = overlayRes.data;
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const playback = useVideoPlayback(videoRef);
   const [seconds, setSeconds] = useState(0);
   const [showBoxes, setShowBoxes] = useState(true);
-  const [rate, setRate] = useState(1);
   const paint = useCallback((at: number): void => {
     if (canvasRef.current && overlay) drawOverlay(canvasRef.current, overlay, at, showBoxes);
   }, [overlay, showBoxes]);
@@ -223,15 +249,9 @@ export function OverlayPlayer({ id, summary }: { readonly id: string; readonly s
     if (videoRef.current) videoRef.current.currentTime = clamped;
     paint(clamped);
   };
-  const togglePlay = (): void => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (!playing) { video.playbackRate = rate; void video.play().catch(() => undefined); } else video.pause();
-    setPlaying(!playing);
-  };
   const onKey = (e: KeyboardEvent<HTMLDivElement>): void => {
     const k = e.key.toLowerCase();
-    if (k === ' ') { e.preventDefault(); togglePlay(); }
+    if (k === ' ') { e.preventDefault(); playback.togglePlay(); }
     else if (k === 'arrowleft') { e.preventDefault(); seek(seconds - 0.5); }
     else if (k === 'arrowright') { e.preventDefault(); seek(seconds + 0.5); }
     else if (k === 'o') { e.preventDefault(); setShowBoxes((v) => !v); }
@@ -242,10 +262,10 @@ export function OverlayPlayer({ id, summary }: { readonly id: string; readonly s
     {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keyboard media region */}
     <div className="overlay-region" onKeyDown={onKey}>
       <OverlayStage overlay={overlay} videoRef={videoRef} canvasRef={canvasRef}
-        onTime={setSeconds} onEnded={() => setPlaying(false)} onSeeked={paint} />
-      <OverlayControls playing={playing} togglePlay={togglePlay} seek={seek} seconds={seconds}
-        showBoxes={showBoxes} toggleBoxes={setShowBoxes} rate={rate}
-        changeRate={(v) => { setRate(v); if (videoRef.current) videoRef.current.playbackRate = v; }} />
+        onTime={setSeconds} onEnded={playback.stopPlaying} onSeeked={paint} onError={playback.failedToPlay} />
+      {playback.failed ? <StatusMessage kind="error">{t('overlay.playbackError')}</StatusMessage> : null}
+      <OverlayControls playing={playback.playing} togglePlay={playback.togglePlay} seek={seek} seconds={seconds}
+        showBoxes={showBoxes} toggleBoxes={setShowBoxes} rate={playback.rate} changeRate={playback.changeRate} />
       <label className="scrubber-label">{t('overlay.position', { time: formatMediaTime(seconds) })}
         <input type="range" min={0} max={duration} step={0.1} value={Math.min(seconds, duration)}
           onChange={(e) => seek(e.currentTarget.valueAsNumber)} />

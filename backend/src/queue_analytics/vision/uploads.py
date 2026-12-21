@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import hashlib
 import threading
 import time
@@ -29,6 +30,10 @@ _HEADER_PROBE_BYTES = 16
 
 class UploadTooLargeError(ValueError):
     """Raised while streaming when an upload exceeds max_bytes."""
+
+
+class UploadCapacityError(ValueError):
+    """Raised when other owners hold every upload slot; their clips are never pushed out."""
 
 
 def first_usable_frame(
@@ -97,37 +102,66 @@ async def stream_to_file(
 
 
 class UploadStore:
-    """Bounded temporary store for uploaded clips held under data_dir/uploads with strict TTL."""
+    """Bounded temporary store for uploaded clips held under data_dir/uploads with strict TTL.
 
-    def __init__(self, directory: Path, *, max_uploads: int = 16, ttl_seconds: float = 1800.0) -> None:
+    Every clip belongs to the owner who sent it, and only that owner can list, read or delete it.
+    """
+
+    def __init__(
+        self, directory: Path, *, max_uploads: int = 16, ttl_seconds: float = 1800.0, per_owner: int | None = None
+    ) -> None:
         self._dir = directory
         self._max = max_uploads
+        self._per_owner = max_uploads if per_owner is None else per_owner
         self._ttl = min(ttl_seconds, 1800.0)
         self._lock = threading.RLock()
-        self._items: dict[str, tuple[float, ClipEntry]] = {}
+        self._items: dict[str, tuple[float, str, ClipEntry]] = {}
+
+    def _remove(self, key: str) -> None:
+        self._items.pop(key)[2].video_path.unlink(missing_ok=True)
 
     def _evict_expired(self) -> None:
         now = time.monotonic()
-        stale = [key for key, (expires, _) in self._items.items() if expires <= now]
-        for key in stale:
-            _, entry = self._items.pop(key)
-            entry.video_path.unlink(missing_ok=True)
+        for key in [key for key, (expires, _, _) in self._items.items() if expires <= now]:
+            self._remove(key)
 
-    def list(self) -> list[ClipEntry]:
+    def _mine(self, owner: str) -> builtins.list[str]:
+        return [key for key, (_, holder, _) in self._items.items() if holder == owner]
+
+    def list(self, *, owner: str) -> builtins.list[ClipEntry]:
         with self._lock:
             self._evict_expired()
-            return [entry for _, entry in self._items.values()]
+            return [entry for _, holder, entry in self._items.values() if holder == owner]
 
-    def get(self, sample_id: str) -> ClipEntry:
+    def get(self, sample_id: str, *, owner: str) -> ClipEntry:
         with self._lock:
             self._evict_expired()
             found = self._items.get(sample_id)
-            if found is None:
+            if found is None or found[1] != owner:
                 raise CatalogError("unknown uploaded clip")
-            return found[1]
+            return found[2]
+
+    def owners(self) -> set[str]:
+        with self._lock:
+            self._evict_expired()
+            return {holder for _, holder, _ in self._items.values()}
+
+    def discard(self, owner: str) -> None:
+        with self._lock:
+            for key in self._mine(owner):
+                self._remove(key)
+
+    def _make_room(self, owner: str) -> None:
+        """Replace this owner's oldest clips; refuse rather than remove anyone else's."""
+        self._evict_expired()
+        mine = self._mine(owner)
+        while mine and (len(mine) >= self._per_owner or len(self._items) >= self._max):
+            self._remove(mine.pop(0))
+        if len(self._items) >= self._max:
+            raise UploadCapacityError("upload capacity reached")
 
     def register(
-        self, staging_path: Path, ext: str, sha256: str, limits: VideoLimits
+        self, staging_path: Path, ext: str, sha256: str, limits: VideoLimits, *, owner: str
     ) -> ClipEntry:
         upload_id = f"up_{uuid.uuid4().hex}"
         self._dir.mkdir(parents=True, exist_ok=True)
@@ -159,27 +193,26 @@ class UploadStore:
             expected_out=0,
         )
         with self._lock:
-            self._evict_expired()
-            while len(self._items) >= self._max:
-                oldest = next(iter(self._items))
-                _, evicted = self._items.pop(oldest)
-                evicted.video_path.unlink(missing_ok=True)
-            self._items[upload_id] = (time.monotonic() + self._ttl, entry)
+            try:
+                self._make_room(owner)
+            except UploadCapacityError:
+                dest.unlink(missing_ok=True)
+                raise
+            self._items[upload_id] = (time.monotonic() + self._ttl, owner, entry)
         return entry
 
-    def delete(self, sample_id: str) -> bool:
+    def delete(self, sample_id: str, *, owner: str) -> bool:
         with self._lock:
-            found = self._items.pop(sample_id, None)
-            if found is None:
+            found = self._items.get(sample_id)
+            if found is None or found[1] != owner:
                 return False
-            found[1].video_path.unlink(missing_ok=True)
+            self._remove(sample_id)
             return True
 
     def clear(self) -> None:
         with self._lock:
-            for _, entry in self._items.values():
-                entry.video_path.unlink(missing_ok=True)
-            self._items.clear()
+            for key in [*self._items]:
+                self._remove(key)
         if self._dir.is_dir():
             for path in self._dir.iterdir():
                 if path.is_file():

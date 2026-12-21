@@ -17,6 +17,19 @@ class CatalogError(ValueError):
     """The requested sample is unknown or fails verification."""
 
 
+class _Playback(BaseModel):
+    file: str
+    sha256: str
+
+
+class _Copy(_Playback):
+    sourceSha256: str
+
+
+class _Copies(BaseModel):
+    clips: dict[str, _Copy]
+
+
 class _Entry(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True)
 
@@ -36,6 +49,7 @@ class _Entry(BaseModel):
     subjects: str
     expectedIn: int
     expectedOut: int
+    playback: _Playback | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +70,7 @@ class ClipEntry:
     subjects: str
     expected_in: int
     expected_out: int
+    playback: tuple[Path, str] | None = None
 
     @property
     def available(self) -> bool:
@@ -71,6 +86,30 @@ def _inside(directory: Path, name: str) -> Path | None:
         return None
     candidate = (directory / name).resolve()
     return candidate if candidate.parent == directory.resolve() else None
+
+
+def _playback(directory: Path, entry: _Playback | None) -> tuple[Path, str] | None:
+    if entry is None:
+        return None
+    path = _inside(directory, entry.file)
+    return (path, entry.sha256) if path is not None and path.suffix.lower() == ".webm" else None
+
+
+def _generated_copies(directory: Path) -> dict[str, _Copy]:
+    """Browser-copy hashes the generator wrote beside the manifest; absent or unreadable means none."""
+    path = directory / "playback.json"
+    try:
+        if path.stat().st_size > _MAX_MANIFEST_BYTES:
+            return {}
+        return _Copies.model_validate_json(path.read_bytes()).clips
+    except (OSError, ValueError):
+        return {}
+
+
+def _copy_for(directory: Path, entry: _Entry, copies: dict[str, _Copy]) -> tuple[Path, str] | None:
+    """The generated record wins while it describes this footage; else the manifest's own entry."""
+    copy = copies.get(entry.id)
+    return _playback(directory, copy if copy is not None and copy.sourceSha256 == entry.sha256 else entry.playback)
 
 
 class Catalog:
@@ -92,6 +131,7 @@ class Catalog:
         except (ValueError, KeyError, TypeError, ValidationError):
             return [], "samples manifest is malformed"
         clips: list[ClipEntry] = []
+        copies = _generated_copies(directory)
         for entry in entries:
             video, truth = _inside(directory, entry.file), _inside(directory, entry.truth)
             if video is None or truth is None or not _ID.match(entry.id):
@@ -99,7 +139,7 @@ class Catalog:
             clips.append(
                 ClipEntry(entry.id, entry.title, video, truth, entry.sha256, entry.width, entry.height, entry.fps,
                           entry.frames, tuple(entry.conditions), entry.split, entry.license, entry.annotation,
-                          entry.subjects, entry.expectedIn, entry.expectedOut)
+                          entry.subjects, entry.expectedIn, entry.expectedOut, _copy_for(directory, entry, copies))
             )  # fmt: skip
         return clips, None
 
@@ -121,18 +161,21 @@ class Catalog:
             raise CatalogError("unknown sample") from None
 
     @staticmethod
-    def verify(clip: ClipEntry, *, max_bytes: int = 200_000_000) -> None:
+    def verify(clip: ClipEntry, *, max_bytes: int = 200_000_000, playback: bool = False) -> Path:
         """Compare the clip's bytes with the manifest hash before it is used on each open."""
-        stat = clip.video_path.stat()
+        original = (clip.video_path, clip.sha256)
+        path, expected = (clip.playback or original) if playback else original
+        stat = path.stat()
         if not 0 < stat.st_size <= max_bytes:
             raise CatalogError("sample outside byte limit")
         remaining = max_bytes
         digest = hashlib.sha256()
-        with clip.video_path.open("rb") as handle:
+        with path.open("rb") as handle:
             for chunk in iter(lambda: handle.read(1 << 20), b""):
                 remaining -= len(chunk)
                 if remaining < 0:
                     raise CatalogError("sample exceeds the byte limit")
                 digest.update(chunk)
-        if digest.hexdigest() != clip.sha256:
+        if digest.hexdigest() != expected:
             raise CatalogError("sample bytes do not match the manifest hash")
+        return path

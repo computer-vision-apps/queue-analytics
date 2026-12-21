@@ -91,6 +91,7 @@ def test_demo_mode_endpoints_rate_limit_retry_after_and_proxy_origin(tmp_path: P
         "QUEUE_ANALYTICS_DEMO_RATE_LIMIT_WINDOW_SECONDS": "60",
         "QUEUE_ANALYTICS_DEMO_TTL_SECONDS": "60",
         "QUEUE_ANALYTICS_DEMO_MAX_CLIP_SECONDS": "120",
+        "QUEUE_ANALYTICS_DEMO_UPLOADS": "1",
     }
     settings = Settings.from_env(env, root=ROOT)
     video_bytes = _tiny_mp4_bytes(8)
@@ -113,6 +114,7 @@ def test_demo_mode_endpoints_rate_limit_retry_after_and_proxy_origin(tmp_path: P
         )
         assert cross_origin.status_code == 403
 
+        assert client.post(f"{URL}/session").status_code == 200
         up1 = client.post(
             f"{URL}/uploads",
             content=video_bytes,
@@ -149,15 +151,15 @@ def test_demo_duration_cpu_caps_and_ttl_purge(tmp_path: Path, monkeypatch: pytes
     db = Database(tmp_path / "ttl.sqlite3")
     db.migrate()
     repo = Repository(db)
-    qid = repo.create_queue('{"sourceId":"orderly"}', 10)
-    qrow = repo.queue(qid)
+    qid = repo.create_queue('{"sourceId":"orderly"}', 10, owner="departed-visitor")
+    qrow = repo.queue(qid, owner="departed-visitor")
     run_id = repo.create_run(qrow, "hash", 1.0, limit=10)
     repo.finish(run_id, "COMPLETED", events=(Transition(1, Outcome.ENTERED_QUEUE, 1, 1.0, 0.9),))
     with db.connect() as conn:
         conn.execute("UPDATE queue_runs SET ended=? WHERE id=?", (time.time() - 120.0, run_id))
     assert repo.purge_expired(30.0, clear_orphans=True) == 1
-    assert repo.list_runs(10, 0) == []
-    assert repo.list_queues(10, 0) == []
+    assert repo.list_runs(10, 0, owner="departed-visitor") == []
+    assert repo.list_queues(10, 0, owner="departed-visitor") == []
 
     env = {
         "QUEUE_ANALYTICS_MODE": "demo",
@@ -167,6 +169,7 @@ def test_demo_duration_cpu_caps_and_ttl_purge(tmp_path: Path, monkeypatch: pytes
     }
     cap_settings = Settings.from_env(env, root=ROOT)
     with TestClient(create_app(cap_settings), base_url="http://127.0.0.1:8020") as client:
+        client.post(f"{URL}/session")
         qid2 = client.post(f"{URL}/queues", json={**QUEUE, "sourceId": "orderly", "detector": "frozen"}).json()["id"]
         over_dur = client.post(f"{URL}/queue-runs", json={"queueId": qid2, "clipId": "orderly", "speed": 16})
         assert over_dur.status_code == 429
@@ -183,6 +186,7 @@ def test_demo_duration_cpu_caps_and_ttl_purge(tmp_path: Path, monkeypatch: pytes
         root=ROOT,
     )
     with TestClient(create_app(cpu_settings), base_url="http://127.0.0.1:8020") as client:
+        client.post(f"{URL}/session")
         qid3 = client.post(f"{URL}/queues", json={**QUEUE, "sourceId": "orderly", "detector": "frozen"}).json()["id"]
         run_resp3 = client.post(f"{URL}/queue-runs", json={"queueId": qid3, "clipId": "orderly", "speed": 32})
         run_id3 = run_resp3.json()["id"]
