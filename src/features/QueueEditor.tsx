@@ -7,8 +7,12 @@ import { ConfirmDelete } from '../components/ConfirmDelete';
 import { StatusMessage } from '../components/StatusMessage';
 import { useContent } from '../content/context';
 import { errorText } from '../lib/errorText';
-import { asPercent, DEFAULT_SHAPE } from './geometry';
+import { once } from '../lib/intents';
+import type { UploadPermission } from '../lib/uploadPermission';
+import { asPercent } from './geometry';
+import { defaultDetector, newQueue } from './queueDefaults';
 import { ShapeCanvas, type Handle } from './ShapeCanvas';
+import { UploadField } from './UploadField';
 
 interface Props {
   readonly queue?: Queue;
@@ -17,12 +21,12 @@ interface Props {
   readonly deleted: () => void;
   readonly reload: () => void;
   readonly uploaded?: () => void;
+  readonly uploads: UploadPermission;
+  readonly recheck: () => void;
 }
 
 function initial(queue: Queue | undefined, clips: readonly Clip[]): QueuePayload {
-  return queue === undefined ? { ...DEFAULT_SHAPE, name: '', sourceId: clips[0]?.id ?? '',
-    timezone: 'UTC', detector: 'yolox', tracker: 'bytetrack', confidence: .30,
-    nmsIou: .45, frameStride: 1, waitWindowSeconds: 60 } : {
+  return queue === undefined ? newQueue(clips.find((clip) => clip.available)) : {
     name: queue.name, sourceId: queue.sourceId, timezone: queue.timezone, detector: queue.detector,
     tracker: queue.tracker, confidence: queue.confidence, nmsIou: queue.nmsIou,
     frameStride: queue.frameStride, waitWindowSeconds: queue.waitWindowSeconds,
@@ -48,11 +52,13 @@ function Coordinates({ label, point, set }: {
   </fieldset>;
 }
 
-export function QueueEditor({ queue, clips, saved, deleted, reload, uploaded }: Props): ReactNode {
+export function QueueEditor(props: Props): ReactNode {
+  const { queue, clips, saved, deleted, reload, uploaded, uploads, recheck } = props;
   const { t, has } = useContent();
   const [form, setForm] = useState(() => initial(queue, clips));
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
+  const [detectorChosen, setDetectorChosen] = useState(queue !== undefined);
   const selectedClip = clips.find((clip) => clip.id === form.sourceId);
   const patch = (fields: Partial<QueuePayload>): void => setForm((previous) => ({ ...previous, ...fields }));
   const move = (handle: Handle, point: Point): void => setForm((previous) => typeof handle === 'number'
@@ -70,7 +76,9 @@ export function QueueEditor({ queue, clips, saved, deleted, reload, uploaded }: 
     event.preventDefault();
     setWorking(true);
     setError('');
-    const operation = queue ? api.updateQueue(queue.id, queue.version, form) : api.createQueue(form);
+    const operation = queue
+      ? api.updateQueue(queue.id, queue.version, form)
+      : once(`queue:${JSON.stringify(form)}`, (key) => api.createQueue(form, key));
     void operation.then(saved, (failure: unknown) => setError(errorText(t, has, failure)))
       .finally(() => setWorking(false));
   };
@@ -80,11 +88,29 @@ export function QueueEditor({ queue, clips, saved, deleted, reload, uploaded }: 
       {form.sourceId ? <ShapeCanvas key={form.sourceId} clipId={form.sourceId}
         width={selectedClip?.width} height={selectedClip?.height} shape={form} move={move} /> : null}
       <p className="legend">{t('calibration.legend')}</p>
-      <QueueSettings form={form} clips={clips} patch={patch} uploaded={uploaded} />
+      <QueueSettings form={form} clips={clips} patch={(fields) => {
+        if (fields.detector !== undefined) setDetectorChosen(true);
+        patch(fields);
+      }} sourceChanged={(sourceId) => patch(detectorChosen ? { sourceId } : {
+        sourceId, detector: defaultDetector(clips.find((clip) => clip.id === sourceId)),
+      })} uploaded={uploaded} uploads={uploads} recheck={recheck} />
     </section>
     <section className="surface">
       <h2>{t('calibration.points')}</h2>
       <p>{t('calibration.controls')}</p>
+      <GeometryFields form={form} move={move} add={add} patch={patch} />
+      <EditorActions queue={queue} blocked={working || !form.sourceId} reload={reload} deleted={deleted} />
+      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
+    </section>
+  </form>;
+}
+
+function GeometryFields({ form, move, add, patch }: {
+  readonly form: QueuePayload; readonly move: (handle: Handle, point: Point) => void;
+  readonly add: (index: number) => void; readonly patch: (fields: Partial<QueuePayload>) => void;
+}): ReactNode {
+  const { t } = useContent();
+  return <>
       {form.roiPolygon.map((point, index) => <div className="point-row" key={index}>
         <Coordinates label={t('calibration.vertex', { number: index + 1 })} point={point}
           set={(value) => move(index, value)} />
@@ -103,17 +129,14 @@ export function QueueEditor({ queue, clips, saved, deleted, reload, uploaded }: 
       <button type="button" onClick={() => patch({ exitLine: {
         ...form.exitLine, serviceSide: form.exitLine.serviceSide === 'left' ? 'right' : 'left',
       } })}>{t('calibration.reverse')}</button>
-      <EditorActions queue={queue} blocked={working || !form.sourceId} reload={reload} deleted={deleted} />
-      {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
-    </section>
-  </form>;
+  </>;
 }
 
-function BoundNumber({ label, value, min, max, step, integer, apply }: {
+function BoundNumber({ label, value, min, max, integer, apply }: {
   readonly label: string; readonly value: number; readonly min: number; readonly max: number;
-  readonly step: string; readonly integer?: boolean; readonly apply: (next: number) => void;
+  readonly integer?: boolean; readonly apply: (next: number) => void;
 }): ReactNode {
-  return <label>{label}<input type="number" min={min} max={max} step={step} required
+  return <label>{label}<input type="number" min={min} max={max} step={integer ? 1 : 'any'} required
     key={`${label}:${value}`} defaultValue={value}
     onBlur={(e) => {
       const next = e.currentTarget.valueAsNumber;
@@ -122,41 +145,24 @@ function BoundNumber({ label, value, min, max, step, integer, apply }: {
     }} /></label>;
 }
 
-function UploadField({ onSelect }: { readonly onSelect: (clipId: string) => void }): ReactNode {
-  const { t, has } = useContent();
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const handleUpload = (file: File | undefined): void => {
-    if (!file) return;
-    setUploading(true);
-    setUploadError('');
-    void api.uploadVideo(file).then((clip) => onSelect(clip.id),
-      (failure: unknown) => setUploadError(errorText(t, has, failure))).finally(() => setUploading(false));
-  };
-  return <>
-    <label>{t('calibration.upload')}
-      <input type="file" accept=".mp4,.webm,video/mp4,video/webm" disabled={uploading}
-        onChange={(e) => { handleUpload(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
-    </label>
-    {uploading ? <StatusMessage kind="info">{t('calibration.uploading')}</StatusMessage> : null}
-    {uploadError ? <StatusMessage kind="error">{uploadError}</StatusMessage> : null}
-  </>;
-}
-
-function QueueSettings({ form, clips, patch, uploaded }: {
+function QueueSettings({ form, clips, patch, sourceChanged, uploaded, uploads, recheck }: {
   readonly form: QueuePayload; readonly clips: readonly Clip[];
-  readonly patch: (value: Partial<QueuePayload>) => void; readonly uploaded?: () => void;
+  readonly patch: (value: Partial<QueuePayload>) => void;
+  readonly sourceChanged: (id: string) => void; readonly uploaded?: () => void;
+  readonly uploads: UploadPermission; readonly recheck: () => void;
 }): ReactNode {
   const { t, has } = useContent();
   return <div className="form-grid">
     <label>{t('calibration.source')}
-      <select value={form.sourceId} onChange={(e) => patch({ sourceId: e.target.value })} required>
+      <select value={form.sourceId} onChange={(e) => sourceChanged(e.target.value)} required>
+        {form.sourceId ? null : <option value="">{t('calibration.chooseSource')}</option>}
         {clips.map((clip) => <option key={clip.id} value={clip.id} disabled={!clip.available}>
           {has(`picker.${clip.id}`) ? t(`picker.${clip.id}`) : clip.id}
         </option>)}
       </select>
     </label>
-    <UploadField onSelect={(id) => { uploaded?.(); patch({ sourceId: id }); }} />
+    <UploadField permission={uploads} recheck={recheck}
+      onSelect={(id) => { sourceChanged(id); uploaded?.(); }} />
     <label>{t('calibration.name')}<input value={form.name} maxLength={80} required
       onChange={(e) => patch({ name: e.target.value })} /></label>
     <label>{t('calibration.timezone')}<input value={form.timezone} maxLength={80} required
@@ -166,18 +172,30 @@ function QueueSettings({ form, clips, patch, uploaded }: {
         {detectorSchema.options.map((name) => <option key={name} value={name}>{t(`start.${name}`)}</option>)}
       </select>
     </label>
+    <details className="queue-advanced" onInvalidCapture={(event) => { event.currentTarget.open = true; }}>
+      <summary>{t('calibration.advanced')}</summary>
+      <AdvancedSettings form={form} patch={patch} />
+    </details>
+  </div>;
+}
+
+function AdvancedSettings({ form, patch }: {
+  readonly form: QueuePayload; readonly patch: (value: Partial<QueuePayload>) => void;
+}): ReactNode {
+  const { t } = useContent();
+  return <div className="form-grid">
     <label>{t('calibration.tracker')}
       <select value={form.tracker} onChange={(e) => patch({ tracker: trackerSchema.parse(e.target.value) })}>
         {trackerSchema.options.map((name) => <option key={name} value={name}>{t(`tracker.${name}`)}</option>)}
       </select>
     </label>
-    <BoundNumber label={t('calibration.confidence')} value={form.confidence} min={0.05} max={0.99} step=".01"
+    <BoundNumber label={t('calibration.confidence')} value={form.confidence} min={0.05} max={0.99}
       apply={(confidence) => patch({ confidence })} />
-    <BoundNumber label={t('calibration.nmsIou')} value={form.nmsIou} min={0.05} max={0.95} step=".05"
+    <BoundNumber label={t('calibration.nmsIou')} value={form.nmsIou} min={0.05} max={0.95}
       apply={(nmsIou) => patch({ nmsIou })} />
-    <BoundNumber label={t('calibration.frameStride')} value={form.frameStride} min={1} max={15} step="1" integer
+    <BoundNumber label={t('calibration.frameStride')} value={form.frameStride} min={1} max={15} integer
       apply={(frameStride) => patch({ frameStride })} />
-    <BoundNumber label={t('calibration.waitWindow')} value={form.waitWindowSeconds} min={10} max={600} step="5"
+    <BoundNumber label={t('calibration.waitWindow')} value={form.waitWindowSeconds} min={10} max={600}
       apply={(waitWindowSeconds) => patch({ waitWindowSeconds })} />
   </div>;
 }

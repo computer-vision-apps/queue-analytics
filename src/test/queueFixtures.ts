@@ -39,8 +39,10 @@ export function stubApp({ readings = summary, noQueues = false, overrides = {} }
     'GET /queue-analytics.model.json': () => json(bundled),
     'GET /api/v1/meta': () => json({
       mode: 'local', webcamEnabled: false, maxUploadBytes: 200_000_000,
-      maxClipSeconds: 1800, uploadTtlSeconds: 1800, banner: false,
+      maxClipSeconds: 1800, uploadTtlSeconds: 1800, uploadsEnabled: true, runRetentionSeconds: 2_592_000,
+      banner: false,
     }),
+    'POST /api/v1/session': () => json({ visitorId: null, expiresAt: null }),
     'GET /api/v1/catalog': () => json(synthetic),
     'GET /api/v1/queues': () => json(noQueues ? [] : [queue]),
     'GET /api/v1/queues/queue-1': () => json(queue),

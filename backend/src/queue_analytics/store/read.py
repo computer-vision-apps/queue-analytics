@@ -4,7 +4,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from queue_analytics.store.db import Database
-from queue_analytics.store.repo import NotFoundError
+from queue_analytics.store.repo import owned_run
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,18 +14,17 @@ class RunView:
     counts: dict[str, int]
     dwell: list[float]
     join_times: list[float]
+    till_times: list[float]
 
 
 class ReadModel:
     def __init__(self, database: Database) -> None:
         self._database = database
 
-    def summary(self, run: str) -> RunView:
+    def summary(self, run: str, *, owner: str) -> RunView:
         with self._database.connect() as db:
             db.execute("BEGIN")
-            record = db.execute("SELECT * FROM queue_runs WHERE id=?", (run,)).fetchone()
-            if record is None:
-                raise NotFoundError("run not found")
+            record = owned_run(db, run, owner)
             health = db.execute("SELECT * FROM processing_health WHERE run_id=?", (run,)).fetchone()
             counts = dict(
                 db.execute(
@@ -38,14 +37,15 @@ class ReadModel:
                     "SELECT dwell FROM queue_transitions WHERE run_id=? AND dwell IS NOT NULL", (run,)
                 )
             ]
-            join_times = [
-                float(row[0])
-                for row in db.execute(
-                    "SELECT seconds FROM queue_transitions WHERE run_id=? AND outcome='ENTERED_QUEUE' ORDER BY seconds",
-                    (run,),
-                )
-            ]
-            return RunView(record, health, counts, dwell, join_times)
+            join_times: list[float] = []
+            till_times: list[float] = []
+            for seconds, outcome in db.execute(
+                "SELECT seconds, outcome FROM queue_transitions WHERE run_id=? "
+                "AND outcome IN ('ENTERED_QUEUE', 'REACHED_SERVICE')",
+                (run,),
+            ):
+                (join_times if outcome == "ENTERED_QUEUE" else till_times).append(float(seconds))
+            return RunView(record, health, counts, dwell, join_times, till_times)
 
     def events(self, run: str, limit: int, offset: int) -> list[sqlite3.Row]:
         with self._database.connect() as db:

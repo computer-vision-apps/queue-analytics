@@ -29,6 +29,8 @@ it('uploads a local clip, resizes calibration canvas aspect ratio, and handles u
   renderWithContent(<App />);
   await user.click(screen.getByRole('button', { name: 'Set up a queue' }));
   const input = await screen.findByLabelText(/Upload local clip/);
+  const detector = screen.getByRole('combobox', { name: /^Detector$/ });
+  expect(detector).toHaveValue('motion');
   const file = new File([new Uint8Array([0, 0, 0, 20, 102, 116, 121, 112])], 'queue.mp4', { type: 'video/mp4' });
   await user.upload(input, file);
   expect(await screen.findByRole('alert')).toHaveTextContent(/cannot be decoded/);
@@ -36,6 +38,11 @@ it('uploads a local clip, resizes calibration canvas aspect ratio, and handles u
   await user.upload(input, file);
   expect(await screen.findByRole('option', { name: 'up_1234' })).toBeInTheDocument();
   expect(screen.getByLabelText('Clip source')).toHaveValue('up_1234');
+  expect(detector).toHaveValue('yolox');
+  await user.selectOptions(detector, 'reference');
+  await user.selectOptions(screen.getByLabelText('Clip source'), 'orderly');
+  expect(detector).toHaveValue('reference');
+  await user.selectOptions(screen.getByLabelText('Clip source'), 'up_1234');
   const figure = document.querySelector<HTMLElement>('figure.calibration-picture');
   expect(figure?.style.aspectRatio).toBe('360 / 640');
   expect(spy).toHaveBeenCalledWith('/api/v1/uploads', expect.objectContaining({ method: 'POST' }));
@@ -95,6 +102,15 @@ it('renders overlay playback canvas, keyboard navigation, timeline markers, and 
     fireEvent.change(slider, { target: { value: '1.5' } });
     const markerButtons = region.querySelectorAll('.marker-pin');
     if (markerButtons[0]) await user.click(markerButtons[0]);
+
+    playSpy.mockRejectedValueOnce(new Error('Unsupported video'));
+    await user.click(within(region).getByRole('button', { name: 'Play overlay' }));
+    expect(await within(region).findByRole('alert')).toHaveTextContent('The browser could not play this video');
+    await user.click(within(region).getByRole('button', { name: 'Play overlay' }));
+    expect(await within(region).findByRole('button', { name: 'Pause overlay' })).toBeVisible();
+    expect(within(region).queryByRole('alert')).toBeNull();
+    if (video) fireEvent.error(video);
+    expect(await within(region).findByRole('button', { name: 'Play overlay' })).toBeVisible();
   } finally {
     protoSpy.mockRestore();
     playSpy.mockRestore();

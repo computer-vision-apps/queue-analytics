@@ -8,6 +8,7 @@ import { useContent } from '../content/context';
 import { errorText } from '../lib/errorText';
 import { Metrics } from './RunMetrics';
 import { OverlayPlayer } from './OverlayPlayer';
+import { startRun, type Started } from './startRun';
 import type { SummaryState } from '../lib/useSummary';
 
 interface RunProps {
@@ -17,13 +18,17 @@ interface RunProps {
   readonly started: (id: string) => void;
   readonly removed: () => void;
   readonly configure: () => void;
+  readonly tryDemo?: () => Promise<Started>;
+  /** A public demo, where a missing run may belong to another visitor or an ended session. */
+  readonly demo: boolean;
 }
 
-export function RunPanel({ queue, id, state, started, removed, configure }: RunProps): ReactNode {
+export function RunPanel(props: RunProps): ReactNode {
+  const { queue, id, state, started, removed, configure, tryDemo, demo } = props;
   const { t, has } = useContent();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [speed, setSpeed] = useState(4);
+  const [replayed, setReplayed] = useState(false);
   const summary = state.summary;
   const freshness = state.freshness ?? 'unknown';
   const work = (operation: () => Promise<unknown>): void => {
@@ -31,21 +36,21 @@ export function RunPanel({ queue, id, state, started, removed, configure }: RunP
     setBusy(true);
     void operation().catch((failure: unknown) => setError(errorText(t, has, failure))).finally(() => setBusy(false));
   };
+  const begin = (request: () => Promise<Started>): void => work(async () => {
+    setReplayed(false);
+    const run = await request();
+    setReplayed(run.replayed);
+    started(run.id);
+  });
   return <div className="workspace">
     <section className="surface run-bar">
       <div>
         <h2>{queue?.name ?? t('overview.noQueue')}</h2>
         <p>{t('overview.startHint')}</p>
       </div>
-      {queue ? <div className="actions">
-        <label>{t('start.speed')}<select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
-          {[1, 4, 16, 32].map((n) => <option key={n} value={n}>{t('start.speedValue', { n })}</option>)}
-        </select></label>
-        <button className="primary" type="button" disabled={busy || summary?.status === 'RUNNING'}
-          onClick={() => work(async () => { started((await api.start(queue.id, queue.sourceId, speed)).id); })}>
-          {t('start.run')}
-        </button>
-      </div> : <button className="primary" type="button" onClick={configure}>{t('overview.setup')}</button>}
+      <StartControls queue={queue} id={id} state={state} busy={busy} tryDemo={tryDemo}
+        configure={configure} start={begin} />
+      {replayed ? <StatusMessage kind="info">{t('overview.alreadyStarted')}</StatusMessage> : null}
       {error ? <StatusMessage kind="error">{error}</StatusMessage> : null}
     </section>
     <div className="monitor-grid">
@@ -59,11 +64,46 @@ export function RunPanel({ queue, id, state, started, removed, configure }: RunP
         <Metrics summary={summary} current={freshness === 'live' || freshness === 'final'} />
       </section>
     </div>
-    {state.error ? <StatusMessage kind="error">
-      {errorText(t, has, state.error)} <button type="button" onClick={state.refresh}>{t('common.retry')}</button>
-    </StatusMessage> : null}
+    <RunProblem state={state} demo={demo} clear={removed} />
     <OverlayPlayer key={id} id={id} summary={summary} />
     <RunActions summary={summary} id={id} busy={busy} work={work} state={state} removed={removed} />
+  </div>;
+}
+
+/** A run that is not there is explained and cleared; anything else can be retried. */
+function RunProblem({ state, demo, clear }: {
+  readonly state: SummaryState; readonly demo: boolean; readonly clear: () => void;
+}): ReactNode {
+  const { t, has } = useContent();
+  if (!state.error) return null;
+  if (state.error.status === 404) return <StatusMessage kind="error">
+    <span>{t(demo ? 'overview.unavailableDemo' : 'overview.unavailable')}</span>{' '}
+    <button type="button" onClick={clear}>{t('overview.clearRun')}</button>
+  </StatusMessage>;
+  return <StatusMessage kind="error">
+    {errorText(t, has, state.error)} <button type="button" onClick={state.refresh}>{t('common.retry')}</button>
+  </StatusMessage>;
+}
+
+function StartControls({ queue, id, state, busy, tryDemo, configure, start }: Pick<RunProps,
+  'queue' | 'id' | 'state' | 'tryDemo' | 'configure'> & {
+  readonly busy: boolean; readonly start: (request: () => Promise<Started>) => void;
+}): ReactNode {
+  const { t } = useContent();
+  const [speed, setSpeed] = useState(4);
+  if (!queue) return <div className="actions">
+    {tryDemo ? <button type="button" className="primary" disabled={busy}
+      onClick={() => start(tryDemo)}>{t('overview.tryDemo')}</button> : null}
+    <button className={tryDemo ? undefined : 'primary'} type="button" disabled={busy}
+      onClick={configure}>{t('overview.setup')}</button>
+  </div>;
+  const loadingRun = id !== '' && !state.summary && !state.error;
+  return <div className="actions">
+    <label>{t('start.speed')}<select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+      {[1, 4, 16, 32].map((n) => <option key={n} value={n}>{t('start.speedValue', { n })}</option>)}
+    </select></label>
+    <button className="primary" type="button" disabled={busy || loadingRun || state.summary?.status === 'RUNNING'}
+      onClick={() => start(() => startRun(queue, speed))}>{t('start.run')}</button>
   </div>;
 }
 

@@ -20,7 +20,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "orderly.webm",
+        "sha256": "0dede1d1fb19f4f068e4a9eb165b55e5b1bd35b7ec5d33df91c7612b2faf0cc6"
+      }
     },
     {
       "id": "stationary",
@@ -41,7 +45,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "stationary.webm",
+        "sha256": "b48256ee68ab89e434ecd40362d14fccce250e768100f787b3a07e3160452a47"
+      }
     },
     {
       "id": "side_exit",
@@ -62,7 +70,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "side_exit.webm",
+        "sha256": "e6bf97ff37d7296e6dc4d7ca4aa1aeb32f46cf57b0193be206428c8fc19ec7a2"
+      }
     },
     {
       "id": "walk_past",
@@ -83,7 +95,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "walk_past.webm",
+        "sha256": "c7553ad93d91fd0a274c941ea39a268aab62fc216105159676ce01fea574dbec"
+      }
     },
     {
       "id": "dense",
@@ -105,7 +121,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "dense.webm",
+        "sha256": "7cc9e78387deaed71b34fc483ccdb20ab22c796e582165db91715c44a2154bc5"
+      }
     },
     {
       "id": "dim_blur",
@@ -127,7 +147,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "dim_blur.webm",
+        "sha256": "d4d8e389c525be9415b696496e5b38a12e16caf8c628930206a5e52847dd8e85"
+      }
     },
     {
       "id": "noise",
@@ -148,7 +172,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "noise.webm",
+        "sha256": "0607c77684cc203b222396328fbaa10f3e3f366b97e588dcb61240850e602a9f"
+      }
     },
     {
       "id": "covered",
@@ -169,7 +197,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "covered.webm",
+        "sha256": "1e512dbbef21050f0a54275c66b169836e56cfd5e12e5fe6a4e653d47218e787"
+      }
     },
     {
       "id": "empty",
@@ -190,7 +222,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "empty.webm",
+        "sha256": "193c8fac129b06b49c98d9302195ef82809fab1fc0b2127e660161a4ede0786d"
+      }
     },
     {
       "id": "clip_boundary",
@@ -212,7 +248,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "clip_boundary.webm",
+        "sha256": "b06152adacb1bfcdaf70ac159fd45ca48fea541dc865d54021ed5b56362ad77f"
+      }
     },
     {
       "id": "development_exposure",
@@ -235,7 +275,11 @@
       "annotation": "generated-from-script v1",
       "subjects": "faceless drawn actors",
       "expectedIn": 0,
-      "expectedOut": 0
+      "expectedOut": 0,
+      "playback": {
+        "file": "development_exposure.webm",
+        "sha256": "c54386ba4ae887ec5d61846860b07e2f4ba3808451f9114d863bd8db21b81ac4"
+      }
     }
   ]
 }

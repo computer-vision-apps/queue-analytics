@@ -13,6 +13,7 @@ from queue_analytics.catalog import CatalogError
 from queue_analytics.store.db import StoreError
 from queue_analytics.store.repo import ConflictError, LimitError, NotFoundError, VersionConflict
 from queue_analytics.vision.decode import DecodeError
+from queue_analytics.vision.uploads import UploadCapacityError
 from queue_analytics.vision.yolox import ModelError
 
 log = logging.getLogger("queue_analytics.api")
@@ -28,6 +29,7 @@ _MAPPED: tuple[tuple[type[Exception], int, str, bool], ...] = (
     (FileNotFoundError, HTTPStatus.CONFLICT, "source_unavailable", False),
     (ModelError, HTTPStatus.CONFLICT, "model_unavailable", False),
     (LimitError, HTTPStatus.TOO_MANY_REQUESTS, "limit_reached", True),
+    (UploadCapacityError, HTTPStatus.TOO_MANY_REQUESTS, "limit_reached", True),
     (CatalogError, HTTPStatus.UNPROCESSABLE_ENTITY, "unknown_sample", True),
     (DecodeError, HTTPStatus.UNPROCESSABLE_ENTITY, "invalid_media", False),
     (StoreError, HTTPStatus.SERVICE_UNAVAILABLE, "storage_unavailable", False),

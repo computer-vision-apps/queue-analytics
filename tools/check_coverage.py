@@ -9,7 +9,7 @@ import coverage
 ROOT = Path(__file__).resolve().parents[1]
 FLOOR = 90
 CRITICAL = 95
-TARGETS = ("domain/engine.py", "store/repo.py")
+TARGETS = ("domain/engine.py", "store/repo.py", "store/visitors.py", "service/visitors.py", "api/session.py")
 
 
 def main() -> int:

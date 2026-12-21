@@ -89,6 +89,9 @@ class Settings:
     demo_rate_limit_requests: int = 12
     demo_rate_limit_window_seconds: float = 60.0
     demo_max_concurrent_uploads: int = 2
+    demo_uploads: bool = False
+    demo_max_visitors: int = 200
+    demo_new_visitors_per_window: int = 30
     demo_clips_dir: Path | None = None
     real_truth_path: Path | None = None
 
@@ -157,5 +160,8 @@ class Settings:
                 "QUEUE_ANALYTICS_DEMO_RATE_LIMIT_WINDOW_SECONDS", 60.0, 1.0, 3600.0
             ),
             demo_max_concurrent_uploads=read.integer("QUEUE_ANALYTICS_DEMO_MAX_CONCURRENT_UPLOADS", 2, 1, 16),
+            demo_uploads=read.integer("QUEUE_ANALYTICS_DEMO_UPLOADS", 0, 0, 1) == 1,
+            demo_max_visitors=read.integer("QUEUE_ANALYTICS_DEMO_MAX_VISITORS", 200, 1, 10_000),
+            demo_new_visitors_per_window=read.integer("QUEUE_ANALYTICS_DEMO_NEW_VISITORS_PER_WINDOW", 30, 1, 1000),
             demo_clips_dir=demo_clips_dir,
         )

@@ -25,25 +25,27 @@ sequenceDiagram
 
 ## 1. Adding a video
 
-**What it does:** Lets you upload your own `.mp4` or `.webm` store clip or pick a built-in clip from the catalog.
+**What it does:** Lets you upload your own `.mp4` or `.webm` store clip or pick a built-in clip from the catalog. Before you choose a file, the page says where it goes and how long it is kept. The file control appears only after the server has confirmed that uploads are allowed; if the settings cannot be read, select **Check settings again**. A public demo accepts uploads only when its operator turned them on.
 **When to use it:** Start here whenever you want to measure a new checkout camera angle or test the tracker on sample footage.
 **How to use it:**
 1. Open the **Queue setup** tab.
 2. Under **Upload local clip (.mp4 or .webm)**, choose a local video file (or pick an existing entry from **Clip source**).
 3. Wait for the **Checking and loading uploaded clip…** message to complete.
-**What you see:** The canvas automatically resizes to your video's aspect ratio and displays the first bright frame (`Queue setup` preview). If **Public demo notice** appears at the top, your upload expires within 30 minutes.
+**What you see:** The canvas automatically resizes to your video's aspect ratio and displays the first bright frame (`Queue setup` preview). If **Public demo notice** appears at the top, your queues, runs and uploads are visible to this browser only. Uploads and finished runs expire within 30 minutes, and queue setups last until the session ends.
 **How it works:** The server streams bytes to temporary storage up to the size cap, checks container magic bytes and OpenCV metadata via [`backend/src/queue_analytics/vision/uploads.py`](../backend/src/queue_analytics/vision/uploads.py), and skips black fade-in frames using [`first_usable_frame`](../backend/src/queue_analytics/vision/uploads.py).
 **Limits:** Clips exceeding container size, resolution (`1920x1080`), or demo duration limits are rejected before processing, and dark-only videos with no valid frames return an error.
+
+**Demo sessions:** A public demo gives each browser its own session, shared by its tabs. After 30 idle minutes the session ends: the page says so, starts a new one, and a saved link to an earlier run reports that it is no longer available. Select **Clear selection** to continue. If a save or start is interrupted, repeating it after a reload opens the first result instead of making a second one.
 
 ## 2. Drawing the queue area and till line
 
 **What it does:** Defines the polygon where shoppers stand in line and the directed finite line segment where they reach service at the till.
-**When to use it:** Required before starting any run, and whenever the camera framing or waiting lane layout changes.
+**When to use it:** Set up a queue for your own clip or when the camera angle or lane layout changes. **Try demo** on the Monitor starts Orderly checkout with its saved-in-code preset.
 **How to use it:**
 1. In **Queue setup**, drag vertex handles on the preview image or type numbers into each vertex's **X (%)** and **Y (%)** fields.
 2. Use **Add after** and **Remove** beside any vertex to reshape L-shaped or curved queues.
 3. Drag **Service start** and **Service end** endpoints across the counter mouth, and click **Reverse service direction** if the arrow points away from the till.
-4. Set **Detector** (`YOLOX-s (person detector)` by default), **Tracker** (`ByteTrack (two-stage Hungarian)` by default), **Detector confidence threshold**, **Duplicate box suppression (NMS IoU)**, **Frame sampling stride**, and **Arrival-rate window (seconds)**, then click **Save queue**.
+4. Confirm **Detector**. Orderly checkout defaults to adaptive motion and uploaded videos default to YOLOX-s. Open **Advanced settings** if you need to adjust the tracker, confidence, NMS, frame stride, or arrival-rate window, then select **Save queue**.
 **What you see:** A translucent green polygon highlights the waiting area and an amber arrow shows the crossing direction. ![Queue setup screenshot](screenshots/queue-setup.png)
 **How it works:** Saved vertices stay in normalized `[0, 1]` coordinates checked for polygon simplicity and minimum area inside [`backend/src/queue_analytics/domain/region.py`](../backend/src/queue_analytics/domain/region.py).
 **Limits:** Self-intersecting polygons, degenerate zero-length lines, or boundaries leaving most people's feet outside the ROI fail validation or miss joins.
@@ -90,9 +92,9 @@ sequenceDiagram
 **How to use it:**
 1. Set **Arrival-rate window (seconds)** (`10`–`600`, default `60` s) when saving the queue in **Queue setup**.
 2. View **Estimated wait (Little's law)** and the **Rolling arrival rate** line under **Run estimates** on **Monitor**.
-**What you see:** Estimated wait in seconds, or a clear reason explaining why the estimate is unavailable (for example `Estimated wait unavailable: arrival rate is near zero in the recent window.`).
-**How it works:** [`estimate_wait`](../backend/src/queue_analytics/domain/summary.py) counts joins in the trailing `[t - window, t]` interval to compute `λ` and leaves `W` unavailable whenever freshness is stale, elapsed time is too short, or `λ < 0.5` joins/min.
-**Limits:** Little's law assumes steady state where arrivals match departures over the window; during sudden crowd rushes it strongly over-predicts actual wait (`+32.2` s entry-time bias and `+59.5` s retrospective exit-time bias on `MOT17-04-FRCNN`).
+**What you see:** Estimated wait in seconds or an explanation of the missing evidence. Observed dwell covers only the time between a recorded join and till arrival on the same track.
+**How it works:** [`forecast_wait`](../backend/src/queue_analytics/domain/summary.py) uses observations through the query time. It requires a fresh headcount, at least two observed joins and two till arrivals in the window, at most one event of imbalance, and at least 0.5 joins/minute.
+**Limits:** Till arrivals indicate geometry crossings. Departures, lost tracks, and missed detections can make the forecast uncertain even when the guard permits an estimate. The Evaluation tab includes the historical benchmark under the earlier forecast policy.
 
 ## 7. History chart, table, and CSV export
 

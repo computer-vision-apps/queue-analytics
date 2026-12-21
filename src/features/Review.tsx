@@ -18,6 +18,7 @@ export function HistoryPanel({ id, summary }: { readonly id: string; readonly su
     <p>{t('history.description')}</p>
     <ResourceState resource={points} />
     {samples ? <HistoryDisplay points={samples} /> : null}
+    {summary?.freshness !== 'final' ? <p>{t('history.partialExport')}</p> : null}
     <a className="download" href={api.exportUrl(id)} download>{t('history.csv')}</a>
   </section>;
 }

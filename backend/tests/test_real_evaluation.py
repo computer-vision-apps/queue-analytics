@@ -13,6 +13,7 @@ from test_http_workflow import ROOT, URL
 
 from queue_analytics.api.app import create_app
 from queue_analytics.domain.engine import Outcome, Transition
+from queue_analytics.domain.summary import WaitHistory
 from queue_analytics.evaluation.failure_gallery import (
     CASES,
     FailureCase,
@@ -47,25 +48,29 @@ def _write_test_clip(path: Path, *, frames: int = 16) -> None:
 
 _ARRIVAL = [{"seconds": 20.2, "entrySeconds": 10.2, "outcome": "REACHED_SERVICE", "dwell": 10.0}]
 _JOINS = [5.0, 8.0, 9.5]  # all before the 10.2 s entry, so the arrival rate is known at that moment
+_FLOW = WaitHistory(_JOINS, [7.0, 9.0])
 
 
 def test_entry_forecast_never_uses_a_headcount_observed_after_entry() -> None:
     """[QUEUE-P1-1] The only headcount arrives at 10.8 s, after the 10.2 s entry: no forecast, still eligible."""
     from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
 
-    result = _entry_wait_errors(_ARRIVAL, readings=[(10.8, 3)], join_times=_JOINS)
+    result = _entry_wait_errors(_ARRIVAL, [(10.8, 3)], _FLOW)
     assert result["eligible"] == 1
     assert result["samples"] == 0
     assert result["availability"] == pytest.approx(0.0)
     assert result["maeSeconds"] is None
     assert result["absErrors"] == []
+    assert result["excluded"] == {"stale": 1}
 
 
 def test_entry_forecast_uses_the_earlier_of_an_earlier_and_a_later_headcount() -> None:
     from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
 
-    earlier = _entry_wait_errors(_ARRIVAL, readings=[(10.0, 2)], join_times=_JOINS)
-    both = _entry_wait_errors(_ARRIVAL, readings=[(10.0, 2), (10.8, 9)], join_times=_JOINS)
+    earlier = _entry_wait_errors(_ARRIVAL, [(10.0, 2)], _FLOW)
+    both = _entry_wait_errors(
+        _ARRIVAL, [(10.0, 2), (10.8, 9)], WaitHistory([*_JOINS, 10.3, 10.4, 10.5], [7.0, 9.0, 10.6]),
+    )
     assert both["samples"] == 1
     assert both["signedErrors"] == earlier["signedErrors"]  # the 10.8 s reading of 9 people changed nothing
 
@@ -73,7 +78,7 @@ def test_entry_forecast_uses_the_earlier_of_an_earlier_and_a_later_headcount() -
 def test_entry_forecast_accepts_a_headcount_observed_exactly_at_entry() -> None:
     from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
 
-    result = _entry_wait_errors(_ARRIVAL, readings=[(10.2, 2)], join_times=_JOINS)
+    result = _entry_wait_errors(_ARRIVAL, [(10.2, 2)], _FLOW)
     assert result["eligible"] == result["samples"] == 1
     assert result["availability"] == pytest.approx(1.0)
 
@@ -81,7 +86,7 @@ def test_entry_forecast_accepts_a_headcount_observed_exactly_at_entry() -> None:
 def test_entry_forecast_ignores_a_headcount_that_is_too_old() -> None:
     from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
 
-    result = _entry_wait_errors(_ARRIVAL, readings=[(8.0, 2)], join_times=_JOINS)
+    result = _entry_wait_errors(_ARRIVAL, [(8.0, 2)], _FLOW)
     assert (result["eligible"], result["samples"]) == (1, 0)
 
 
@@ -121,12 +126,13 @@ def test_real_benchmark_event_wait_and_markdown_aggregation() -> None:
 
     from queue_analytics.evaluation.real_benchmark import _entry_wait_errors
 
-    entry_res = _entry_wait_errors(truth, readings=[(2.0, 1), (10.0, 5)], join_times=[1.0, 4.0, 8.0])
+    entry_res = _entry_wait_errors(truth, [(2.0, 1), (10.0, 5)], WaitHistory([1.0, 4.0, 8.0]))
     assert entry_res["eligible"] == 1
-    assert entry_res["samples"] == 1
-    assert entry_res["availability"] == pytest.approx(1.0)
-    assert entry_res["biasSeconds"] == pytest.approx(-6.0)
-    assert entry_res["maeSeconds"] == pytest.approx(6.0)
+    assert entry_res["samples"] == 0
+    assert entry_res["availability"] == 0
+    assert entry_res["biasSeconds"] is None
+    assert entry_res["maeSeconds"] is None
+    assert entry_res["excluded"] == {"low_arrival_rate": 1}
     assert matched["timestampMaeSeconds"] == pytest.approx(0.35)
     assert matched["dwellMatched"] == 1
 

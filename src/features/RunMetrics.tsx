@@ -43,13 +43,14 @@ export function Metrics({ summary, current }: { readonly summary?: Summary; read
   const { confidence, mediaSeconds, asOf, timezone, latencyMsP50, latencyMsP95 } = summary;
   return <>
     <Numbers data={summary} current={current} />
-    <WaitSummary summary={summary} />
+    {current ? <WaitSummary summary={summary} /> : <p>{t('summary.waitReason.stale')}</p>}
     <p>{t('summary.confidence', { value: current && confidence !== null ? formatNumber(confidence) : blank })}</p>
     {latencyMsP50 != null && latencyMsP95 != null
       ? <p>{t('summary.latency', { p50: formatNumber(latencyMsP50), p95: formatNumber(latencyMsP95) })}</p>
       : null}
     <p>{t('summary.asOf', { time: formatClock(asOf, timezone, locale) })}</p>
     <p>{t('summary.clipTime', { time: mediaSeconds === null ? blank : formatMediaTime(mediaSeconds) })}</p>
-    <p className="notice">{t('summary.uncertainty')} {t('summary.littleLaw')}</p>
+    <p className="notice">{t('summary.uncertainty')} {t('summary.missing')}</p>
+    <details><summary>{t('summary.waitMethod')}</summary><p>{t('summary.littleLaw')}</p></details>
   </>;
 }

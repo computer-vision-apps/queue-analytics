@@ -139,12 +139,13 @@ it('[CON-01] keeps bundled language available and retries a failed resource', as
   expect(spy.mock.calls.filter(([url]) => url === '/api/v1/catalog')).toHaveLength(2);
 });
 
-it('defaults new queues to YOLOX and submits configurable NMS IoU and frame stride', async () => {
+it('defaults the Orderly checkout source to motion and submits advanced settings', async () => {
   const spy = stubApp({ noQueues: true });
   const user = userEvent.setup();
   renderWithContent(<App />);
   await user.click(screen.getByRole('button', { name: 'Set up a queue' }));
-  expect(await screen.findByLabelText('Detector')).toHaveValue('yolox');
+  expect(await screen.findByLabelText('Detector')).toHaveValue('motion');
+  await user.click(screen.getByText('Advanced settings', { exact: true }));
   expect(screen.getByLabelText('Tracker')).toHaveValue('bytetrack');
   await user.selectOptions(screen.getByLabelText('Tracker'), 'sort');
   await user.type(screen.getByLabelText('Queue name'), 'Real camera');
@@ -165,7 +166,7 @@ it('defaults new queues to YOLOX and submits configurable NMS IoU and frame stri
   const posted = spy.mock.calls.find(([url, init]) => url === '/api/v1/queues' && init?.method === 'POST');
   expect(posted).toBeDefined();
   const body = JSON.parse(typeof posted?.[1]?.body === 'string' ? posted[1].body : '{}') as Record<string, unknown>;
-  expect(body).toMatchObject({ detector: 'yolox', tracker: 'sort', confidence: 0.4, nmsIou: 0.5, frameStride: 3 });
+  expect(body).toMatchObject({ detector: 'motion', tracker: 'sort', confidence: 0.4, nmsIou: 0.5, frameStride: 3 });
 });
 
 it('shows public demo notice banner on every tab when running in demo mode', async () => {
@@ -173,7 +174,7 @@ it('shows public demo notice banner on every tab when running in demo mode', asy
     overrides: {
       'GET /api/v1/meta': () => json({
         mode: 'demo', webcamEnabled: false, maxUploadBytes: 50_000_000,
-        maxClipSeconds: 120, uploadTtlSeconds: 1800, banner: true,
+        maxClipSeconds: 120, uploadTtlSeconds: 1800, uploadsEnabled: true, runRetentionSeconds: 1800, banner: true,
       }),
     },
   });

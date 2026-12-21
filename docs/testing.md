@@ -17,11 +17,11 @@ flowchart LR
 
 | Suite | Command | What it verifies |
 | --- | --- | --- |
-| Full local gate + browser E2E | `npm run check -- --e2e` | ESLint, strict TypeScript, Vite build, Vitest coverage (`>=90%`), Ruff, strict mypy, pytest coverage (`>=90%`, `>=95%` on domain & repo), secret scan, 5 mutation checks, and 9 Playwright tests |
+| Full local gate + browser E2E | `npm run check -- --e2e` | ESLint, strict TypeScript, Vite build, Vitest coverage (`>=90%`), Ruff, strict mypy, pytest coverage (`>=90%`, `>=95%` on domain & repo), secret scan, 5 mutation checks, and the Playwright suite |
 | Frontend tests + coverage | `npm run test:coverage` | React UI, Zod schemas, content key parity, Mermaid diagram syntax parser, and scenario catalogue integrity |
-| Backend tests (without exercises) | `npm run test:backend` | Domain geometry, engine transitions, YOLOX, SORT, ByteTrack, MOT17 metrics, uploads, demo rate limits & TTL purge |
+| Backend tests (without exercises) | `npm run test:backend` | Domain geometry, engine transitions, YOLOX, SORT, ByteTrack, MOT17 metrics, uploads, demo rate limits & TTL purge, visitor isolation, idempotent creation, sample metadata |
 | Exercise stubs (excluded from CI) | `node tools/run-python.mjs -m pytest -m exercise` | Student practice tests in `exercises/` (`NotImplementedError` until completed) |
-| Edge end-to-end suite | `npm run test:e2e` | Built Vite bundle served by FastAPI locally on port `8021` (and `8022` crash-recovery test) + `@axe-core/playwright` accessibility checks at `320px`, `390px`, `768px`, `1440px`, dark mode, and `200%` font scale |
+| Edge end-to-end suite | `npm run test:e2e` | Built Vite bundle served by FastAPI locally on port `8021` (`8022` crash recovery, and `8020` for a demo-mode server with its own data folder) + `@axe-core/playwright` accessibility checks at `320px`, `390px`, `768px`, `1440px`, dark mode, and `200%` font scale |
 | Guard mutation check | `npm run test:mutations` | Confirms 5 injected faults (polygon simplicity, membership hysteresis, SQLite event dedupe, stopped freshness, CSV formula escaping) break the test suite |
 
 ## Scenario matrix
@@ -98,6 +98,11 @@ Every automated journey test names its scenario ID in brackets (for example `[RU
 | SEC-01 | Given a foreign host or origin, when requests target local routes, then reads or writes are denied with stable errors. | P1 | API |
 | SEC-02 | Given an oversized body, incorrect content type or invalid session input, when sent, then rejection is bounded and sanitized. | P1 | API |
 | SEC-03 | Given public summaries, events and exports, when read, then raw frames, track IDs and employee scoring are absent. | P1 | API, E2E |
+| SEC-04 | Given two visitors on a public demo, when each uses queues, uploads, runs and exports, then neither can see, change or remove the other's. | P1 | API, E2E |
+| SEC-05 | Given a missing or expired visitor session, when a saved link or request is used, then it is refused and explained, and abandoned data is removed. | P1 | API, UI, E2E |
+| SEC-06 | Given server settings that cannot be verified, or uploads turned off, when a video is offered, then no file leaves the browser. | P1 | UI, E2E |
+| REL-05 | Given a lost reply to a save or start, when the same intent is repeated, then one item exists, and a deliberate new start creates another. | P1 | API, E2E |
+| REL-06 | Given regenerated samples with unchanged analysis output, when playback copies encode differently, then the tracked manifest is untouched and playback still verifies. | P2 | Integration |
 | A11Y-01 | Given 320, 390, 768 and 1440 px, dark mode or 200% text, when completing the workflow, then the layout fits and axe passes. | P1 | E2E |
 | A11Y-02 | Given the keyboard only, when adding, moving or removing vertices and saving, then I can complete the editor with visible focus. | P1 | E2E |
 | A11Y-03 | Given NVDA or Narrator, when following the main journey, then control names and outcomes are announced. | P2 | **manual** |

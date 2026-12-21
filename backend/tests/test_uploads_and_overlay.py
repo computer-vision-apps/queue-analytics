@@ -152,19 +152,19 @@ def test_upload_size_limit_and_store_ttl(tmp_path: Path) -> None:
     bad_stage = tmp_path / "bad.mp4"
     bad_stage.write_bytes(b"not_mp4")
     with pytest.raises(DecodeError):
-        store.register(bad_stage, ".mp4", "0" * 64, limits)
+        store.register(bad_stage, ".mp4", "0" * 64, limits, owner="")
 
     clip_a = tmp_path / "a.mp4"
     _make_portrait_mp4(clip_a)
     clip_b = tmp_path / "b.mp4"
     _make_portrait_mp4(clip_b)
-    first = store.register(clip_a, ".mp4", hashlib.sha256(clip_a.read_bytes()).hexdigest(), limits)
-    second = store.register(clip_b, ".mp4", hashlib.sha256(clip_b.read_bytes()).hexdigest(), limits)
-    assert store.get(second.sample_id).sample_id == second.sample_id
+    first = store.register(clip_a, ".mp4", hashlib.sha256(clip_a.read_bytes()).hexdigest(), limits, owner="")
+    second = store.register(clip_b, ".mp4", hashlib.sha256(clip_b.read_bytes()).hexdigest(), limits, owner="")
+    assert store.get(second.sample_id, owner="").sample_id == second.sample_id
     assert not first.video_path.exists()
     time.sleep(0.08)
     with pytest.raises(CatalogError):
-        store.get(second.sample_id)
+        store.get(second.sample_id, owner="")
     store.clear()
 
 
@@ -207,7 +207,7 @@ def test_overlay_expires_after_ttl_and_records_finish_events(tmp_path: Path) -> 
         roiPolygon=[Coordinate(x=0.1, y=0.1), Coordinate(x=0.9, y=0.1), Coordinate(x=0.9, y=0.9)],
         exitLine=ExitLine(a=Coordinate(x=0.1, y=0.5), b=Coordinate(x=0.9, y=0.5), serviceSide="left"),
     )
-    clip = runners.resolve_clip("orderly")
+    clip = runners.resolve_clip("orderly", owner="")
     for idx in range(18):
         runners._init_overlay(f"r{idx}", cfg, clip)
     assert runners.overlay("r0") is None

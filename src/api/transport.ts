@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { errorBodySchema } from './schemas';
+import { sessionEnded } from './sessionSignal';
 
 /** A failed request. `code` is the API's stable error code, or `network` / `invalid_response` for local failures. */
 export class ApiError extends Error {
@@ -16,6 +17,8 @@ export class ApiError extends Error {
 export interface Versioned<T> {
   readonly value: T;
   readonly etag: string | null;
+  /** True when the server answered a repeated create with what the first one made. */
+  readonly replayed: boolean;
 }
 
 export interface Call {
@@ -67,6 +70,7 @@ export function createTransport(fetchImpl: typeof fetch) {
       if (error instanceof DOMException && error.name === 'AbortError') throw error;
       throw new ApiError(0, 'network', 'the server could not be reached');
     }
+    if (response.status === 401 && !path.endsWith('/session')) sessionEnded.notify();
     if (!response.ok) throw await failure(response);
     return response;
   }
@@ -79,7 +83,8 @@ export function createTransport(fetchImpl: typeof fetch) {
     const response = await send(path, call);
     const parsed = schema.safeParse(await response.json());
     if (!parsed.success) throw invalid(response.status);
-    return { value: parsed.data, etag: response.headers.get('ETag') };
+    const replayed = response.headers.get('Idempotency-Replayed') === 'true';
+    return { value: parsed.data, etag: response.headers.get('ETag'), replayed };
   }
 
   async function read<S extends z.ZodType>(schema: S, path: string, call: Call = {}): Promise<z.output<S>> {

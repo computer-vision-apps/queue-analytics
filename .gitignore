@@ -25,6 +25,8 @@ test-results/
 data/
 *.log
 samples/*.mp4
+samples/*.webm
+samples/playback.json
 models/*.onnx
 models/*.part
 
